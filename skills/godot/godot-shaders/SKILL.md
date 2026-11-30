@@ -27,7 +27,7 @@ node properties (as opposed to a `particles` shader) are outside this skill.
 
 1. **Pick the shader type** on the first line: `shader_type canvas_item;` for anything
    `CanvasItem` (Sprite2D, TextureRect, Control) or `shader_type spatial;` for 3D meshes.
-   `particles`, `sky`, `fog` and `texture_blit` (for `DrawableTexture2D`) exist too.
+   `particles`, `sky`, `fog` and `texture_blit` (4.7+, for `DrawableTexture2D`) exist too.
 2. **Write the output the type expects:** `COLOR` in `canvas_item`; `ALBEDO`, `EMISSION`,
    `ROUGHNESS`, `METALLIC` in `spatial`. `vertex()` moves geometry; `light()` replaces
    lighting.

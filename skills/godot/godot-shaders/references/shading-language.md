@@ -15,7 +15,7 @@ visual shaders · performance notes
 | `particles` | `GPUParticles` process | `start`, `process` | `VELOCITY`, `TRANSFORM`, `COLOR` |
 | `sky` | `Sky` material | `sky` | `COLOR` |
 | `fog` | `FogVolume` | `fog` | `DENSITY`, `ALBEDO`, `EMISSION` |
-| `texture_blit` | `DrawableTexture2D` | `blit` | `COLOR0`–`COLOR3` |
+| `texture_blit` | `DrawableTexture2D` (4.7+) | `blit` | `COLOR0`–`COLOR3` |
 
 ## Common built-ins
 
