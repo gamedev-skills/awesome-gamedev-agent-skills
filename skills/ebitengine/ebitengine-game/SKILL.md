@@ -225,7 +225,7 @@ project's pinned version: they track the next release.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Ebitengine v2.10.6 (2026-11-07) is the latest stable release; v2.11.0-alpha exists. v2.10.6
   changes only the internal tick clock (the stutter fix, issue 4015) and the PureGo

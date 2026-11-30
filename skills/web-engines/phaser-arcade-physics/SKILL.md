@@ -199,11 +199,12 @@ return {
 
 ## Version notes
 
-Last verified: 2026-11-11 against Phaser 4.2.1 (npm `latest`, published 2026-07-09).
+Last verified: 2026-11-30 against Phaser 4.2.1 (npm `latest`, published 2026-07-09).
 
 - Checked in the v4.2.1 source: `arcade.fps` defaults to 60 and `fixedStep` to true; bodies,
   static bodies and static groups start in category 1 with mask 1; a dynamic group's mask is
-  all bits; `nextCategory()` allows 32 categories; drag applies only at zero acceleration.
+  `2147483647` (bits 0–30), so the 32nd category `nextCategory()` allows (bit 31) is outside
+  it; drag applies only at zero acceleration.
 - Sources: [Arcade World.js](https://github.com/phaserjs/phaser/blob/v4.2.1/src/physics/arcade/World.js),
   [Arcade Body.js](https://github.com/phaserjs/phaser/blob/v4.2.1/src/physics/arcade/Body.js),
   `npm view phaser dist-tags`.

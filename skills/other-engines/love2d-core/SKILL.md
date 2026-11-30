@@ -140,8 +140,9 @@ cannot open a sound device there, point `ALSA_CONFIG_PATH` at a file containing
   canvases (earlier objects keep `linear`), draw to a low-resolution canvas, scale it by a
   whole number, and round camera offsets.
 - **`Maximum stack depth reached (more pushes than pops?)`** → a `push` without a matching
-  `pop`, often skipped by an early `return` in `love.draw`. The stack survives across frames,
-  so the error appears a few frames later. `Minimum stack depth reached` is the reverse.
+  `pop`, often skipped by an early `return` in `love.draw`. The stack survives across frames
+  and holds 128 entries, so one unmatched `push` per frame fails about 128 frames (~2 s at
+  60 fps) after the bad code first ran. `Minimum stack depth reached` is the reverse.
 - **Save file missing from the project folder** → `love.filesystem.write` only writes to the
   save directory (`love.filesystem.getSaveDirectory()`, named by `t.identity`; on Linux
   `~/.local/share/love/<identity>`). The game folder is read-only. Changing `t.identity`
@@ -180,7 +181,7 @@ cannot open a sound device there, point `ALSA_CONFIG_PATH` at a file containing
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - LÖVE 11.5 (2023-12-03) is the latest stable release; 12.0 has no stable release yet.
 - The patterns, the check commands and the behaviour in Gotchas (filters, `require`

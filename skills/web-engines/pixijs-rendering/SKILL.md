@@ -9,7 +9,7 @@ description: >
 
 # PixiJS 8 rendering for games
 
-Sets up and structures a PixiJS **8.22** game renderer: the async `Application`, asset
+Sets up and structures a PixiJS **8.23** game renderer: the async `Application`, asset
 loading through `Assets`, the `Container` scene graph, the ticker loop, pointer events and
 render groups. PixiJS draws; it has no scenes, physics or input mapping. A game that wants
 those built in is usually better served by Phaser. With PixiJS you write the loop, the
@@ -199,8 +199,9 @@ still renders blank sprites.
   `new Application({...})` became an empty constructor plus `await app.init({...})`;
   `beginFill()`/`endFill()` became shape-first `.rect(...).fill(...)`; `app.view` became
   `app.canvas`; `interactive = true` became `eventMode = 'static'`; `buttonMode` became
-  `cursor = 'pointer'`; `cacheAsBitmap` became `cacheAsTexture()`. The old `app.view`,
-  constructor options and `interactive` still work with deprecation warnings.
+  `cursor = 'pointer'`; `cacheAsBitmap` became `cacheAsTexture()`. The old `app.view` and
+  constructor options still work with deprecation warnings; `interactive = true` is still a
+  silent alias for `eventMode = 'static'`, but prefer `eventMode`.
 
 ## References
 
@@ -218,15 +219,19 @@ still renders blank sprites.
 
 ## Version notes
 
-Last verified: 2026-11-11 against pixi.js 8.22.0 (npm `latest`, released 2026-10-01).
+Last verified: 2026-11-30 against pixi.js 8.23.0 (npm `latest`, released 2026-11-11).
 
 - 8.22 added the federated `contextmenu` event.
+- 8.23 sends `globalpointermove`, `globalmousemove` and `globaltouchmove` to an interactive
+  ancestor of the object under the pointer (such as an interactive `app.stage`) once per move
+  instead of twice; code that counted calls or summed movement per call sees half as many.
 - The renderer order `["webgl", "webgpu", "canvas"]`, the deprecation warnings for
   constructor options, `app.view` and leaf `addChild`, and the cache-only `Texture.from` were
-  checked in the 8.22.0 build.
+  checked in the 8.23.0 build.
 - PixiJS's Quick Start still says Vite 6.0.6 and older fail on top-level `await` in the boot
   code; on those versions wrap boot in an async function. Current Vite is 8.x.
-- Sources: [v8.22.0 release notes](https://github.com/pixijs/pixijs/releases/tag/v8.22.0),
+- Sources: [v8.23.0 release notes](https://github.com/pixijs/pixijs/releases/tag/v8.23.0),
+  [v8.22.0 release notes](https://github.com/pixijs/pixijs/releases/tag/v8.22.0),
   [PixiJS v8 migration guide](https://pixijs.com/8.x/guides/migrations/v8),
   [Quick Start](https://pixijs.com/8.x/guides/getting-started/quick-start),
   `npm view pixi.js dist-tags`.

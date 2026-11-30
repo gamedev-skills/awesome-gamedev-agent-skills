@@ -28,7 +28,8 @@ this skill; AI and generation algorithms go to `game-ai` / `procedural-gen`.
 
 1. **Read the pinned version first.** `Cargo.toml` gives the requirement and `Cargo.lock`
    the resolved `bevy` version. Keep it; a minor-release migration is a separate task that
-   follows that release's migration guide. Never mix snippets from two minors.
+   follows that release's migration guide. Never mix snippets from two minors. Bevy 0.20
+   needs Rust 1.97.1 or newer (`rustc --version`; update with `rustup update stable`).
 2. **Model the data.** Per-entity data is a `#[derive(Component)]`; one-of-a-kind data
    (score, settings) is a `#[derive(Resource)]`. Spawn entities as tuples of components;
    required components fill in the rest (`commands.spawn(Camera2d)` adds `Transform`,
@@ -183,7 +184,7 @@ and `.single(world)`. States need `bevy::state::app::StatesPlugin` next to `Mini
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Bevy 0.20.0 shipped on 2026-10-08 and 0.20.1 on 2026-10-28. 0.20.1 is a maintenance
   release (bug fixes, no API changes this skill relies on); 0.19.0 shipped 2026-06-19.
@@ -191,7 +192,11 @@ Last verified: 2026-11-11.
   headless test were compiled and run against `bevy = "=0.20.1"` (default features off,
   `bevy_state`, `bevy_log`, `debug`) with Rust 1.99. `Camera2d`, `Sprite` and pointer
   events were checked against the release notes and migration guide only.
+- The migration guide says deprecated `set_if_neq` wrappers were added, but `bevy_state`
+  0.20.1 ships none: `NextState` has only `set`, `set_if_different` and `reset`
+  ([docs.rs](https://docs.rs/bevy_state/0.20.1/bevy_state/state/enum.NextState.html)).
 - Sources: [crates.io bevy](https://crates.io/crates/bevy),
   [v0.20.1 release](https://github.com/bevyengine/bevy/releases/tag/v0.20.1),
+  [v0.20.1 `Cargo.toml`](https://github.com/bevyengine/bevy/blob/v0.20.1/Cargo.toml) (`rust-version`),
   [Bevy 0.20 release notes](https://bevy.org/news/bevy-0-20/),
   [0.19 to 0.20 migration guide](https://bevy.org/learn/migration-guides/0-19-to-0-20/).

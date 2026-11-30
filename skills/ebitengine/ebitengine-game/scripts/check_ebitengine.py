@@ -61,6 +61,11 @@ DEPRECATED = [
     (r"\b(wav|mp3|vorbis)\.Decode\(", "Decode(ctx, r) (v2.1) -> DecodeF32 or DecodeWithSampleRate"),
     (r"\baudio\.Resample(F32)?\(", "audio.Resample* (v2.9) -> audio.ResampleReader* (or decode at the context rate)"),
     (r"\btext\.Advance\(", "text.Advance (v2.10) -> text.AdvanceAt"),
+    (r"\btext\.GoTextFace\s*\{[^{}]*\bScript\s*:", "GoTextFace.Script (v2.9) -> GoTextFace.Language"),
+    (r"\btextinput\.Field\b", "textinput.Field (v2.10) -> textinput.Composer"),
+    (r"\bebiten\.(FillRule\w*|FillAll|NonZero|EvenOdd)\b", "ebiten.FillRule* and FillAll/NonZero/EvenOdd (v2.8/v2.9) -> vector.FillPath"),
+    (r"\bebiten\.Key(Up|Down|Left|Right|[0-9]|KP\w+|Apostrophe|GraveAccent|LeftBracket|RightBracket|Menu)\b",
+     "legacy key names (v2.1) -> KeyArrow*, KeyDigit*, KeyNumpad*, KeyQuote, KeyBackquote, KeyBracket*, KeyContextMenu"),
 ]
 
 # Method names that other types may share: reported as warnings.
@@ -173,7 +178,8 @@ def scan_file(path, raw_imports):
     base = "github.com/hajimehoshi/ebiten/v2"
     known = {base: "ebiten", "time": "time"}
     known.update({base+"/"+p: p.rsplit("/", 1)[-1] for p in
-                  ("ebitenutil", "inpututil", "vector", "audio", "audio/wav", "audio/mp3", "audio/vorbis")})
+                  ("ebitenutil", "inpututil", "vector", "audio", "audio/wav", "audio/mp3", "audio/vorbis",
+                   "exp/textinput")})
     known.update({base+"/text": "text", base+"/text/v2": "text"})
     for alias, import_path, _ in imported:
         if alias not in (".", "_") and import_path in known:

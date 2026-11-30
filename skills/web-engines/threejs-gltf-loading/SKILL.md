@@ -119,17 +119,22 @@ gltf.scene.traverse((node) => {
 ### 6. Shrink a model without losing the parts code needs
 
 ```bash
-# Meshopt compression, WebP textures at most 1024 px, keep named nodes and the hierarchy.
+# Meshopt, WebP textures at most 1024 px; no flattening, named joins or instancing.
 npx @gltf-transform/cli optimize in.glb out.glb \
   --compress meshopt --texture-compress webp --texture-size 1024 \
-  --flatten false --join-named false
+  --flatten false --join-named false --instance false
 npx @gltf-transform/cli validate out.glb
 ```
 
-`optimize` flattens the hierarchy and joins meshes, named ones included, by default. That
-cuts draw calls, but code that looks up `Wheel_FL` or animates a door node then finds
-nothing. Keep the two flags above for any model that code reaches into. The output needs
-`setMeshoptDecoder` (Pattern 4).
+`optimize` flattens the hierarchy and joins meshes, named ones included, by default. In a
+model without animations it also replaces five or more nodes that use the same mesh
+(identical copies count, because it deduplicates first) with one unnamed GPU-instanced node
+(`EXT_mesh_gpu_instancing`). That cuts draw calls, but code that looks up `Wheel_FL` or
+animates a door node then finds nothing. Keep the three flags above for any model that
+code reaches into. Empty marker nodes (sockets, spawn points) are still pruned unless you
+also pass `--join false --prune false`, and meshopt quantization moves the mesh of a named
+node that has children onto a new unnamed child, so look that mesh up among the children.
+The output needs `setMeshoptDecoder` (Pattern 4).
 
 ## Verify
 
@@ -167,17 +172,18 @@ nothing. Keep the two flags above for any model that code reaches into. The outp
 - **404 for `draco_*` or `basis_*` files, or a decode error** → the decoder files are not
   served, or come from another three.js release. Serve the copies from the installed
   `three` and point the loader at them.
-- **`setKTX2Loader must be called before loading KTX2 textures`** or **`setMeshoptDecoder
-  must be called before loading compressed files`** → the file uses `KHR_texture_basisu` or
-  meshopt compression; attach the decoder (Pattern 4).
+- **`No DRACOLoader instance provided`**, **`setKTX2Loader must be called before loading
+  KTX2 textures`** or **`setMeshoptDecoder must be called before loading compressed files`**
+  → the file uses `KHR_draco_mesh_compression`, `KHR_texture_basisu` or meshopt
+  compression; attach the decoder (Pattern 4).
 - **`.hasFeature() called before the backend is initialized`** → `KTX2Loader.detectSupport`
   ran on a `WebGPURenderer` before `await renderer.init()` finished.
 - **Adding the same model twice moves it** → an `Object3D` has one parent. Clone it, and use
   `SkeletonUtils.clone` for skinned meshes (see the reference).
 - **Clones animate together, or only one moves** → a plain `.clone()` shares the skeleton;
   use `SkeletonUtils.clone` and a separate mixer per clone.
-- **Named parts vanish after `gltf-transform optimize`** → the default flatten and join
-  merged them. Re-run with `--flatten false --join-named false`.
+- **Named parts vanish after `gltf-transform optimize`** → the default flatten, join and
+  instance steps merged them. Re-run with `--flatten false --join-named false --instance false`.
 - **Baked offsets fight runtime control** → exporters can bake scale or rotation into child
   nodes. Dump names and local transforms first; re-parent a part under a fresh `Object3D`
   for a clean pivot, or ask for a re-export with applied transforms.
@@ -198,7 +204,7 @@ nothing. Keep the two flags above for any model that code reaches into. The outp
 
 ## Version notes
 
-Last verified: 2026-11-11 against three r187 (npm `three@0.187.0`, published 2026-10-30) and
+Last verified: 2026-11-30 against three r187 (npm `three@0.187.0`, published 2026-10-30) and
 `@gltf-transform/cli` 4.5.1.
 
 - r185: `DRACOLoader` and `KTX2Loader` default to their bundled decoder folders;
@@ -206,7 +212,8 @@ Last verified: 2026-11-11 against three r187 (npm `three@0.187.0`, published 202
   for r194). r183: `KHR_meshopt_compression` supported next to `EXT_meshopt_compression`.
   r181: `KTX2Loader.detectSupportAsync()` deprecated.
 - gltf-transform 4.5.1 `optimize` defaults: `--compress meshopt`, `--flatten true`,
-  `--join true`, `--join-named true`, `--simplify true`, `--texture-compress auto`.
+  `--join true`, `--join-named true`, `--instance true` (`--instance-min 5`),
+  `--simplify true`, `--texture-compress auto`, `--texture-size 2048`.
   `--texture-compress ktx2` needs the `ktx` command from KTX-Software 4.4.0 or newer on
   `PATH`.
 - Sources: [r187 release notes](https://github.com/mrdoob/three.js/releases/tag/r187),
