@@ -62,7 +62,8 @@ Replicates chosen properties from the authority to other peers each network tick
 - Add it as a child of the node to sync. Add property paths (e.g. `.:position`,
   `.:velocity`, `Sprite2D:modulate`, relative to `root_path`) in the editor's
   **Replication** panel, or in code with `SceneReplicationConfig.add_property()` and
-  assign the config to `replication_config`.
+  assign the config to `replication_config` in the parent's `_enter_tree()` (in `_ready()` it
+  is too late for spawned copies).
 - Per property: **Spawn** (sent once when the node is spawned) and a **Replicate** mode:
   *Always* (unreliable, every `replication_interval`), *On Change* (reliable, checked every
   `delta_interval` and sent only when the value changed) or *Never*. In code use
@@ -81,7 +82,8 @@ Replicates chosen properties from the authority to other peers each network tick
   ```
 
 Only the authority's values are sent; remote peers receive read-only updates. Combine with
-per-node authority so each player's synchronizer pushes that player's state.
+per-node authority, set in `_enter_tree()`, so each player's synchronizer pushes that
+player's state.
 
 ## SceneMultiplayer authentication
 
