@@ -119,7 +119,7 @@ gltf.scene.traverse((node) => {
 ### 6. Shrink a model without losing the parts code needs
 
 ```bash
-# Meshopt compression, WebP textures at most 1024 px, keep named nodes and the hierarchy.
+# Meshopt, WebP textures at most 1024 px; no flattening, named joins or instancing.
 npx @gltf-transform/cli optimize in.glb out.glb \
   --compress meshopt --texture-compress webp --texture-size 1024 \
   --flatten false --join-named false --instance false
@@ -131,7 +131,10 @@ model without animations it also replaces five or more nodes that use the same m
 (identical copies count, because it deduplicates first) with one unnamed GPU-instanced node
 (`EXT_mesh_gpu_instancing`). That cuts draw calls, but code that looks up `Wheel_FL` or
 animates a door node then finds nothing. Keep the three flags above for any model that
-code reaches into. The output needs `setMeshoptDecoder` (Pattern 4).
+code reaches into. Empty marker nodes (sockets, spawn points) are still pruned unless you
+also pass `--join false --prune false`, and meshopt quantization moves the mesh of a named
+node that has children onto a new unnamed child, so look that mesh up among the children.
+The output needs `setMeshoptDecoder` (Pattern 4).
 
 ## Verify
 
