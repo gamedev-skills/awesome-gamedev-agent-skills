@@ -195,12 +195,12 @@ for sample-accurate starts.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
-- Loudness targets: Sony ASWG-R001 (2013), -24 LUFS home and -18 LUFS portable, measured to
-  ITU-R BS.1770; summarised at
-  https://audiomediainternational.com/mobile-loudness-an-adaptive-approach (the original PDF is
-  not publicly hosted by Sony).
+- Loudness targets: Sony ASWG-R001 v1.10 (August 2013), -24 (±2) LKFS home, -18 (±2) LKFS
+  portable and true peak not above -1 dBTP, measured to ITU-R BS.1770. Sony does not host the
+  PDF; a copy is at https://gameaudiopodcast.com/ASWG-R001.pdf, summarised at
+  https://audiomediainternational.com/mobile-loudness-an-adaptive-approach.
 - Godot 4.7: `AudioServer.set_bus_volume_linear`, `AudioEffectCompressor.sidechain`/`attack_us`/
   `release_ms`, `AudioStreamRandomizer`, `AudioStreamSynchronized` (`MAX_STREAMS` = 32),
   `AudioStreamInteractive` with `TRANSITION_FROM_TIME_NEXT_BAR`; `bpm`/`bar_beats` exist on
