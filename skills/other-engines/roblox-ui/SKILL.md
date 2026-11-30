@@ -257,4 +257,6 @@ Sources: `https://create.roblox.com/docs/ui/on-screen-containers`,
 `https://create.roblox.com/docs/reference/engine/enums/PreferredInput`,
 `https://create.roblox.com/docs/reference/engine/classes/GuiService`,
 `https://create.roblox.com/docs/assistant/skills` (built-in Studio skills),
-`https://devforum.roblox.com/t/full-release-stylequery-more-styling-features/4566519`.
+`https://devforum.roblox.com/t/full-release-stylequery-more-styling-features/4566519`,
+`https://create.roblox.com/docs/reference/engine/deprecated`,
+`https://create.roblox.com/docs/reference/engine/classes/ContextActionService`.

@@ -161,4 +161,6 @@ Sources: `https://create.roblox.com/docs/physics/assemblies`,
 `https://create.roblox.com/docs/physics/network-ownership`,
 `https://create.roblox.com/docs/workspace/raycasting`,
 `https://create.roblox.com/docs/workspace/collisions`,
-`https://create.roblox.com/docs/projects/server-authority`.
+`https://create.roblox.com/docs/projects/server-authority`,
+`https://create.roblox.com/docs/reference/engine/deprecated`,
+`https://create.roblox.com/docs/physics/mover-constraints`.

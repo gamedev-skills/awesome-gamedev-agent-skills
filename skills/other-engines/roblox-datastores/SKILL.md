@@ -212,4 +212,6 @@ Sources: `https://create.roblox.com/docs/cloud-services/data-stores`,
 `https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits`,
 `https://create.roblox.com/docs/reference/engine/classes/GlobalDataStore`,
 `https://create.roblox.com/docs/reference/engine/classes/DataModel` (BindToClose),
-`https://devforum.roblox.com/t/unifying-data-stores-open-cloud-and-game-apis-and-increasing-storage-limits/4739240`.
+`https://devforum.roblox.com/t/unifying-data-stores-open-cloud-and-game-apis-and-increasing-storage-limits/4739240`,
+`https://create.roblox.com/docs/studio/mcp-open-cloud`,
+`https://devforum.roblox.com/t/4975616`.

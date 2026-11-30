@@ -69,5 +69,6 @@ work and keep this repo's skills for what to build and what to cover.
 ## Sources
 
 - `https://create.roblox.com/docs/studio/mcp`
+- `https://create.roblox.com/docs/studio/mcp-open-cloud`
 - `https://create.roblox.com/docs/assistant/skills`
 - `https://github.com/Roblox/roblox-studio-agent-plugin`

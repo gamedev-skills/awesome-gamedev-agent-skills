@@ -159,4 +159,7 @@ Sources: `https://create.roblox.com/docs/studio/testing-modes`,
 `https://create.roblox.com/docs/studio/mcp`,
 `https://create.roblox.com/docs/assistant/skills`,
 `https://create.roblox.com/docs/reference/engine/classes/StudioTestService`,
+`https://create.roblox.com/docs/reference/engine/classes/TestService`,
+`https://devforum.roblox.com/t/full-release-new-device-simulator-toolbar-and-network-simulator/4861695`,
+`https://devforum.roblox.com/t/test-graphics-and-memory-on-lower-end-devices-with-the-performance-simulator/4979313`,
 `https://github.com/Roblox/roblox-studio-agent-plugin`.
