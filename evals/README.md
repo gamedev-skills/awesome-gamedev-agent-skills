@@ -88,4 +88,6 @@ treat differences of a few points as noise.
 
 Add 3 should prompts and 1 near-miss prompt for a new skill, and a near-miss for the neighbour
 it is most likely to steal from. When you change a description, run at least that skill's
-prompts and its neighbours' before and after.
+prompts and its neighbours' before and after, three times on each side, because one judge run is
+noisy. When a prompt fails, fix the description for the kind of request it stands for instead of
+copying the prompt's words into it, and confirm the fix with a new prompt it was not tuned on.

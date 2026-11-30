@@ -1,7 +1,7 @@
 # Skill authoring standard
 
 This repository follows the current [Agent Skills specification](https://agentskills.io/specification)
-and intentionally uses its smallest portable subset. Checked **2026-10-24**; the specification's
+and intentionally uses its smallest portable subset. Checked **2026-11-30**; the specification's
 last change was the 2026-08-04 clarification of the `metadata` field.
 
 The writing rules below follow Anthropic's
@@ -220,6 +220,11 @@ Every new skill adds at least 3 should-trigger prompts and 1 near-miss prompt to
 `evals/triggers.json`. A changed description is scored before and after with
 `scripts/run-trigger-evals.py`. The format and scoring are in
 [`evals/README.md`](../evals/README.md).
+
+A new skill, or a rewrite of most of one, also gets an outcome check: give two or three real
+tasks to an agent with the skill and to one without it, have a separate judge score both answers
+without knowing which is which, and run each side three times (see
+[`evals/RESULTS.md`](../evals/RESULTS.md), section 2).
 
 ## Validation
 
