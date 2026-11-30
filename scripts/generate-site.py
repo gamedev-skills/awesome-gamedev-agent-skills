@@ -61,7 +61,7 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "web-engines": (
         "Web Game Engine Agent Skills",
-        "Skills for browser game engines — Phaser 4.2, PixiJS 8.22 and three.js r187.",
+        "Skills for browser game engines — Phaser 4.2, PixiJS 8.23 and three.js r187.",
     ),
     "other-engines": (
         "Bevy, pygame, LÖVE, Defold and Roblox Agent Skills",
