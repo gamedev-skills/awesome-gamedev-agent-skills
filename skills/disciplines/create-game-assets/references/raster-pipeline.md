@@ -64,6 +64,6 @@ texture bleeding under the real renderer.
 
 - [Godot 4.7 Image](https://docs.godotengine.org/en/4.7/classes/class_image.html)
 - [Godot 4.7 Texture2D](https://docs.godotengine.org/en/4.7/classes/class_texture2d.html)
-- [Unity sprite import settings](https://docs.unity3d.com/Manual/texture-type-sprite.html)
+- [Unity 6.3 sprite import settings](https://docs.unity3d.com/6000.3/Documentation/Manual/texture-type-sprite.html)
 - [Phaser asset concepts](https://docs.phaser.io/phaser/concepts/loader)
 - [PixiJS Assets guide](https://pixijs.com/8.x/guides/components/assets)
