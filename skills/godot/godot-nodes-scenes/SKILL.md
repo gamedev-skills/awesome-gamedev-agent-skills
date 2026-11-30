@@ -130,10 +130,12 @@ func go_to_level_2() -> void:
 - **`add_child()` can run the child's `_ready()` before returning.** Supply initial state
   first, without touching its `@onready` vars. A parentless `global_position` assignment
   acts as local position; use the future parent's `to_local()` for world input.
-- **Autoload order matters**: every autoload is instantiated first, then all are added to
-  the root in list order, before the main scene. In an autoload's `_ready()` the main
-  scene does not exist yet, and an autoload listed later exists as a global but is not in
-  the tree and has not run its own `_ready()`.
+- **Autoload order matters**: autoloads are added to the root in list order, then the main
+  scene, and all of them enter the tree together; only `_ready()` then runs in that order.
+  In an autoload's `_ready()`, later autoloads and the main scene are already in the tree
+  (`get_tree().current_scene` is set) but have not run `_ready()`, so their `@onready` vars
+  are not assigned yet. Defer work that needs them (`call_deferred()` or
+  `await get_tree().process_frame`).
 - **`instance()` was renamed** to `instantiate()` in Godot 4. `preload` needs a constant
   path; `load` takes a variable one.
 - **`change_scene_to_file()` is deferred, and the old scene leaves the tree at once.** The
@@ -165,7 +167,7 @@ func go_to_level_2() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18), the current
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18), the current
 stable release.
 
 - `SceneTree.scene_changed` exists since 4.5; `change_scene_to_node()` since 4.6.
