@@ -139,8 +139,10 @@ assertion.
 - **RayCast2D/3D read stale or no data** if `enabled` is false or you read before physics
   ran. Read in `_physics_process`; call `force_raycast_update()` after moving it in the
   same tick.
-- **Fast objects tunnel** through thin walls → enable `continuous_cd` on the RigidBody or
-  sweep with a ray/shape cast. Tuning strategy belongs to `physics-tuning`.
+- **Fast objects tunnel** through thin walls → enable `continuous_cd` on the RigidBody
+  (`true` in 3D; in 2D it is an enum: `CCD_MODE_CAST_RAY`, or the more precise
+  `CCD_MODE_CAST_SHAPE`) or sweep with a ray/shape cast. Tuning strategy belongs to
+  `physics-tuning`.
 - **"Can't change this state while flushing queries"** → you added/removed bodies or
   shapes inside a physics callback. Use `call_deferred` / `set_deferred`.
 
@@ -190,7 +192,7 @@ assertion.
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 
 - Jolt Physics is the default 3D engine for projects created in 4.6 or later; older
   projects keep GodotPhysics3D until someone switches them.
