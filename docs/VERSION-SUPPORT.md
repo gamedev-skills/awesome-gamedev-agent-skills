@@ -1,9 +1,10 @@
 # Version support
 
 Last verified **2026-11-30**: every row below was checked against the official release page
-linked in it, and the skills were reviewed against that release. These are authoring baselines
-for **new projects**, not forced upgrade targets. Existing projects keep the version declared by
-their manifest, lockfile, or engine metadata unless the user explicitly asks for migration.
+linked in it; each skill's Version notes name the release it was last reviewed against. These
+are authoring baselines for **new projects**, not forced upgrade targets. Existing projects keep
+the version declared by their manifest, lockfile, or engine metadata unless the user explicitly
+asks for migration.
 
 | Stack | New-project baseline | Last verified | Detection / source |
 |-------|----------------------|---------------|--------------------|
