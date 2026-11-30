@@ -141,9 +141,9 @@ change is lost on the next reload.
 - **Values changed after leaving Play mode.** Play-mode edits to an SO asset persist in the
   Editor (not across launches of a build). Keep mutable state in `[NonSerialized]` fields and
   reset it.
-- **The `OnEnable` reset stopped working.** With Enter Play Mode Options on and Reload Domain
-  off, loaded SOs are not recreated on Play, so `OnEnable` does not run. Also reset on
-  `EditorApplication.playModeStateChanged` (pattern 2) or from a static
+- **The `OnEnable` reset stopped working.** With Reload Domain off (the default for new
+  projects from Unity 6.6), loaded SOs are not recreated on Play, so `OnEnable` does not
+  run. Also reset on `EditorApplication.playModeStateChanged` (pattern 2) or from a static
   `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method.
 - **Renaming a field wipes the data in every asset.** Add
   `[UnityEngine.Serialization.FormerlySerializedAs("oldName")]` when you rename.
@@ -154,8 +154,8 @@ change is lost on the next reload.
 - **Missing in a build, fine in the Editor.** Nothing included in the build references the
   asset, so it was stripped. Reference it from a scene or a referenced asset, or load it
   through `Resources` or Addressables.
-- **No `Update`.** SOs get `OnEnable`, `OnDisable`, `OnDestroy` and `OnValidate`, not frame
-  callbacks.
+- **No `Update`.** SOs get `Awake`, `OnEnable`, `OnDisable`, `OnDestroy`, and in the Editor
+  `OnValidate` and `Reset`; no frame callbacks.
 - **Leaking `CreateInstance` objects.** Runtime-created instances are Unity objects; `Destroy`
   them when done.
 
@@ -179,5 +179,5 @@ Last verified: 2026-11-11, against Unity 6000.3.28f1.
   (https://docs.unity.com/en-us/engine/6000.3/manual), Scripting API `ScriptableObject`,
   `CreateAssetMenuAttribute`, `AssetDatabase.CreateAsset`, `EditorUtility.SetDirty`,
   `Serialization.FormerlySerializedAsAttribute`.
-- `script eval` is a `com.unity.pipeline` 1.0.0-pre.1 command (pre-release):
+- `script eval` is a `com.unity.pipeline` command, checked against 1.0.1:
   https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
