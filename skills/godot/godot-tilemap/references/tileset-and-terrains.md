@@ -89,7 +89,8 @@ tiles that need them.
 
 ## Migrating from the TileMap node
 
-A deprecated `TileMap` node with N layers becomes N `TileMapLayer` nodes. Godot offers a
-"Extract TileMap layers as individual TileMapLayer nodes" tool from the TileMap node's
-toolbar. After extraction, update scripts: drop the leading `layer` argument from cell
-calls and target the specific `TileMapLayer` node instead.
+A deprecated `TileMap` node with N layers becomes N `TileMapLayer` nodes. Select the node,
+open the TileMap bottom panel, click the toolbox icon in its top-right corner and choose
+"Extract TileMap layers as individual TileMapLayer nodes". After extraction, update
+scripts: drop the leading `layer` argument from cell calls and target the specific
+`TileMapLayer` node instead.
