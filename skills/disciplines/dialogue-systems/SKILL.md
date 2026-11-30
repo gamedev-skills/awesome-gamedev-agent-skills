@@ -44,8 +44,11 @@ across sessions (`save-systems`).
 6. **Apply costs on the transition** (the choice), not on a node the player can revisit.
 7. **Validate before handing back:**
    - Ink: `inklecate -o story.json story.ink` exits 1 on compile errors.
-   - Yarn: `ysc compile story.yarn` reports errors; `ysc run --auto-advance story.yarn` plays it
-     in the terminal.
+   - Yarn: `ysc compile story.yarn` exits 1 on errors (warnings, such as an undeclared variable,
+     still exit 0). `ysc run --auto-advance --start-node GuardIntro story.yarn` plays it and reads
+     each choice from stdin (with no input it waits forever); without `--start-node` it looks for
+     a node titled `Start` and exits 0 if there is none, so `run` is not a CI gate (see Version
+     notes for `ysc` versions).
    - Custom graph: run `validate_graph()` from `references/runner.md`; it must return no
      problems (missing targets, nodes without an exit, undeclared variables, unreachable nodes).
    - Then walk each choice path once with a script that picks choices in order.
@@ -195,16 +198,22 @@ Yarn Spinner 2.x.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Ink 1.2.1 (May 2026) with ink-unity-integration 2.0.0 (July 2026); `inklecate` exits with code
   1 on compile errors and defaults its output to `<name>.ink.json`
   (https://github.com/inkle/ink/releases, inklecate `CommandLineTool.cs`).
-- Yarn Spinner 3.2.1 compiler (May 2026), Yarn Spinner for Unity 3.2.8 (August 2026), `ysc`
-  3.2.2 with `compile`, `run`, `tag` and `extract`
-  (https://github.com/YarnSpinnerTool/YarnSpinner-Console).
-- Yarn Spinner engine status: Unity stable; Godot GDScript edition in Early Access (3.3 docs,
-  Godot 4.6 or later, not yet recommended for shipping); Godot C# edition marked
-  work-in-progress without official support; Unreal listed as a pre-release for UE 5.7 or later
-  (https://yarnspinner.dev, https://github.com/YarnSpinnerTool/YarnSpinner-Godot-GDScript,
+- Yarn Spinner 3.3 (November 2026): compiler 3.3.2, Yarn Spinner for Unity 3.3.2, `ysc` 3.3.4
+  with `compile`, `run`, `tag` and `extract`; `ysc run` crashes with "Responder is null!" in
+  3.3.0 to 3.3.4, while `ysc` 3.2.2 (needs the .NET 9 runtime) still plays scripts. Since 3.3 a
+  function the compiler has no declaration for is a compile error (only a warning in a
+  `.yarnproject` made by an older version), and custom Dialogue Presenters override only the
+  methods they need (https://github.com/YarnSpinnerTool/YarnSpinner/releases,
+  https://github.com/YarnSpinnerTool/YarnSpinner-Console,
+  https://www.nuget.org/packages/YarnSpinner.Console).
+- Yarn Spinner engine status: Unity stable; Godot GDScript edition 3.3.3, labelled Early Access
+  3.3 (Godot 4.6 or later, standard or .NET build); Godot C# edition marked work-in-progress
+  without official support; Unreal listed as a pre-release for UE 5.7 or later
+  (https://yarnspinner.dev, https://yarnspinner.dev/docs/changelog/godot-gdscript/,
+  https://github.com/YarnSpinnerTool/YarnSpinner-Godot-GDScript,
   https://github.com/YarnSpinnerTool/YarnSpinner-Godot).
