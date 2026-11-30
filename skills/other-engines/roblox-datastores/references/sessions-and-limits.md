@@ -69,7 +69,8 @@ one-time migration on first claim; decide that rule explicitly instead of guessi
 `UpdateAsync` is the right primitive because its callback sees the current value, so the
 check-and-set is atomic per request. A vetted open-source profile library implements the same
 idea with more edge cases covered; if you write your own, test the teleport and rapid-rejoin
-cases with two servers.
+cases with two servers (Studio's Test and Team Test modes run `TeleportAsync` to another place in
+the same experience without publishing).
 
 ## Versioning and metadata
 
@@ -99,7 +100,8 @@ Important: when you set metadata or UserIds, you must re-supply them on every wr
 or they're cleared. In `UpdateAsync`, the callback receives `(currentValue, keyInfo)` and
 returns up to `(newValue, userIds, metadata)`; return `keyInfo:GetUserIds()` and
 `keyInfo:GetMetadata()` when you are not changing them. List past versions with
-`ListVersionsAsync` and fetch one with `GetVersionAsync` to recover from a bad write.
+`ListVersionsAsync` and fetch one with `GetVersionAsync`, or get the one current at a time with
+`GetVersionAtTimeAsync(key, unixMillis)`, to recover from a bad write.
 
 A `schema`/version number stored alongside the data lets you **migrate** old saves:
 on load, if `data.schema < CURRENT`, transform the table forward before use.
@@ -156,10 +158,15 @@ Current numbers are in the SKILL.md Version notes; the design rules below do not
 
 ## Right to be forgotten (RTBF)
 
-You're responsible for deleting a user's data on request. Implement a removal path
-(e.g. `RemoveAsync` on every store keyed by that `UserId`, plus any ordered-store
-entries) and the Open Cloud DataStore API can perform deletions from outside the
-game. Keep the list of stores/keys a player touches so deletion is complete.
+You're responsible for deleting a user's data on request. Prefer automated RTBF (beta in
+2026): keep the `UserId` in the store name, scope or key in a static pattern
+(`Player_{UserId}`), then add a deletion template for each store or key pattern in Creator
+Hub → Configurations → Data stores manager → **RTBF Deletion**, or through the Open Cloud
+Configs API (config `user_data_templates`; up to 100 templates). Nothing is deleted until a
+template exists. For data the templates cannot match (shared keys, entries outside a static
+pattern, data outside data stores), use the right-to-erasure webhook and delete through the
+Open Cloud data store API. Keep the list of stores/keys a player touches so deletion is
+complete.
 
 ## Open Cloud (out-of-game access)
 
