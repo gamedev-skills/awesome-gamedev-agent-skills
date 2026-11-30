@@ -154,8 +154,9 @@ state it should change.
 - **A `[connection]` to a method that doesn't exist fails silently**: the scene loads, the
   connection is made and emitting prints no error, so neither the checker nor a smoke run
   sees it. Check each `method=` against a `func` in the `to` node's script, or assert in a
-  headless test that every connection in the instanced scene is valid:
-  `for c in node.get_incoming_connections(): if not c.callable.is_valid(): failed += 1`.
+  headless test that no node in the instanced scene has a dead incoming connection: for
+  each `n` in `[scene] + scene.find_children("*", "", true, false)`, count every `c` in
+  `n.get_incoming_connections()` where `not c.callable.is_valid()`.
 - **Handlers that change the tree during physics** ("flushing queries" errors) → connect
   with `CONNECT_DEFERRED` or `call_deferred` the change.
 
