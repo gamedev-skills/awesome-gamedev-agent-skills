@@ -83,9 +83,12 @@ func _ready() -> void:
 - **`Invalid export preset name: ...`** → names are case- and space-sensitive; the output
   then lists the presets it found. Quote the name.
 - **`Can't open file for writing`** → the output folder does not exist. `mkdir -p` first.
-- **A file is missing only in the build** → non-resource files (`.json`, `.txt`, `.csv`) are
-  not exported unless listed in the preset's *Filters to export non-resource files*
-  (`include_filter="*.json"`). Resources excluded by `exclude_filter` vanish too.
+- **A file is missing only in the build** → files Godot does not import (`.txt` and other
+  unrecognised extensions) are not exported unless listed in the preset's *Filters to export
+  non-resource files* (`include_filter="*.txt"`). `.json` is a resource and exports by
+  default. A `.csv` is imported as a translation, so the raw file is not in the build; to
+  read it with `FileAccess`, set its import to *Keep File (exported as is)* in the Import
+  dock. Resources excluded by `exclude_filter` vanish too.
 - **Saving works in the editor, fails in the build** → the game writes under `res://`. Use
   `user://`.
 - **Web build: blank page or `SharedArrayBuffer` error** → *Thread Support* is on and the host
@@ -115,7 +118,7 @@ func _ready() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 CLI help and a 4.7.2 headless export of a
+Last verified: 2026-11-30 against the Godot 4.7.2 CLI help and a 4.7.2 headless export of a
 test project (pack export and `--main-pack` run; template exports were checked only for
 their failure messages, since no templates were installed).
 
