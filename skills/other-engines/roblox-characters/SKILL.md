@@ -113,7 +113,9 @@ is deprecated; always load through the `Animator`.
   a `LinearVelocity` constraint for sustained control (details in `roblox-physics`).
 - For new actions such as sprint or rebinding jump, use the Input Action System (`InputContext`,
   `InputAction`, `InputBinding`) instead of raw `UserInputService` hooks. Give your context a higher
-  `Priority` (and `Sink`) than the default player contexts so it wins.
+  `Priority` (and `Sink`) than the default player contexts so it wins. The default player scripts
+  use those contexts only when `Workspace.PlayerScriptsUseInputActionSystem` is on; scripts cannot
+  set it, so ask the user to set it to `Enabled` in Properties.
 - If the place uses the Character Controller Library (Avatar Settings → Movement → Abilities) or a
   `ControllerManager`, extend its abilities and controllers. Layering `HumanoidStateType` changes
   on top of it fights the library.
@@ -155,7 +157,7 @@ is deprecated; always load through the `Animator`.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - `Player:LoadCharacter()`, `Humanoid:ApplyDescription()` and `Humanoid:PlayEmote()` are deprecated
   in favour of `LoadCharacterAsync()`, `ApplyDescriptionAsync()` and `PlayEmoteAsync()`.
@@ -174,4 +176,5 @@ Sources: `https://create.roblox.com/docs/characters`,
 `https://create.roblox.com/docs/reference/engine/classes/Humanoid`,
 `https://create.roblox.com/docs/reference/engine/classes/Workspace`,
 `https://create.roblox.com/docs/projects/server-authority`,
+`https://create.roblox.com/docs/input/input-action-system`,
 `https://devforum.roblox.com/t/full-release-the-future-of-character-movement-character-controller-library/4565267`.
