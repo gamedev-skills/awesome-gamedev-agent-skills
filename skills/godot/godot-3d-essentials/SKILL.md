@@ -133,7 +133,7 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 class reference, renderer source and a
+Last verified: 2026-11-30 against the Godot 4.7.2 class reference, renderer source and a
 4.7.2 headless and Movie Maker run.
 
 - Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
