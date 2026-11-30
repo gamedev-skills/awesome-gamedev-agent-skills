@@ -135,6 +135,6 @@ Last verified: 2026-11-11.
   be renamed by hand.
 - 5.9 Preview: new Python and Editor Utility Blueprint functions create and edit Blueprints,
   graphs, nodes and variables from scripts, and the editor MCP gains a Blueprints toolset.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
   [Epic unreal-mcp plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin).

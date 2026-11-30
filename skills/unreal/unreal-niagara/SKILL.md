@@ -142,6 +142,6 @@ Last verified: 2026-11-11.
   sort for small particle counts, and a `FiltersEnabled=` option for the debug HUD command.
 - 5.9 Preview: the Unreal Animation Framework gains a Play Niagara Effect notify handler, and
   AVBOIT order-independent transparency changes how overlapping translucent particles blend.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
   [Niagara Debugger](https://dev.epicgames.com/documentation/unreal-engine/niagara-debugger-for-unreal-engine).

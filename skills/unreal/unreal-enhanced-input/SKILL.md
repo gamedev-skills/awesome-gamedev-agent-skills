@@ -148,5 +148,5 @@ Last verified: 2026-11-11.
 - 5.8: Common UI and Enhanced Input are unified (no duplicate input data assets) with a new
   Input Debugger; the Combo trigger is deprecated; boolean actions on touch keys now follow the
   pressed state; triggers and modifiers keep their state when mappings are rebuilt.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [Enhanced Input docs, debug commands and injecting input](https://dev.epicgames.com/documentation/unreal-engine/enhanced-input-in-unreal-engine).
