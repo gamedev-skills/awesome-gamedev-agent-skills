@@ -7,7 +7,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
 
@@ -18,6 +17,11 @@ try:  # Pillow is only needed by the bundled asset helpers, not the validator.
 except ModuleNotFoundError:  # pragma: no cover - exercised on machines without Pillow
     Image = ImageDraw = None
     PILLOW_AVAILABLE = False
+
+try:  # tomllib is Python 3.11+; the asset helpers support 3.10.
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10
+    tomllib = None
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +114,7 @@ class AssetToolTests(unittest.TestCase):
             self.assertEqual(image.size, (88, 112))
 
 
-
+@unittest.skipUnless(tomllib, "tomllib needs Python 3.11+")
 class InlineMetadataTests(unittest.TestCase):
     def test_inline_dependencies_match_requirements(self) -> None:
         # `uv run` reads the PEP 723 block; CI installs requirements.txt. Keep them equal.
