@@ -166,15 +166,16 @@ func _apply(final_focus: Vector2) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Godot 4.7: `Camera2D.position_smoothing_*`, `limit_*`, `drag_*`, `process_callback`,
   `reset_smoothing()`; `InputEventMouseMotion.screen_relative`; physics interpolation and manual
   camera interpolation per
   https://docs.godotengine.org/en/4.7/tutorials/physics/interpolation/advanced_physics_interpolation.html.
-- Unity 6.3 LTS with Cinemachine 3.1 (3.1.7 is the latest release, 9 June 2026; namespace
+- Unity 6.3 LTS with Cinemachine 3.1 (3.1.8 is the latest release, 23 November 2026; namespace
   `Unity.Cinemachine`). The 2.x names `CinemachineVirtualCamera`, `CinemachineCollider` and
   `CinemachineFramingTransposer` are deprecated in 3.x
   (https://packages.unity.com/com.unity.cinemachine).
-- PhantomCamera (Godot addon) latest release v0.11.0.4, October 2026
-  (https://github.com/ramokz/phantom-camera/releases).
+- PhantomCamera (Godot addon) latest release v0.12, 17 November 2026 (needs Godot 4.4+;
+  `dead_zone_width`/`dead_zone_height` became `Vector2`)
+  (https://github.com/ramokz/phantom-camera/releases/tag/v0.12).

@@ -200,7 +200,7 @@ void Update() {
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Godot 4.7: `TIME_PROCESS` and `TIME_PHYSICS_PROCESS` are per-second maxima set in
   `main/main.cpp`; headless sleeps `low_processor_usage_mode_sleep_usec` per frame
@@ -213,7 +213,9 @@ Last verified: 2026-11-11.
   `GraphicsStateCollection` is experimental
   (https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-introduction).
 - Unreal: PSO precaching (https://dev.epicgames.com/documentation/unreal-engine/pso-precaching-for-unreal-engine);
-  `csvprofile` (https://docs.unrealengine.com/4.27/en-US/TestingAndOptimization/PerformanceAndProfiling/CSVProfiler).
+  `csvprofile` (https://dev.epicgames.com/documentation/unreal-engine/csv-profiler?application_version=4.27;
+  the page has no 5.x version, and `CsvProfile` is still listed in
+  https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-console-commands-reference?application_version=5.8).
 - Roblox: MicroProfiler shortcuts and mobile web UI
   (https://create.roblox.com/docs/performance-optimization/microprofiler.md); built-in
   Assistant skills `rbx-perf-profiling` and `rbx-scene-analysis`

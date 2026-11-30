@@ -176,16 +176,16 @@ void main() {
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - All seven GLSL blocks in this skill and its reference compile with glslangValidator 16.6.0
   under `#version 330`, and under `#version 300 es` once uniform initializers are removed; with
   initializers the ES compile fails with "cannot initialize this type of qualifier"
   (https://github.com/KhronosGroup/glslang/releases/tag/16.6.0).
 - three.js r187 (npm 0.187.0): `WebGPURenderer` runs node materials only.
-- PixiJS 8.22.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
+- PixiJS 8.23.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
   `vertex` and `fragment`; `defaultFilterVert` is exported from `src/filters/index.ts`
-  (https://github.com/pixijs/pixijs/tree/v8.22.0/src/filters).
+  (https://github.com/pixijs/pixijs/tree/v8.23.0/src/filters).
 - WebGPU in browsers (gpuweb implementation status): Chrome and Edge 113+ on Windows x64, macOS
   and ChromeOS; Chrome 121+ on Android 12+ (ARM, Qualcomm, Intel) and 139+ for Imagination on
   Android 16+; Chrome on Linux 144+ for Intel Gen12+ and 147+ for NVIDIA on Wayland, others

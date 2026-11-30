@@ -115,9 +115,9 @@ rendering), `game-feel` (impact feedback).
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
-- python-tcod 21.2.3 (PyPI): `tcod.constants.FOV_SYMMETRIC_SHADOWCAST = 13`, accepted by
+- python-tcod 21.2.5 (PyPI, 2026-11-21): `tcod.constants.FOV_SYMMETRIC_SHADOWCAST = 13`, accepted by
   `tcod.map.compute_fov(..., algorithm=...)` (https://python-tcod.readthedocs.io/en/latest/tcod/map.html).
 - Berlin Interpretation: https://www.roguebasin.com/index.php/Berlin_Interpretation (2008).
-- Symmetric shadowcasting: Albert Ford, 2021, https://www.albertford.com/shadowcasting/.
+- Symmetric shadowcasting: Albert Ford, 2020, https://www.albertford.com/shadowcasting/.

@@ -82,8 +82,11 @@ Unity 6.3  UI Toolkit: the same three settings live on the PanelSettings asset
 ### 3. Safe-area inset
 
 ```gdscript
-# Godot 4.7. Only Android and iOS report a real safe area; elsewhere the margins come out ~0.
+# Godot 4.7. Only Android and iOS report a real safe area; elsewhere the call returns the usable
+# screen rect (taskbar, menu bar or dock excluded), which would inset a fullscreen HUD.
 func _apply_safe_area() -> void:
+    if not OS.has_feature("mobile"):
+        return
     var safe := Rect2(DisplayServer.get_display_safe_area())           # screen pixels
     var win := Rect2(Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size()))
     var inner := safe.intersection(win)
@@ -168,7 +171,7 @@ func _on_health_changed(current: int, max_health: int) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Text size: Xbox Accessibility Guideline 101 sets 26 px at 1080p (52 px at 4K) for console,
   18 px at 1080p (36 px at 4K) for PC, and scaling to 200 %

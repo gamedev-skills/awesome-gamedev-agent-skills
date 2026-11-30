@@ -38,7 +38,7 @@ def fbm(noise, x, y, octaves=5, lacunarity=2.0, gain=0.5):
         norm  += amp
         amp   *= gain
         freq  *= lacunarity
-    return total / norm        # divide by summed amplitude -> stays in 0..1
+    return total / norm        # same range as noise(); pass a -1..1 noise as (n + 1) / 2
 ```
 
 To keep octaves independent (avoid correlation artifacts near the origin), give

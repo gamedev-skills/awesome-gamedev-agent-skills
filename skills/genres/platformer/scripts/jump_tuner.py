@@ -27,7 +27,7 @@ TOOL = "jump_tuner"
 SCHEMA = 1
 
 # Ranges are starting points from shipped games (Celeste's Player.cs: 0.1 s coyote time,
-# ~0.37 s to apex, short hop ~20% of a full jump) and common tuning practice, not rules.
+# ~0.37 s to apex, short hop ~25% of a full jump) and common tuning practice, not rules.
 APEX_TIME_RANGE = (0.25, 0.50)
 FALL_MULT_RANGE = (1.0, 3.0)
 COYOTE_RANGE = (0.05, 0.15)

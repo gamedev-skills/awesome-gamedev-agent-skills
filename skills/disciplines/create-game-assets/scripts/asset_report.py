@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["Pillow>=10,<14"]
+# ///
 """Inspect raster game assets and enforce simple production constraints.
 
 Requires Pillow 10+. The command exits 1 when an explicit constraint fails and

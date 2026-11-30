@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["Pillow>=10,<14"]
+# ///
 """Build a labelled nearest-neighbor contact sheet for raster game assets.
 
 Requires Pillow 10+. Inputs are sorted by path so repeated runs stay stable.

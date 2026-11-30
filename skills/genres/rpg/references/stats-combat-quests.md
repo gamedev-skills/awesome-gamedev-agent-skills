@@ -101,7 +101,7 @@ ATB ("active time battle") is a hybrid: a gauge fills by `speed`; when full, the
 item = {
     "id": "iron_sword", "name": "Iron Sword", "slot": "weapon",
     "stackable": False, "max_stack": 1,
-    "modifiers": [ {"stat": "STR", "type": "flat", "value": 3} ],
+    "modifiers": [ {"stat": "STR", "kind": "flat", "value": 3} ],
     "value": 50,
 }
 # Inventory = list of (item_id, count). Equipment = slot -> item_id.
