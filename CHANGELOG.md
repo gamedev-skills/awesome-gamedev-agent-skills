@@ -5,6 +5,40 @@ and releases use [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Versions re-checked 2026-11-30:** PixiJS 8.23.0, Unity 6.3 LTS 6000.3.29f1, Luau 0.748,
+  Ren'Py 8.6.2, Yarn Spinner 3.3, Cinemachine 3.1.8, PhantomCamera v0.12, python-tcod 21.2.5.
+  Unity CLI 1.0 and `com.unity.pipeline` 1.0 are now stable. Godot skills say 4.8 is at release
+  candidate, Godot C# recommends the .NET 10 LTS SDK (.NET 8 and 9 are out of support), and Bevy
+  lists its Rust 1.97.1 minimum. The other baselines in `docs/VERSION-SUPPORT.md` still hold.
+- **Install docs:** current Claude.ai plans and admin settings, Devin Desktop's Devin Local agent
+  (`/skill-name`, `.devin/skills/`), how the `skills` CLI shares one copy from `.agents/skills/`,
+  and the Codex skill-listing budget. The site's install pages name each agent's skills directory.
+- **Evals:** compare a description change over three runs per side without copying a failing
+  prompt's words, and give new skills a with/without outcome check.
+
+### Fixed
+
+- **Godot:** the check runner no longer flags valid `@abstract` scripts on 4.8; corrected
+  `@onready` timing, `CharacterBody` floating mode, lightmap and camera-attribute settings,
+  multiplayer authority and RPC checksums, `LIGHT_COLOR`, export filters and exported `.tres`
+  secrets.
+- **Unity and Unreal:** `unity build --output`, the `navmesh bake_surfaces` stub, what
+  `settings.physics set` can change, missing `using` lines, IL2CPP stripping levels, iOS On-Demand
+  Resources deprecation; Unreal 5.8 doc links pinned so they no longer open the 5.9 docs.
+- **Web and other engines:** Phaser 4 removed APIs and mask limits, Arcade debug defaults and the
+  collision-category limit, PixiJS `interactive` and cached-texture cleanup, three.js glTF dedup
+  and WebGPU limits, Ebitengine volume above 1, Defold build variant, log check and resource
+  paths, LÖVE's 128-level push stack, legacy pygame on Python 3.14+.
+- **Roblox:** `PreRender` instead of `RenderStepped` for new code, deprecated Selection,
+  ContextActionService and PhysicsService methods, Server Authority input setting, TestService,
+  Performance Simulator, data-erasure requests through Open Cloud, Studio MCP data scopes.
+- **Disciplines, genres and workflows:** Steam review times, itch.io disclosure scope, trust notes
+  for third-party pages, Pillow helpers that run with `uv run` or a venv, the fbm noise range, the
+  safe-area fallback and the platformer jump fix.
+- **Router and contributing guide:** section references point at the right steps.
+
 ## [2.0.0] - 2026-11-11
 
 ### v2 quality release
