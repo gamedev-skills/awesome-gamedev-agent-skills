@@ -153,11 +153,12 @@ that the loop, loading and drawing work; it cannot show frame pacing or how inpu
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - pygame-ce 2.5.8 (released 2026-08-09) is the latest release; it needs Python 3.10+ and
   ships wheels for CPython 3.10 to 3.15 and PyPy 3.11. It bundles SDL 2.32.10.
-- Legacy pygame's latest release is 2.6.1 (2024-09-29).
+- Legacy pygame's latest release is 2.6.1 (2024-09-29). Its wheels stop at CPython 3.13, so
+  on Python 3.14 and newer `pip install pygame` falls back to building the source archive.
 - The loop, sprite, test and headless commands above, the error texts in Gotchas and the
   pygame/pygame-ce install clash were run with pygame-ce 2.5.8 on Python 3.12 and the SDL
   dummy drivers.
