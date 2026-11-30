@@ -173,8 +173,9 @@ scheme:
   Attribute and remove the instance in a server `PostSimulation` connection. `Humanoid:EquipTool()`
   is not simulation-safe either, so equippable items are welded Models tracked by an Attribute.
 - Remotes still carry discrete facts and requests, but they are not ordered with property and
-  attribute replication. Play effects and sounds from `RenderStepped` reading simulation results,
-  so a mispredicted frame does not trigger them twice, and make them undoable.
+  attribute replication. Play effects and sounds from a client `RunService.PreRender` connection
+  (the replacement for `RenderStepped`) reading simulation results, so a mispredicted frame does
+  not trigger them twice, and make them undoable.
 - `RunService:SetPredictionMode()` (client-only) forces prediction per instance, and
   `RunService:GetPredictionStatus()` shows what is predicted. Test with Studio's Network Simulator
   (latency, jitter, loss).
@@ -195,7 +196,7 @@ a side effect of another task; report it as an option instead.
 | private data leaks | `FireAllClients` by default | `FireClient` with a minimal payload |
 | distance check bypassed | client-owned part moved near target | server-own critical parts; validate with server-observed state |
 | one cooldown lets two requests through | handler yields between check and apply | claim cooldown or in-progress state before the first yield |
-| effect plays twice under Server Authority | effect triggered inside resimulated code | trigger from `RenderStepped` reading simulation state |
+| effect plays twice under Server Authority | effect triggered inside resimulated code | trigger from `PreRender` (replaces `RenderStepped`) reading simulation state |
 | "lag" report | could be frame time, not network | check the MicroProfiler (or Studio's `rbx-perf-profiling` skill) before redesigning remotes |
 
 ## Resources
@@ -213,7 +214,7 @@ a side effect of another task; report it as an option instead.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - `UnreliableRemoteEvent` payloads over 1,000 bytes are dropped; Studio Output reports the overage.
 - Client-to-server throttle: about 500 requests per second per client, shared by all remotes of the
@@ -224,7 +225,8 @@ Last verified: 2026-11-11.
   the Camera `InputAction`; use `Player:GetCameraState()`. Replicated attributes on predicted
   instances: the first 64 per instance, names and string values up to 50 characters. Tools are not
   fully supported yet.
-- Studio's Network Simulator was a Studio beta (File → Beta Features → New Device Simulator).
+- Studio's Network Simulator is part of the Device Simulator toolbar (Test → Device Simulator),
+  out of beta since 2026-10-16.
 - To re-check: append `.md` to any Creator Hub docs URL, or start from
   `https://create.roblox.com/docs/llms.txt`. With Studio MCP connected, `http_get` and the
   built-in `rbx-docs-search` skill fetch the same pages.
@@ -235,4 +237,5 @@ Sources: `https://create.roblox.com/docs/scripting/events/remote`,
 `https://create.roblox.com/docs/scripting/security/client-server-boundary`,
 `https://create.roblox.com/docs/physics/network-ownership`,
 `https://create.roblox.com/docs/studio/testing-modes`,
-`https://devforum.roblox.com/t/full-release-ship-fair-and-competitive-games-with-server-authority/4727993`.
+`https://devforum.roblox.com/t/full-release-ship-fair-and-competitive-games-with-server-authority/4727993`,
+`https://create.roblox.com/docs/reference/engine/classes/RunService`.

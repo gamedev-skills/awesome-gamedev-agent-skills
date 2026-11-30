@@ -121,7 +121,7 @@ end
 
 local function focusFirstItem()
     task.spawn(function()
-        RunService.RenderStepped:Wait() -- the target must be rendered and selectable
+        RunService.PreRender:Wait() -- the target must be rendered and selectable
         if root.Visible and usesDirectionalFocus() then
             GuiService.SelectedObject = firstItemButton
         end
@@ -185,6 +185,9 @@ end
 Animate the panel once, not every descendant, and cancel the previous tween so a fast open and
 close cannot leave the panel invisible but interactive.
 
+In a styled project, a state change driven by a tag or `GuiState` can use a `StyleRule` transition
+instead of a tween; transitions fire only for changes made through the styling system.
+
 ## Visual quality gates
 
 - Build hierarchy with size, weight, contrast, grouping and whitespace before decoration. Use a
@@ -221,7 +224,7 @@ close cannot leave the panel invisible but interactive.
 - Read `references/responsive-layout.md` when a screen must adapt across viewports or a layout
   defect appears: layout primitives, flex, insets, density, and the required viewport matrix.
 - Read `references/input-navigation.md` when implementing gamepad or touch focus, modals,
-  `ContextActionService` or Input Action bindings, or motion preferences.
+  Input Action System bindings for screen actions, or motion preferences.
 - Build `assets/inventory-quality-test.project.json` with Rojo when you need an editable Instance
   fixture for layout review: `rojo build assets/inventory-quality-test.project.json -o inventory-test.rbxlx`
   from the skill directory. It is a test baseline, not a style to ship.
@@ -235,15 +238,15 @@ close cannot leave the panel invisible but interactive.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - `StyleQuery` and enhanced styling reached full release in May 2026; styling transitions are also
   fully released.
 - `Enum.PreferredInput` values: `KeyboardAndMouse`, `Gamepad`, `Touch`, `MicroGamepad` (a gamepad
   without a thumbstick, such as a TV remote).
 - `GuiBase2d.SelectionGroup` and `SelectionBehaviorUp/Down/Left/Right` are the property-based way
-  to contain navigation. `GuiService:AddSelectionParent()` and `AddSelectionTuple()` still exist
-  and were not marked deprecated in the API reference on the verification date.
+  to contain navigation. `GuiService:AddSelectionParent()`, `AddSelectionTuple()` and
+  `RemoveSelectionGroup()` are deprecated; do not use them in new work.
 - Rojo 7.7.1 builds the bundled fixture.
 - To re-check an API: append `.md` to its Creator Hub URL, or start from
   `https://create.roblox.com/docs/llms.txt`.
@@ -254,4 +257,6 @@ Sources: `https://create.roblox.com/docs/ui/on-screen-containers`,
 `https://create.roblox.com/docs/reference/engine/enums/PreferredInput`,
 `https://create.roblox.com/docs/reference/engine/classes/GuiService`,
 `https://create.roblox.com/docs/assistant/skills` (built-in Studio skills),
-`https://devforum.roblox.com/t/full-release-stylequery-more-styling-features/4566519`.
+`https://devforum.roblox.com/t/full-release-stylequery-more-styling-features/4566519`,
+`https://create.roblox.com/docs/reference/engine/deprecated`,
+`https://create.roblox.com/docs/reference/engine/classes/ContextActionService`.

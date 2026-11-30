@@ -117,10 +117,11 @@ Dc, Ud, Dd, Td, Qad, Qid, Sxd, Spd, Ocd, Nod, Vg (`1e63`), then scientific notat
 
 ## Paid random items (eggs, crates, spins)
 
-Roblox's paid random items policy applies when a random item is bought with Robux, directly or
-through in-game currency bought with Robux. The current rules are summarized under Version notes;
-re-read the policy page before shipping. The implementation rule does not change: build the odds
-panel and the roll from one list.
+Roblox's paid random items policy applies when a random item is bought with Robux, directly,
+through in-game currency bought with Robux, or inside a paid pack. The current rules are
+summarized under Version notes; re-read the policy pages before shipping. The implementation rule
+does not change: build the odds panel and the roll from one list, and give every outcome in it
+some value to the player (no "nothing" result).
 
 Build the odds panel with `EconomyMath.oddsPercent(outcomes)` and roll on the server with
 `EconomyMath.pickWeighted(outcomes, rng:NextNumber())` from the **same** list (after applying any
@@ -182,23 +183,29 @@ Script paths are relative to the skill directory.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Scripts and tests pass under Lune 0.11.1 (13 tests); the worked example in
   `references/formulas.md` was produced with 0.11.0 and matches 0.11.1 output.
-- Paid random items policy, as summarized from the Creator Hub page:
+- Paid random items policy, as summarized from the Creator Hub page and the Community Standards:
   - Show every outcome and its actual odds as percentages summing to exactly 100% before purchase.
-    Long decimals may be rounded with a note that the shown total may not equal 100%.
+    Long decimals may be rounded to four or more decimal places below the first non-zero digit,
+    with a note that the shown total may not equal 100%.
   - If the list does not fit, open it from a control labelled "Info" or "Details" that is visible
     before purchase; an "(i)" icon alone is not enough.
   - Luck boosts, pity systems and other probability modifiers count: explain their effect
     numerically before purchase and show the boosted odds while active.
   - When a player can get an outcome only once, update the remaining odds for that player.
+  - Every outcome must give the buyer some benefit; no outcome may simply lose the payment.
+  - A paid pack or single transaction that includes a random item is a paid random item as a whole.
   - `ArePaidRandomItemsRestricted`: give those players a listed treatment (free earnable path,
     fixed disclosed order, direct purchase at expected value, hide, block with a message, or move
     them away). `IsPaidItemTradingAllowed`: when false, those players must not trade paid outcomes.
+  - Declare paid random items in the Content Maturity questionnaire. Studio's Player Emulator
+    (Test menu) toggles `ArePaidRandomItemsRestricted` and `IsPaidItemTradingAllowed` for testing.
 
 Sources: `https://create.roblox.com/docs/production/monetization/paid-random-items`,
+`https://about.roblox.com/community-standards#roblox-economy-paid-random-items`,
 `https://create.roblox.com/docs/reference/engine/classes/PolicyService`,
 `https://create.roblox.com/docs/reference/engine/datatypes/Random`,
 `https://create.roblox.com/docs/assistant/skills`,

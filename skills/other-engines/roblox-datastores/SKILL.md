@@ -31,8 +31,11 @@ the same key.
    writing an old snapshot over newer progress.
 7. **Use `OrderedDataStore` only for numeric rankings** (leaderboards).
 8. **Check before reporting.** Run the static check below and fix every hit. Then, with the Studio
-   MCP server connected and API access on in a test place, play, change a value, stop, play again,
-   and read it back with an uncached read from `execute_luau` on the `Server` datamodel. Without
+   MCP server connected, API access on in a test place, and the user's MCP Permissions → **Save &
+   load data** scopes enabled for that game (`universe-datastores.objects:read`, plus `:update` for
+   writes; the agent cannot turn these on), play, change a value, stop, play again, and read it
+   back with an uncached read from `execute_luau` on the `Server` datamodel. A `502 … Access
+   forbidden` error means the scope is off. Without
    MCP, ask the user to do join, change, leave, rejoin in the test place and report the value seen
    after rejoining and any Output warnings. Rate-limit behavior needs Team Create, not Run mode.
 
@@ -119,7 +122,7 @@ local function withRetry(fn, attempts)
     for i = 1, attempts do
         local ok, result = pcall(fn)
         if ok then return true, result end
-        if i < attempts then task.wait(2 ^ i) end
+        if i < attempts then task.wait(2 ^ i + math.random()) end  -- jitter: servers don't retry in step
     end
     return false
 end
@@ -160,6 +163,9 @@ reads up to 100 keys in one request instead of paging the whole board.
   or incrementing counters inside it can happen twice. Act after the call returns.
 - **No `BindToClose` save.** Players in the server at shutdown lose everything since the last
   periodic save.
+- **Reading the Player after a yield in `PlayerRemoving`.** Since 2026-11-11 the server destroys
+  the Player 5 seconds after `PlayerRemoving` handlers run. Read every value you save before the
+  first yield.
 - **Saving on every change.** Throttling queues requests and then drops them with 301-306 errors.
   Coalesce changes and save on a timer and on leave.
 - **Stale reads.** `GetAsync` caches a key for about four seconds after the first read, so an
@@ -188,7 +194,7 @@ reads up to 100 keys in one request instead of paging the whole board.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Since 2026-07-29, in-game and Open Cloud requests share one per-experience budget per request
   type: 300 per minute plus a per-CCU multiplier (reads 40, writes 20, lists 2 for standard and
@@ -206,4 +212,6 @@ Sources: `https://create.roblox.com/docs/cloud-services/data-stores`,
 `https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits`,
 `https://create.roblox.com/docs/reference/engine/classes/GlobalDataStore`,
 `https://create.roblox.com/docs/reference/engine/classes/DataModel` (BindToClose),
-`https://devforum.roblox.com/t/unifying-data-stores-open-cloud-and-game-apis-and-increasing-storage-limits/4739240`.
+`https://devforum.roblox.com/t/unifying-data-stores-open-cloud-and-game-apis-and-increasing-storage-limits/4739240`,
+`https://create.roblox.com/docs/studio/mcp-open-cloud`,
+`https://devforum.roblox.com/t/4975616`.
