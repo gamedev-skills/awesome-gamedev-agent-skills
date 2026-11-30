@@ -10,7 +10,7 @@ notes.
 
 - Use the **Godot .NET** editor build (labeled ".NET"/"Mono").
 - Install a **.NET SDK**: Godot 4.7 needs **.NET 8** or later, and **.NET 9** or later to
-  export to Android.
+  export to Android. .NET 8 and 9 are out of support since 2026-11-10; install .NET 10 (LTS).
 - The first C# script creates `<Project>.csproj` and `<Project>.sln`. The `.csproj` uses
   `<Project Sdk="Godot.NET.Sdk/4.7.x">` (which brings in the GodotSharp API), sets
   `<TargetFramework>net8.0</TargetFramework>`, and adds a second `net9.0` value that applies
