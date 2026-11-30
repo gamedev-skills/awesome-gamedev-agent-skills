@@ -118,7 +118,7 @@ body you have not touched, because their mask is still `1`:
 
 ```js
 const WORLD  = 1;                                  // the default category
-const PLAYER = this.physics.nextCategory();        // 2, 4, 8, ... (max 32 categories)
+const PLAYER = this.physics.nextCategory();        // 2, 4, 8, ... (keep to 31 categories; see below)
 const ENEMY  = this.physics.nextCategory();
 
 player.setCollisionCategory(PLAYER);
@@ -137,20 +137,24 @@ const enemy = enemies.create(600, 400, 'enemy');   // and every other member
 enemy.setCollisionCategory(ENEMY).setCollidesWith([WORLD, PLAYER]);
 ```
 
-A dynamic physics group starts with a mask of all bits; a static group and every
-body start with mask `1`. `resetCollisionCategory()` sets category `1` and a mask of
-all bits ("collides with everything"), which is wider than a new body's default.
+A dynamic physics group starts with mask `2147483647` (bits 0–30); a static group and
+every body start with mask `1`. `resetCollisionCategory()` sets category `1` and that
+same mask ("collides with everything"), which is wider than a new body's default.
+Phaser documents 32 categories, but the 32nd (`nextCategory()` returning bit 31,
+`-2147483648`) is outside that mask: stay within 31 or set masks explicitly.
 If you only need to skip a few pairs, a `processCallback` that returns `false` is
 simpler than categories.
 
 ## Debugging
 
 While building, enable `arcade.debug: true` to render body rectangles, static-body
-outlines, and velocity vectors. Per-body overrides:
+outlines, and velocity vectors. World-wide defaults for new bodies go in the arcade config
+(`debugShowBody`, `debugShowStaticBody`, `debugShowVelocity`, all `true` by default);
+override one body with `setDebug`:
 
 ```js
-this.physics.world.defaults.debugShowVelocity = true;
-gameObject.setDebug(true, true, 0x00ff00);   // showBody, showVelocity, color
+// physics: { arcade: { debug: true, debugShowVelocity: false } }  // default for new bodies
+gameObject.setDebug(true, true, 0x00ff00);   // this body: showBody, showVelocity, color
 ```
 
 Turn debug off for release builds; the overlay has a real per-frame cost.
