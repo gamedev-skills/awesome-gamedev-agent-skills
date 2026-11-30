@@ -235,9 +235,11 @@ version; do not migrate unless asked.
   `"default"`). Give every proxied collection a unique name.
 - **`fixed_update` never runs** → `[engine] fixed_update_frequency` is 0 (default 60). For
   physics also set `[physics] use_fixed_timestep = 1`, as the manual requires both.
-- **`module 'modules.util' not found` at run time although Bob succeeded** → a `require` used
-  slashes (`require "modules/util"`). Use the dotted path from the project root,
-  `require "modules.util"` for `/modules/util.lua`.
+- **`module 'modules.util' not found` at run time although Bob succeeded** → the same file
+  is required under two spellings (`require "modules/util"` in one place,
+  `require "modules.util"` in another). The engine registers a module file under the first
+  name it is loaded with, so the other spelling fails when its script loads. Use the dotted
+  path from the project root everywhere, `require "modules.util"` for `/modules/util.lua`.
 - **An HTML5 build shows a black screen or shader errors only on old WebGL 1 devices, after
   moving to 1.14.1** → 1.14.1 stopped compiling GLES 2.0 / WebGL 1 shaders by default. Set
   `[shader] exclude_gles_sm100 = 0` in `game.project` if the game must still run there.
@@ -246,8 +248,9 @@ version; do not migrate unless asked.
 - **`tostring(id)` prints `hash: [<unknown:…>]`** → hashes keep their source text only in
   debug builds. Compare hashes, never their strings.
 - **A second engine logs `Failed to initialize Remotery`, or a test run never ends** → the
-  debug engine opens an engine service (port 8001), a log server and a profiler port, and
-  waits forever without `sys.exit`. Run one engine at a time and always use a timeout.
+  debug engine opens an engine service (port 8001 when started from the command line), a log
+  server and a profiler port, and waits forever without `sys.exit`. Run one engine at a time
+  and always use a timeout.
 
 ## References
 
@@ -274,7 +277,7 @@ version; do not migrate unless asked.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Defold 1.14.1 became the stable release on 2026-11-10 (sha1
   `ee283d4dad9fa451dd6399d83602e1dc25133681`); 1.14.0 was released on 2026-10-12.
