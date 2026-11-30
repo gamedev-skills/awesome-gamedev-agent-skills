@@ -28,7 +28,8 @@ After an upload, App Store Connect shows the build's file sizes on its build met
 
 ## First moves, in order
 
-1. **Archive a release build in Xcode.** Debug builds keep symbols and are not representative.
+1. **Archive a release build in Xcode 26 or later** (App Store Connect requires it since
+   2026-04-28). Debug builds keep symbols and are not representative.
 2. **Textures and audio**: the main workflow with `--platform iPhone`. ASTC is the preferred format;
    only the oldest Metal devices (A7) lack it and unpack it at runtime
    ([Choose a GPU texture format by platform](https://docs.unity3d.com/6000.3/Documentation/Manual/texture-choose-format-by-platform.html)).
@@ -38,7 +39,11 @@ After an upload, App Store Connect shows the build's file sizes on its build met
    the IPA is a zip already, so check the thinning report before you claim a smaller download.
 5. **Large optional content**: On-Demand Resources (Player Settings → Use on-demand resources,
    AssetBundles tagged for download) keep it out of the initial install
-   ([On-demand resources](https://docs.unity.com/engine/6000.3/manual/platform-specific/iphone/ios-building-and-delivering/app-thinning/ios-ondemand-resources)).
+   ([On-demand resources](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/iphone/ios-building-and-delivering/app-thinning/ios-ondemand-resources)).
+   Apple deprecated the On-Demand Resources API in iOS 27 ("Use Background Assets instead",
+   [NSBundleResourceRequest](https://developer.apple.com/documentation/foundation/nsbundleresourcerequest)),
+   and Unity's manual does not cover [Background Assets](https://developer.apple.com/documentation/backgroundassets).
+   Tell the user before a new project depends on ODR.
 6. **Ignore bitcode advice.** Xcode 14 deprecated bitcode and the App Store no longer accepts
    bitcode submissions, so old guides about bitcode inflating the upload do not apply
    ([Xcode 14 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes)).

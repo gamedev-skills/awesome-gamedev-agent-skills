@@ -168,11 +168,11 @@ Last verified: 2026-11-11.
 
 - Current release: UE 5.8 (5.8.4 hotfix, October 2026); UE 5.9 is in Preview.
 - 5.8 Windows toolchain: Visual Studio 2022 17.14 or newer (2026 recommended), MSVC 14.38
-  minimum (14.50 recommended), Windows SDK 10.0.22621.0 minimum. 5.8.4 added Visual Studio
-  2026 `.slnx` solution support.
+  minimum (14.50 recommended), Windows SDK 10.0.22621.0 minimum. Since 5.8.4 the editor
+  recognizes Visual Studio 2026 `.slnx` solutions and opens them over a `.sln`.
 - 5.8 macOS: Xcode 15.2 minimum (15.4 or newer recommended). Linux: clang 20.1.8.
 - 5.9 Preview adds the Modular Test Framework for scoped plugin tests.
-- Sources: [UE 5.8 release notes, Platform SDK Upgrades](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes, Platform SDK Upgrades](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [5.8.4 hotfix announcement](https://forums.unrealengine.com/t/5-8-4-hotfix-released/2842775)
   and [5.8.4 summary](https://www.digitaldeveloper.io/releases/unreal-engine/5-8-4),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),

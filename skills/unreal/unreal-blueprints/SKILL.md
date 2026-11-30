@@ -30,8 +30,9 @@ connect Blueprints without a web of hard references. Targets **UE 5.8**.
    folder exists (C++ base classes may already provide what the Blueprint needs). Blueprints are
    binary `.uasset` files: you cannot edit or grep them as text. Default: write the change as an
    exact node-by-node recipe the user applies, and verify it with the checks below. Escape
-   hatches: Epic's `unreal-mcp` skill can create and edit graphs in a running editor, and UE 5.9
-   adds Python and Editor Utility functions that edit Blueprints from scripts.
+   hatches: Epic's `unreal-mcp` skill can create and edit graphs in a running editor, and the
+   UE 5.9 Preview (not for production projects) adds Python and Editor Utility functions that
+   edit Blueprints from scripts.
 2. **Pick the container.** Reusable behavior goes in a Blueprint Class (Actor, Pawn, Character
    or Actor Component). The Level Blueprint is only for one-off level scripting, because
    nothing else can reach it.
@@ -135,6 +136,6 @@ Last verified: 2026-11-11.
   be renamed by hand.
 - 5.9 Preview: new Python and Editor Utility Blueprint functions create and edit Blueprints,
   graphs, nodes and variables from scripts, and the editor MCP gains a Blueprints toolset.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
   [Epic unreal-mcp plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin).

@@ -35,7 +35,7 @@ ls -l path/to/WebBuild/Build/
    ([Web build settings](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/building-distribution/web-build-settings)).
    In a script it is `UnityEditor.WebGL.UserBuildSettings.codeOptimization =
    UnityEditor.WebGL.WasmCodeOptimization.DiskSizeLTO`
-   ([Optimize Web for mobile](https://docs.unity.com/engine/6000.5/manual/platform-specific/webgl/building-distribution/web-optimization-mobile)).
+   ([Optimize Web for mobile](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/building-distribution/web-optimization-mobile)).
    It is a user build setting kept under `Library/`, not in `ProjectSettings/` (Unity's own
    `optimize-web` skill notes the same), so a CI machine does not inherit it from your Editor: set
    it in the build script that makes the release.

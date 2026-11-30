@@ -45,8 +45,10 @@ agent code and the checks.
    types (radius, height, step, slope) and area names live in
    `ProjectSettings/NavMeshAreas.asset` (`m_Settings`, `areas`).
 3. **Bake the surface.** Pick one path:
-   - Unity CLI with a ready Editor: `unity command navmesh bake_surfaces` (the plain
-     `navmesh bake` command is the old built-in bake, not `NavMeshSurface`).
+   - Unity CLI with a ready Editor: no command bakes a `NavMeshSurface` yet.
+     `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0, and
+     `navmesh bake` is the old built-in bake. Use another path below, then verify with the
+     CLI (step 6).
    - Procedural or streamed levels: call `surface.BuildNavMesh()` after the geometry exists
      (pattern 3). Nothing is saved to disk.
    - Otherwise ask the user to select the GameObject with the `NavMeshSurface` and press
@@ -154,6 +156,9 @@ Say which path you used.
 
 - **Looking for the Bake tab or Navigation Static.** Removed with AI Navigation 2.0. Bake
   from a `NavMeshSurface`.
+- **Routes through a forest vanished after a re-bake.** Since AI Navigation 2.0.16 a bake
+  includes the trees painted on a terrain. Keep a tree out with a `NavMeshModifier` set to
+  Remove Object on its prefab.
 - **Agent does not move or warps to the origin.** It is not on the baked mesh, or no surface
   is baked or enabled (only enabled surfaces on active GameObjects load their data). Snap the
   spawn with `NavMesh.SamplePosition` and move it with `agent.Warp`, not the Transform.
@@ -191,15 +196,15 @@ Say which path you used.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
-- AI Navigation 2.0.16 (released 2026-10-07) is the latest 2.0 package for Unity 6000.0 and
+- AI Navigation 2.0.17 (released 2026-11-23) is the latest 2.0 package for Unity 6000.0 and
   later, per the Unity package registry (https://packages.unity.com/com.unity.ai.navigation).
   `NavMeshSurface.m_NavMeshData`, `NavMeshLink` properties and `BuildNavMesh` were checked in
-  the 2.0.16 package source.
+  the 2.0.17 package source.
 - `OffMeshLink` deprecation: https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/whats-new.html
-- `navmesh bake_surfaces` is a `com.unity.pipeline` 1.0.0-pre.1 command (pre-release):
-  https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
+- `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0.1:
+  https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/commands/baking.html
 - Runtime API checked in the Unity C# reference source at tag 6000.3.28f1,
   `Modules/AI/` (`NavMesh.CalculateTriangulation`, `CalculatePath`, `SamplePosition`,
   `NavMeshAgent.isOnNavMesh`).

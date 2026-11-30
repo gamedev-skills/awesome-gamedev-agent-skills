@@ -30,7 +30,14 @@ Animator parameters → `unity-animation`; building players → `unity-build-pip
 
 1. **Read the project's versions first.** `ProjectSettings/ProjectVersion.txt` gives the
    Editor version; `Packages/manifest.json` the packages; any `*.asmdef` files tell you which
-   assembly a new script lands in. Keep the project's version unless asked to upgrade.
+   assembly a new script lands in. Keep the project's version unless asked to upgrade. On
+   a Unity 6 Editor other than 6000.3, check any API you are unsure of in that version's docs:
+   grep `https://docs.unity3d.com/<major.minor>/Documentation/ScriptReference/xrefmap.yml` for
+   the member, then read its page under
+   `https://docs.unity.com/en-us/engine/<major.minor>/script-reference/` (for example
+   `unityengine/rigidbody2d/addforce.md`). Before Unity 6, read
+   `https://docs.unity3d.com/<major.minor>/Documentation/ScriptReference/<Class>.<Member>.html`
+   instead. Package docs are in `Library/PackageCache/<package>@*/Documentation~/`.
 2. **Pick the callback by purpose.** `Awake` caches references to its own components;
    `OnEnable`/`OnDisable` subscribe and unsubscribe; `Start` wires things that depend on other
    objects' `Awake`; `FixedUpdate` is physics; `LateUpdate` follows movement (cameras).
@@ -143,16 +150,16 @@ instructions, read `references/lifecycle-and-coroutines.md`.
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1.
+Last verified: 2026-11-30, against Unity 6000.3.29f1.
 
 - `FindObjectsOfType` is obsolete in 6.3; `FindFirstObjectByType` and
   `FindObjectsByType(FindObjectsSortMode)` become obsolete in 6.4. Source: Unity C# reference
-  source, `Runtime/Export/Scripting/UnityEngineObject.bindings.cs` at tags 6000.3.28f1 and
+  source, `Runtime/Export/Scripting/UnityEngineObject.bindings.cs` at tags 6000.3.29f1 and
   6000.4.12f1 (https://github.com/Unity-Technologies/UnityCsReference).
 - `?.`/`??` caveat: Scripting API `Object` page
   (https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/object).
 - Event order: https://docs.unity.com/en-us/engine/6000.3/manual/scripting/managing-update-order/execution-order
-- Unity CLI 1.0.0-beta.17 and `com.unity.pipeline` 1.0.0-pre.1 are pre-release. Exit codes:
+- Unity CLI 1.1.0 and `com.unity.pipeline` 1.0.1. Exit codes:
   https://docs.unity.com/en-us/unity-cli/reference/output-formats. Commands:
   https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
 - Test runner command line (`-runTests` does not support `-quit`):

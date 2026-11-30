@@ -116,8 +116,10 @@ Say which of these you ran.
   Niagara Converter plugin as a starting point.
 - **Spawning from the Construction Script:** the spawn functions are marked unsafe during actor
   construction. Spawn from BeginPlay or later.
-- **Wrong argument lands in the wrong slot:** `SpawnSystemAttached` takes `PoolingMethod`
-  before `bAutoActivate`, unlike `SpawnSystemAtLocation`. Check the order in
+- **Wrong argument lands in the wrong slot:** `SpawnSystemAttached` has two overloads. The
+  one without `Scale` (Blueprint-callable) takes `bAutoDestroy, bAutoActivate, PoolingMethod`
+  like `SpawnSystemAtLocation`; the C++-only overload with `FVector Scale` takes
+  `bAutoDestroy, PoolingMethod, bAutoActivate`. Check which one you are calling in
   `NiagaraFunctionLibrary.h` before passing optional arguments.
 
 ## References
@@ -142,6 +144,6 @@ Last verified: 2026-11-11.
   sort for small particle counts, and a `FiltersEnabled=` option for the debug HUD command.
 - 5.9 Preview: the Unreal Animation Framework gains a Play Niagara Effect notify handler, and
   AVBOIT order-independent transparency changes how overlapping translucent particles blend.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
   [Niagara Debugger](https://dev.epicgames.com/documentation/unreal-engine/niagara-debugger-for-unreal-engine).

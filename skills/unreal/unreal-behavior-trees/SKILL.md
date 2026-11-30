@@ -150,8 +150,8 @@ Say which of these you actually ran; reading the assets is not a test.
   with an EQS Testing Pawn in the level before blaming the tree.
 - **EQS missing on clients:** EQS is server-side AI. In 5.8 a query asset can be stripped from
   client builds (`bStripFromClientBuilds`), so client code must not run it.
-- **StateTree edits don't show in PIE:** 5.8 compiles StateTrees through a queue and the editor
-  marks out-of-date trees; recompile the asset before testing.
+- **StateTree edits don't show in PIE:** the tree is out of date. 5.8 marks out-of-date
+  StateTrees in the editor; recompile the asset before testing.
 
 ## References
 
@@ -174,13 +174,14 @@ Say which of these you actually ran; reading the assets is not a test.
 
 Last verified: 2026-11-11.
 
-- Current release: UE 5.8 (5.8.4 hotfix, October 2026). UE 5.9 is in Preview (the MegaJam
-  Preview, November 2026); do not move a project to it without a copy.
-- 5.8: StateTree gained starting states, a compiler manager with queued compilation, and
-  out-of-date tracking; `UEnvQuery` gained `bStripFromClientBuilds`.
+- Current release: UE 5.8 (5.8.4 hotfix, October 2026). UE 5.9 is in Preview (since
+  2026-11-09); do not move a project to it without a copy.
+- 5.8: StateTree gained starting states, a Compiler Manager, out-of-date tracking, and opt-in
+  queued compilation (off by default, `StateTree.Compiler.EnableQueuedCompilation*` cvars);
+  `UEnvQuery` gained `bStripFromClientBuilds`.
 - 5.9 Preview: StateTrees can be edited from Blueprint or Python scripts; the navmesh can build
   progressively.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
-  [GameplayStateTreeModule API](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/GameplayStateTreeModule),
+  [GameplayStateTreeModule API](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/GameplayStateTreeModule?application_version=5.8),
   [Run Automation Tests](https://dev.epicgames.com/documentation/unreal-engine/run-automation-tests-in-unreal-engine).

@@ -127,6 +127,6 @@ Last verified: 2026-11-11.
   `arm64+x64` for side-by-side executables. The editor itself does not run on Arm64 in 5.8.
 - UE 5.8 makes Zen Server the default cooked output store; projects that had the Zen store
   turned off keep it off.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes),
+- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
   [5.8.4 hotfix announcement](https://forums.unrealengine.com/t/5-8-4-hotfix-released/2842775).

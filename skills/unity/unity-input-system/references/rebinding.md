@@ -66,6 +66,7 @@ For split-screen / shared-screen co-op, add a `PlayerInputManager` component and
 prefab that has a `PlayerInput`. The manager spawns one player per joining device.
 
 ```csharp
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class CoopSpawner : MonoBehaviour
