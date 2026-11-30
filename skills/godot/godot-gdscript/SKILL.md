@@ -117,8 +117,8 @@ func flash() -> void:
 
 ## References
 
-- Read `references/annotations-and-typing.md` for every `@export_*` variant, the other
-  annotations (`@tool`, `@icon`, `@rpc`, `@warning_ignore`, `@export_tool_button`,
+- Read `references/annotations-and-typing.md` for the common `@export_*` variants, the
+  other annotations (`@tool`, `@icon`, `@rpc`, `@warning_ignore`, `@export_tool_button`,
   `@export_storage`, `@abstract`), typed collections, and the full lifecycle order.
 - `assets/check_scripts_compile.gd` is the compile check used in step 5.
 
@@ -132,7 +132,7 @@ func flash() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 class reference, the 4.7 migration guide
+Last verified: 2026-11-30 against the Godot 4.7.2 class reference, the 4.7 migration guide
 and a 4.7.2 headless run.
 
 - Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate

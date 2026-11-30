@@ -23,6 +23,10 @@ Depth companion to `godot-gdscript`. All annotations start with `@` in GDScript 
 @export var air_control := 0.4
 ```
 
+Also available: `@export_category`, `@export_placeholder`, `@export_exp_easing`,
+`@export_global_file`/`@export_global_dir`, `@export_file_path`, `@export_flags_2d_physics`
+(and the other layer-flag variants), `@export_custom`.
+
 Export a typed array of resources (great for data-driven design):
 
 ```gdscript
@@ -32,7 +36,7 @@ Export a typed array of resources (great for data-driven design):
 
 ## Other annotations
 
-- `@onready var x = $Child` — assign when the node enters the tree.
+- `@onready var x = $Child` — assigned just before `_ready()` (still null in `_enter_tree()`).
 - `@tool` — run the script in the editor (top of file). Guard editor-only code with
   `if Engine.is_editor_hint():`.
 - `@icon("res://icon.svg")` — custom Inspector icon for a `class_name` type.
@@ -74,8 +78,9 @@ autocomplete and flag mismatches before you run.
 2. `_enter_tree()` — node added to the tree (children may not be ready).
 3. `_ready()` — node and all children are in the tree (runs once). `@onready` vars are
    assigned just before this.
-4. `_process(delta)` — every rendered frame (skip with `set_process(false)`).
-5. `_physics_process(delta)` — every fixed physics tick (default 60 Hz).
+4. `_physics_process(delta)` — every fixed physics tick (default 60 Hz); a frame runs its
+   due ticks before `_process`.
+5. `_process(delta)` — every rendered frame (skip with `set_process(false)`).
 6. `_exit_tree()` — node removed from the tree.
 7. `_notification(what)` — low-level catch-all (e.g. `NOTIFICATION_WM_CLOSE_REQUEST`).
 
