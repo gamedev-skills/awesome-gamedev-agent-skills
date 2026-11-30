@@ -384,6 +384,24 @@ class DefoldProjectCheckerTests(unittest.TestCase):
         _, payload = self.report()
         self.assert_only(payload, "errors", "path-missing")
 
+    def test_include_dirs_comma_list(self) -> None:
+        # Bob splits library.include_dirs on commas or whitespace.
+        url = "https://example.com/lib.zip"
+        self.add_dependency(url)
+        self.write("game.project", (self.root / "game.project").read_text(encoding="utf-8")
+                   + "\n[library]\ninclude_dirs = main,input\n")
+        lib = self.root / ".internal" / "lib"
+        lib.mkdir(parents=True)
+        archive = lib / f"{hashlib.sha1(url.encode()).hexdigest()}-ImV0YWci.zip"
+        with zipfile.ZipFile(archive, "w") as zf:
+            zf.writestr("lib-main/game.project", "[library]\ninclude_dirs = mylib,other\n")
+            zf.writestr("lib-main/mylib/api.lua", "return {}\n")
+            zf.writestr("lib-main/other/api.lua", "return {}\n")
+        self.edit("main/player.script", '"modules.util"', '"mylib.api"')
+        self.edit("main/bullet.script", "function update", 'local other = require "other.api"\nfunction update')
+        _, payload = self.report()
+        self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
+
     # -- text encodings
 
     def test_crlf_and_bom_files(self) -> None:
