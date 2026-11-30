@@ -142,14 +142,15 @@ Output, or script it with `StudioTestService` from a plugin.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Studio MCP tool names and the built-in `rbx-` skills change with Studio releases; the dated list
   is in `references/studio-mcp.md`.
 - Server & Clients and `StudioTestService:ExecuteMultiplayerTestAsync()` both allow up to eight
   clients.
-- The toolbar Device Simulator and the Network Simulator were a Studio beta (File → Beta Features
-  → New Device Simulator).
+- The Device Simulator toolbar and its Network Simulator left Studio beta on 2026-10-16
+  (Test → Device Simulator; the toolbar sits at the top of the viewport). Some Creator Hub pages
+  still show an old beta banner.
 - Rojo 7.7.1 is the current release.
 - Roblox docs for agents: append `.md` to any Creator Hub URL; the index is
   `https://create.roblox.com/docs/llms.txt`.
