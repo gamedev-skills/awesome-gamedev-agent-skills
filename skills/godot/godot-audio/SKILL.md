@@ -142,7 +142,8 @@ Compare `song_time()` against beat times; `audio-design` covers quantizing and p
 
 Last verified: 2026-11-11 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - `volume_linear` on players and `AudioServer.set_bus_volume_linear()` exist since 4.4.
 - Web exports use Sample playback (Web Audio API) by default since 4.3.
 - 4.7 changed `area_mask` on `AudioStreamPlayer2D`/`3D` to default 0 (GH-107679).

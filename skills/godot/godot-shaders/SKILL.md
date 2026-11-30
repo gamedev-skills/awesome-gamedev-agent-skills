@@ -27,7 +27,7 @@ node properties (as opposed to a `particles` shader) are outside this skill.
 
 1. **Pick the shader type** on the first line: `shader_type canvas_item;` for anything
    `CanvasItem` (Sprite2D, TextureRect, Control) or `shader_type spatial;` for 3D meshes.
-   `particles`, `sky` and `fog` exist too.
+   `particles`, `sky`, `fog` and `texture_blit` (4.7+, for `DrawableTexture2D`) exist too.
 2. **Write the output the type expects:** `COLOR` in `canvas_item`; `ALBEDO`, `EMISSION`,
    `ROUGHNESS`, `METALLIC` in `spatial`. `vertex()` moves geometry; `light()` replaces
    lighting.
@@ -187,7 +187,7 @@ by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping t
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 
 - The headless (dummy) renderer compiles shaders with the engine's shader compiler and
   prints `SHADER ERROR:` lines; a `Shader` resource compiles lazily on first use.

@@ -20,7 +20,8 @@ then prove it with a headless test. Targets **Godot 4.7**; check `config/feature
    with a `CollisionShape2D`/`CollisionPolygon2D` child, and the action names the script uses
    must exist under `[input]` in `project.godot`.
 2. **Pick the motion mode.** Platformers keep the default `MOTION_MODE_GROUNDED`; top-down
-   games set `MOTION_MODE_FLOATING`, which has no floor, wall or ceiling.
+   games set `MOTION_MODE_FLOATING`, which has no floor or ceiling: every collision counts as
+   a wall (`is_on_wall()`, `get_wall_normal()`), and slides keep a constant speed.
 3. **Set `velocity`, then call `move_and_slide()` once per `_physics_process()`.** It takes no
    arguments, applies the physics delta itself, and writes back the velocity after collisions.
 4. **Read results after the call:** `is_on_floor()`, `is_on_wall()`, `get_wall_normal()`,
@@ -139,9 +140,10 @@ func _physics_process(delta: float) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
+Last verified: 2026-11-30 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - `CollisionShape2D`/`CollisionPolygon2D.one_way_collision_direction` is new in 4.7 (default
   `Vector2(0, 1)`); earlier versions always block from the shape's local up side.
 - `get_gravity()` on physics bodies exists since 4.3.

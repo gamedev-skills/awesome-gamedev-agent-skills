@@ -47,7 +47,8 @@ autoload registration → `godot-nodes-scenes`.
 7. **Check before you finish.**
    - If you edited `.tscn` connections, run the `godot-nodes-scenes` skill's
      `scripts/check_godot_project.py <project-dir>`; it reports `[connection]` entries
-     whose `from`/`to` node does not exist. It does not check method names.
+     whose `from`/`to` node does not exist. It does not check method names, and Godot does
+     not report a missing one either (see Gotchas).
    - Prove the wiring at runtime with a headless test (Pattern 4), or smoke-run the scene
      and grep the log:
 
@@ -150,9 +151,12 @@ state it should change.
   name share membership; namespace names if that matters.
 - **`call_group` silently ignores nodes lacking the method**, so a typo fails quietly.
   Prefer a typed signal when the contract matters.
-- **`[connection]` to a method that doesn't exist** is not caught by the checker; Godot
-  prints a "Cannot connect" error when the scene is instantiated, so the smoke run catches
-  it.
+- **A `[connection]` to a method that doesn't exist fails silently**: the scene loads, the
+  connection is made and emitting prints no error, so neither the checker nor a smoke run
+  sees it. Check each `method=` against a `func` in the `to` node's script, or assert in a
+  headless test that no node in the instanced scene has a dead incoming connection: for
+  each `n` in `[scene] + scene.find_children("*", "", true, false)`, count every `c` in
+  `n.get_incoming_connections()` where `not c.callable.is_valid()`.
 - **Handlers that change the tree during physics** ("flushing queries" errors) → connect
   with `CONNECT_DEFERRED` or `call_deferred` the change.
 
@@ -171,7 +175,7 @@ state it should change.
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 
 - Variadic rest parameters (`..._args`), used by the reference's timeout helper, exist
   since GDScript 4.5.

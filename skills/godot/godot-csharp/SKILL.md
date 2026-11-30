@@ -10,14 +10,17 @@ description: >
 # Godot C# / .NET (4.x)
 
 Write Godot game code in C# that the source generators accept, build it from the command
-line, and check it runs. Targets **Godot 4.7 .NET** with the **.NET 8** SDK (9 for
-Android). Read the `.csproj` first: its `Sdk="Godot.NET.Sdk/x.y.z"` is the engine version.
+line, and check it runs. Targets **Godot 4.7 .NET**, which needs a **.NET 8 or later** SDK
+(9 or later for Android). .NET 8 and 9 are out of support since 2026-11-10, so install the
+**.NET 10 (LTS)** SDK. Read the `.csproj` first: its `Sdk="Godot.NET.Sdk/x.y.z"` is the
+engine version.
 
 ## Workflow
 
 1. **Confirm the toolchain.** The project needs the Godot **.NET** editor build (the
    standard build cannot load C#) and a .NET SDK: `dotnet --list-sdks` should show 8.0 or
-   later, and 9.0 or later if the project exports to Android.
+   later, and 9.0 or later if the project exports to Android. If you install one, use a
+   supported SDK (10.0 LTS), not 8.0 or 9.0.
 2. **Every script is a `public partial class`** whose name matches its `.cs` file name and
    that extends a Godot type. The generators that wire `[Export]`, `[Signal]` and method
    bindings only work on `partial` classes.
@@ -126,7 +129,8 @@ gd.Connect("died", Callable.From(OnDied));
 
 ## Gotchas
 
-- **`Cannot find class X for script res://X.cs`** → the class name differs from the file name.
+- **`Cannot instantiate C# script because the associated class could not be found`** → the
+  class name differs from the file name (case-sensitive), or the project was not rebuilt.
 - **Build errors from generated code, or `[Export]` missing in the Inspector** → the class is
   not `partial`, or the project was not rebuilt. The Inspector only shows members from the
   last successful build.
@@ -135,8 +139,8 @@ gd.Connect("died", Callable.From(OnDied));
   `MethodName.AddChild` (or `"add_child"`) instead.
 - **An override never runs** → wrong case or signature (`_process`, or `float delta`).
   C# uses PascalCase and `double`.
-- **`[Signal]` not found** → the delegate name must end in `EventHandler`; the signal is the
-  name without it.
+- **`error GD0201: The name of the delegate ... must end with 'EventHandler'`** → rename it
+  `XxxEventHandler`; the signal is the name without the suffix.
 - **`ObjectDisposedException` inside a signal handler** → the receiver was freed while the
   emitter lived on, and Godot could not disconnect it because the signal is a custom
   `[Signal]` or the handler is a lambda that captures variables. Unsubscribe with `-=` in
@@ -146,15 +150,16 @@ gd.Connect("died", Callable.From(OnDied));
   structs. Copy, change, assign back.
 - **A cross-language call does nothing** → names are not translated: GDScript calls a C#
   node by its C# names (`node.TakeDamage(10)`), C# calls GDScript by its snake_case names
-  (`Call("take_damage", 10)`). A `Call()` with the wrong number of arguments fails without
-  an error, so assert on the effect in a test.
+  (`Call("take_damage", 10)`). A `Call()` with the wrong number of arguments or a misspelt
+  name logs `ERROR: Invalid call ...` when run with the .NET editor binary (as in the smoke
+  run), but the check is debug-only, so also assert on the effect in a test.
 - **`Console.WriteLine` output is missing** → use `GD.Print`/`GD.PrintErr`/`GD.PushError` so
   it reaches the Output panel and log file.
 - **Web export fails** → C# projects cannot export to the web in Godot 4. Android and iOS
   work but are experimental, and iOS exports need macOS.
 - **Android export fails but desktop works** → the generated `.csproj` switches to
-  `net9.0` for Android, so the .NET 9 SDK is required. Keep that condition when editing the
-  file.
+  `net9.0` for Android, so a .NET 9 or later SDK is required. Keep that condition when
+  editing the file.
 
 ## References
 
@@ -172,14 +177,19 @@ gd.Connect("died", Callable.From(OnDied));
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 docs and engine source (C# was not built or
+Last verified: 2026-11-30 against the Godot 4.7.2 docs and engine source (C# was not built or
 run for this check).
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - SDK minimums: .NET 8 or later, .NET 9 or later for Android exports. The generated
   `.csproj` targets `net8.0` and `net9.0` when `GodotTargetPlatform` is `android`.
+  .NET 8 and 9 reached end of support on 2026-11-10; .NET 10 (LTS) is supported until
+  2028-11-14.
+- Godot 4.8 (RC 1, 2026-11-27) requires .NET 10 or later.
 - Web export: not supported for C# in Godot 4. Android and iOS: experimental since 4.2.
 - Sources: [C# basics](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html),
+  [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core),
   [C# signals](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html),
   [Cross-language scripting](https://docs.godotengine.org/en/stable/tutorials/scripting/cross_language_scripting.html),
   [ProjectGenerator.cs @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/mono/editor/GodotTools/GodotTools.ProjectEditor/ProjectGenerator.cs),

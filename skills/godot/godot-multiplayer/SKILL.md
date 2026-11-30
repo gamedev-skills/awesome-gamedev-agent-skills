@@ -35,8 +35,9 @@ work (`PacketPeer`); HTTP requests; Roblox → `roblox-networking`; persistence 
 3. **Define RPCs** with `@rpc(...)` and call them on the method's `Callable` with `rpc()`
    (all peers) or `rpc_id(peer_id)` (one peer). Inside, `multiplayer.get_remote_sender_id()`
    says who sent it.
-4. **Keep the RPC set identical** on every build that runs the script: Godot checksums all
-   `@rpc` methods of a script, and a mismatch prints errors that can name an unrelated RPC.
+4. **Keep the RPC set identical** on every build that runs the script: Godot checksums the
+   names of all `@rpc` methods of a script, and a mismatch prints errors that can name an
+   unrelated RPC.
 5. **Assign authority** per node with `set_multiplayer_authority(id)`; gate input and
    movement on `is_multiplayer_authority()`.
 6. **Replicate state** with `MultiplayerSpawner` (instances scenes on clients) and
@@ -125,8 +126,10 @@ func spawn_projectile(owner_id: int) -> void:
 ```gdscript
 extends CharacterBody2D
 
-func _ready() -> void:
+func _enter_tree() -> void:
     # The node name is the owning peer's id; that peer is the authority.
+    # Set it here, not in _ready(): a MultiplayerSpawner applies spawn data
+    # before _ready() runs.
     set_multiplayer_authority(name.to_int())
 
 func _physics_process(delta: float) -> void:
@@ -139,10 +142,10 @@ func _physics_process(delta: float) -> void:
 ### 4. MultiplayerSynchronizer configured from code
 
 ```gdscript
-@onready var sync: MultiplayerSynchronizer = $MultiplayerSynchronizer
-
-func _ready() -> void:
+func _enter_tree() -> void:
+    # Before the synchronizer enters the tree, so spawned copies get the config.
     # Paths are relative to sync.root_path (default "..", the synchronizer's parent).
+    var sync: MultiplayerSynchronizer = $MultiplayerSynchronizer
     var config := SceneReplicationConfig.new()
     config.add_property(^".:position")
     config.property_set_replication_mode(^".:position",
@@ -153,7 +156,8 @@ func _ready() -> void:
     sync.replication_config = config
 ```
 
-Per-peer visibility (`public_visibility`, `set_visibility_for`) is in the reference.
+With Pattern 3 this is the same `_enter_tree()`. Per-peer visibility (`public_visibility`,
+`set_visibility_for`) is in the reference.
 
 ### 5. Host or join from the command line (for the smoke test)
 
@@ -169,9 +173,11 @@ func _ready() -> void:
 
 ## Gotchas
 
-- **RPC checksum.** Every `@rpc` method in a script must exist with the same annotation on
-  client and server builds, *even unused ones*. Argument names and counts are not part of
-  the check; the set of RPCs and their annotations are.
+- **RPC checksum.** Every `@rpc` method in a script must exist on client and server builds,
+  *even unused ones*: Godot checksums the RPC method names and prints `The rpc node checksum
+  failed` on a mismatch. Annotations, argument names and counts are not checked, so a
+  differing `@rpc(...)` line goes unreported and each side applies its own settings. Share
+  one script so annotations stay identical.
 - **Default `@rpc` is `"authority"`.** Calls from other peers are dropped unless the mode
   is `"any_peer"`. Add `"call_local"` when the host is also a player.
 - **`RPC 'x' is not allowed on node ... from: 1. Mode is "authority"`** → the server called
@@ -181,6 +187,10 @@ func _ready() -> void:
 - **NodePaths must match across peers.** RPC routing uses the node path; spawn with
   identical names everywhere (`MultiplayerSpawner`, or `add_child(node, true)` after
   setting `name`).
+- **Clients print `... unable to process the pending spawn since it has no network ID` or
+  `Condition "!node || !sync->get_replication_config_ptr()" is true`** → a spawned node set
+  its authority or its synchronizer's `replication_config` in `_ready()`. Set both in
+  `_enter_tree()` (Patterns 3 and 4).
 - **Trusting the client.** Never let clients set authoritative state (health, position,
   hits) directly. Send intent, validate on the server, then broadcast.
 - **RPCs live on Nodes and carry plain data.** `@rpc` works only on `Node`-derived
@@ -208,7 +218,7 @@ func _ready() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 
 - `SceneReplicationConfig.property_set_sync`/`property_set_watch` are deprecated; use
   `property_set_replication_mode()`.

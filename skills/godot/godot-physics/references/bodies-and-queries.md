@@ -92,6 +92,7 @@ pass through from below); before 4.7 that local-down direction is fixed.
 
 ## Areas with physics influence
 
-An `Area` can override gravity/damping in its region (`gravity_space_override`,
-`gravity`, `linear_damp`) — useful for water, wind, or low-gravity zones affecting any
-RigidBody inside.
+An `Area` can override gravity/damping in its region (`gravity_space_override` +
+`gravity`, `linear_damp_space_override` + `linear_damp`; a value does nothing while its
+override mode is `SPACE_OVERRIDE_DISABLED`, the default) — useful for water, wind, or
+low-gravity zones affecting any RigidBody inside.

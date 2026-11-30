@@ -80,7 +80,7 @@ func update_locomotion(input_dir: Vector2) -> void:
 
 ```gdscript
 func pop_in(node: Control) -> void:
-    node.pivot_offset = node.size / 2                 # scale from the centre
+    node.pivot_offset_ratio = Vector2(0.5, 0.5)       # scale from the centre, even after resizes
     node.scale = Vector2.ZERO
     node.modulate.a = 0.0
     var tw := create_tween().set_parallel(true)
@@ -134,11 +134,14 @@ func pop_in(node: Control) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
+Last verified: 2026-11-30 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - New in 4.7: `Tween.tween_await()` with `AwaitTweener.set_timeout()`, and the Control
   `offset_transform_*` properties.
+- `Control.pivot_offset_ratio` (Pattern 4) exists since 4.6; before that, set
+  `pivot_offset = size / 2` after layout.
 - Sources: [Godot releases](https://github.com/godotengine/godot/releases),
   [Godot 4.7 release page](https://godotengine.org/releases/4.7),
   [AnimationTree](https://docs.godotengine.org/en/stable/classes/class_animationtree.html),

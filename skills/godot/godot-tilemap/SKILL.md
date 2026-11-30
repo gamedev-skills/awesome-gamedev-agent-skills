@@ -38,8 +38,9 @@ design practice → `level-design`; 3D grids → `godot-3d-essentials` (GridMap)
    `set_cells_terrain_path`. The cells in a `.tscn` are an encoded `tile_map_data`
    byte array, so never edit them by hand; write a generator script or ask the user to
    paint in the editor.
-5. **Turn on per-layer collision/navigation** with `collision_enabled` /
-   `navigation_enabled` on each `TileMapLayer`.
+5. **Per-layer collision/navigation** are on by default (`collision_enabled` /
+   `navigation_enabled` = `true` on each `TileMapLayer`); turn them off on decorative layers
+   that should not collide or carry navigation.
 6. **Check before you finish.**
    - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>`
      to catch a TileSet `.tres` whose texture or script path is broken.
@@ -178,7 +179,7 @@ func _initialize() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 
 - `TileMap` has been deprecated in favor of `TileMapLayer` since 4.3.
 - `TileMapLayer.tile_map_data` is stored as a `PackedByteArray` in scenes.

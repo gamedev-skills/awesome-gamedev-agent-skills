@@ -59,6 +59,46 @@ class GodotExamplesTests(unittest.TestCase):
         if re.search(r"(?im)^\s*(?:SCRIPT ERROR:|ERROR:|Parse Error:)", output):
             raise GodotDiagnosticError(output)
 
+    def run_compile_check(self, files, timeout=60):
+        """Import a throwaway project, then run godot-gdscript's compile check on it."""
+        check = ROOT / "skills/godot/godot-gdscript/assets/check_scripts_compile.gd"
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            (project / "project.godot").write_text(
+                'config_version=5\n[application]\nconfig/name="Compile check"\n', encoding="utf-8"
+            )
+            for name, source in files.items():
+                (project / name).write_text(source, encoding="utf-8")
+            output = ""
+            for args in (["--import"], ["--script", str(check)]):
+                try:
+                    result = subprocess.run(
+                        [ENGINE, "--headless", "--path", directory, *args],
+                        capture_output=True, text=True, timeout=timeout,
+                    )
+                except subprocess.TimeoutExpired as error:
+                    self.fail(f"Godot timed out after {timeout}s: {error.stdout!r} {error.stderr!r}")
+                output += result.stdout + result.stderr
+        return result.returncode, output
+
+    def test_compile_check_accepts_abstract_classes_and_reports_broken_scripts(self):
+        shape = "@abstract\nclass_name Shape\nextends RefCounted\n\n@abstract func area() -> float\n"
+        square = "class_name Square\nextends Shape\n\nfunc area() -> float:\n    return 1.0\n"
+        code, output = self.run_compile_check({"shape.gd": shape, "square.gd": square})
+        self.assertEqual(code, 0, output)
+        self.assertIn("scripts checked: 2, broken: 0", output)
+        code, output = self.run_compile_check({
+            "shape.gd": shape,
+            "square.gd": square,
+            "missing_impl.gd": "class_name Missing\nextends Shape\n",
+            "type_error.gd": 'extends Node\n\nfunc f() -> void:\n    var x: int = "no"\n',
+        })
+        self.assertEqual(code, 1, output)
+        self.assertIn("scripts checked: 4, broken: 2", output)
+        self.assertIn("BROKEN res://missing_impl.gd", output)
+        self.assertIn("BROKEN res://type_error.gd", output)
+        self.assertNotIn("BROKEN res://shape.gd", output)
+
     def test_root_and_named_child_animation_parameters(self):
         source = snippet("skills/godot/godot-animation/SKILL.md", "### 3. Blend space")
         self.run_godot({"example.gd": "extends Node\nvar tree: AnimationTree\n" + source}, """

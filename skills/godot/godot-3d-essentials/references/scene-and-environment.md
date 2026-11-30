@@ -58,8 +58,9 @@ and high-end targets.
   `sdfgi_enabled` (real-time GI), `fog_enabled`/`volumetric_fog_enabled`,
   `adjustment_enabled` (brightness/contrast/saturation + color correction).
 
-A `CameraAttributes` resource (Practical/Physical) adds DOF, auto-exposure, and exposure
-controls, assigned on the camera or environment.
+A `CameraAttributes` resource (Practical/Physical) adds DOF, auto-exposure and exposure
+controls. Assign it to `Camera3D.attributes` or to the `WorldEnvironment` node's
+`camera_attributes`, not to the `Environment` resource.
 
 Renderer support (4.7 docs, "Overview of renderers"):
 
@@ -100,7 +101,9 @@ func gridmap_calls(grid: GridMap, cell: Vector3i, item_id: int, orientation: int
 
 ## Baked lighting & probes
 
-- `LightmapGI` — bake static GI into lightmaps for static geometry (mark meshes "bake").
+- `LightmapGI` — bakes static GI into lightmaps. Baked meshes need
+  `gi_mode = GI_MODE_STATIC` (the default) and a UV2 layer; for imported scenes set
+  **Meshes > Light Baking** to **Static Lightmaps** in the Import dock and reimport.
 - `ReflectionProbe` — local cubemap reflections for an area.
 - `VoxelGI` / `SDFGI` — dynamic GI (heavier). Use baked lightmaps for ship-quality static
   scenes and reserve real-time GI for dynamic needs.

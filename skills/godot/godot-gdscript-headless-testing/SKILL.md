@@ -55,7 +55,7 @@ var failed := 0
 
 func _initialize() -> void:
     for t: String in ["test_add", "test_load"]:
-        if call(t) != true:                       # a runtime error returns null, not true
+        if call(t) != true:                       # a runtime error returns false (or null), not true
             failed += 1
             push_error("FAIL %s: did not finish (runtime error?)" % t)
     print("Results: %d passed, %d failed" % [passed, failed])
@@ -79,7 +79,8 @@ func test_load() -> bool:
 
 Tests return `true` on their last line so a test that dies halfway is still counted:
 a runtime error such as calling a method on `null` aborts only that function, which hands
-its caller `null`. For tests that `await`, use `await call(t)` in the loop.
+its caller the default value (`false` for a `-> bool` test, `null` if untyped). For tests
+that `await`, use `await call(t)` in the loop.
 
 ### 2. Tests that need a frame, a timer or a signal
 
@@ -140,9 +141,11 @@ The `run:` step fails on a non-zero exit code by itself; the discipline lives in
 - **`--check-only` fails with `Identifier not found: SomeAutoload`** → `--check-only` parses a
   single script without registering autoloads. Load scripts from a runner instead
   (`godot-gdscript` ships a compile check that does).
-- **The log grep flags `... still in use at exit` or `... leaked at exit`** → shutdown leak
-  reports for objects the test created and never freed. Free them (or `queue_free()` and
-  wait a frame before `quit()`); they are not test failures, so filter them if you must.
+- **The log grep flags `ERROR: N resources still in use at exit`** → a resource the test
+  created or loaded is still referenced at shutdown. Free what the test created (or
+  `queue_free()` and wait a frame before `quit()`). Unfreed plain objects print
+  `WARNING: … ObjectDB instances were leaked at exit`, which the grep does not match. Neither
+  is a test failure, so filter the line if you must.
 - **`Identifier "X" not declared` or "No loader found" only in CI** → the import step is
   missing.
 - **Nothing happens or the editor opens** → `--headless` is missing or the `--script` path is
@@ -162,10 +165,11 @@ The `run:` step fails on a non-zero exit code by itself; the discipline lives in
 
 ## Version notes
 
-Last verified: 2026-11-11 with a Godot 4.7.2 headless binary (every behaviour above was
+Last verified: 2026-11-30 with a Godot 4.7.2 headless binary (every behaviour above was
 reproduced) and the 4.7.2 CLI help.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - Sources: [Godot releases](https://github.com/godotengine/godot/releases),
   [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html),
   [main.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp).
