@@ -119,7 +119,8 @@ Last verified: 2026-11-11 against the Godot 4.7.2 CLI help and a 4.7.2 headless 
 test project (pack export and `--main-pack` run; template exports were checked only for
 their failure messages, since no templates were installed).
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - Web *Thread Support* is off by default since 4.3; web exports always use Compatibility.
 - 4.7 adds per-platform template downloads. Confidential export options have lived in
   `.godot/export_credentials.cfg` since at least 4.2.

@@ -175,7 +175,8 @@ gd.Connect("died", Callable.From(OnDied));
 Last verified: 2026-11-11 against the Godot 4.7.2 docs and engine source (C# was not built or
 run for this check).
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - SDK minimums: .NET 8 or later, .NET 9 or later for Android exports. The generated
   `.csproj` targets `net8.0` and `net9.0` when `GodotTargetPlatform` is `android`.
 - Web export: not supported for C# in Godot 4. Android and iOS: experimental since 4.2.

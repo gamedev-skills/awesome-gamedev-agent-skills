@@ -135,7 +135,8 @@ func flash() -> void:
 Last verified: 2026-11-11 against the Godot 4.7.2 class reference, the 4.7 migration guide
 and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - Typed dictionaries exist since 4.4; `@abstract` classes and methods since 4.5.
 - 4.7 behaviour changes: override return-type inheritance, and packed-array element writes
   no longer calling the property setter.

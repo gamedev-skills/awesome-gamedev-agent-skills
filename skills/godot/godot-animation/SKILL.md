@@ -136,7 +136,8 @@ func pop_in(node: Control) -> void:
 
 Last verified: 2026-11-11 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
+  (RC 1, 2026-11-27).
 - New in 4.7: `Tween.tween_await()` with `AwaitTweener.set_timeout()`, and the Control
   `offset_transform_*` properties.
 - Sources: [Godot releases](https://github.com/godotengine/godot/releases),
