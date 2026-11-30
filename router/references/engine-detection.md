@@ -65,7 +65,7 @@ preserve the detected version unless the user explicitly requests migration.
   which renderer the task targets before loading a web-engine skill.
 - **Monorepo / multiple engines** — if more than one engine fingerprint is present, route by the
   file or subdirectory the request is about. If still ambiguous, ask one targeted question.
-- **No engine files at all** — go to the unknown-engine fallback (router body §6). Many
+- **No engine files at all** — go to the unknown-engine fallback (router body §7). Many
   discipline / genre / workflow tasks need no engine at all.
 - **Custom/proprietary engine** — inspect the named engine's build files, runtime entry point,
   local SDK/docs and examples. A generic CMake project, `.csproj`, Lua file, or bundled renderer
