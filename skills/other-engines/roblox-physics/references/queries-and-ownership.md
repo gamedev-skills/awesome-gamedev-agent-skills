@@ -11,8 +11,9 @@ Typical sensor parts do not collide but may touch/query; visual-only geometry ma
 named collision groups registered on the world (`Workspace:RegisterCollisionGroup()`,
 `CollisionGroupSetCollidable()`; a `WorldModel` keeps its own matrix unless
 `UseWorkspaceCollisionGroups` is on) and verify the actual matrix in Studio. Registration has a
-cost proportional to part count, so register groups at edit time or once at startup. The
-`PhysicsService` versions are deprecated.
+cost proportional to part count, so register groups at edit time or once at startup. The older
+`PhysicsService` methods (`CreateCollisionGroup`, `SetPartCollisionGroup` and similar) are
+deprecated.
 
 ## Query selection
 
@@ -44,6 +45,10 @@ Map sustained linear control to `LinearVelocity` or `VectorForce`, rotational co
 `AngularVelocity`/`Torque`, and pose following to `AlignPosition`/`AlignOrientation`. Preserve the
 old system's coordinate space, force/torque limits, attachment geometry, reaction force, and
 ownership behavior; do not replace class names without measuring behavior.
+
+For a `BodyPosition` with a different force per axis, set `AlignPosition.ForceLimitMode` to
+`PerAxis` (frame chosen by `ForceRelativeTo`); for a `BodyVelocity` whose `MaxForce` zeroed some
+axes, set `LinearVelocity.VelocityConstraintMode` to `Line` or `Plane`.
 
 ## Verification matrix
 
