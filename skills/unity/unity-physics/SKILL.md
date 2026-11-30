@@ -50,8 +50,8 @@ scene setup; this skill still owns the API and the code.
    (`OnTriggerEnter2D`). At least one of the pair needs a rigidbody.
 6. **Prune layer pairs** that never need to touch. A runtime `IgnoreLayerCollision` call is
    not saved; for a lasting change ask the user to untick the pair in Project Settings >
-   Physics (or Physics 2D) > Layer Collision Matrix, or for 3D use the Unity CLI's
-   `settings.physics set` command, which asks for confirmation.
+   Physics (or Physics 2D) > Layer Collision Matrix. The Unity CLI's `settings.physics set`
+   does not cover the matrix (it sets gravity, solver iterations and bounce threshold only).
 7. **Verify** with one of the checks below, then remove any temporary logging.
 
 ## Patterns
@@ -202,20 +202,21 @@ Pick the first path that is available and say which one you used.
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1 (latest 6.3 LTS patch).
+Last verified: 2026-11-30, against Unity 6000.3.29f1.
 
 - Unity 6 renames (3D and 2D `velocity`/`drag`/`angularDrag`, `Rigidbody2D.isKinematic`,
   the 2D `*NonAlloc` queries, `Physics2D.OverlapCollider` → `Overlap`) are obsolete warnings
   with an API Updater path in 6.3; `PhysicMaterial` is an error. Source: Unity C# reference
-  source at tag 6000.3.28f1, `Modules/Physics/ScriptBindings/*.deprecated.cs` and
+  source at tag 6000.3.29f1, `Modules/Physics/ScriptBindings/*.deprecated.cs` and
   `Modules/Physics2D/ScriptBindings/Physics2D.deprecated.cs`
-  (https://github.com/Unity-Technologies/UnityCsReference/tree/6000.3.28f1).
+  (https://github.com/Unity-Technologies/UnityCsReference/tree/6000.3.29f1).
 - Unity 6.3 also ships a separate low-level 2D API, `UnityEngine.LowLevelPhysics2D`
   (`PhysicsWorld`, `PhysicsBody`), with its own worlds; it is not the `Rigidbody2D` system.
   Unity 6.5 renamed it Physics Core 2D, namespace `Unity.U2D.Physics`. Use it only when the
-  project already does.
-- Unity CLI 1.0.0-beta.17 (2026-11-05) and the `com.unity.pipeline` package
-  1.0.0-pre.1 (2026-11-10) are pre-release; command names can change.
+  project already does (its scripts use `LowLevelPhysics2D` or `Unity.U2D.Physics`);
+  `Rigidbody2D` advice does not affect those bodies.
+- Unity CLI 1.1.0 (2026-11-25) and the `com.unity.pipeline` package
+  1.0.1 (2026-11-19); command names can change between releases.
   https://docs.unity.com/en-us/unity-cli and
   https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
 - Manual: https://docs.unity.com/en-us/engine/6000.3/manual/unity-editor/editor-settings-reference/comp-manager-group/class-physics2dsettings
