@@ -183,6 +183,6 @@ Last verified: 2026-11-11, against Unity 6000.3.28f1.
   `animationType` values (Human is 3) and `Animator.keepAnimatorStateOnDisable` were checked in the
   Unity C# reference source at tag 6000.3.28f1 (`Modules/Animation/ScriptBindings/`,
   `Editor/Mono/Animation/`, `Editor/Mono/StateMachine.bindings.cs`).
-- `animation.animator get_controller` is a `com.unity.pipeline` 1.0.0-pre.1 command
-  (pre-release): https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
+- `animation.animator get_controller` is a `com.unity.pipeline` command, checked against
+  1.0.1: https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
 - Manual: https://docs.unity.com/en-us/engine/6000.3/manual and Scripting API `Animator`.
