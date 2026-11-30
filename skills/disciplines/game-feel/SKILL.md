@@ -176,13 +176,13 @@ retrigger, or two tweens fight and the node ends at the wrong scale.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Godot 4.7: `SceneTree.create_timer(time_sec, process_always, process_in_physics,
   ignore_time_scale)`, `Tween.set_ignore_time_scale()`, `Camera2D.ignore_rotation` (default
   `true`); `Engine.time_scale` scales `_process`/`_physics_process` delta, `Timer` and
   `SceneTreeTimer` but not audio (https://docs.godotengine.org/en/4.7/classes/class_engine.html).
-- Unity 6.3 LTS with Cinemachine 3.1 (3.1.7 is the latest release, June 2026):
+- Unity 6.3 LTS with Cinemachine 3.1 (3.1.8 is the latest release, 23 November 2026):
   `CinemachineBasicMultiChannelPerlin`, `CinemachineImpulseSource`,
   `CinemachineImpulseListener` (https://packages.unity.com/com.unity.cinemachine).
 - WCAG 2.2 success criterion 2.3.1, three flashes or below threshold
