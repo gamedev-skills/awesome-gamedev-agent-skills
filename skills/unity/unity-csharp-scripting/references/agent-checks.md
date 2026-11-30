@@ -28,7 +28,7 @@ version. A project opened in a newer Editor gets upgraded, which the user did no
 ## Path A: Unity CLI and a connected Editor
 
 Available when `unity --version` works and the project has the `com.unity.pipeline` package
-(`Packages/manifest.json`). Both are pre-release and change between versions: find a command
+(`Packages/manifest.json`). Commands and flags change between releases: find a command
 with `unity command --query <word>` and its flags with `<command> --help` instead of
 guessing, and add `--format json` when you parse output.
 
@@ -75,7 +75,9 @@ Give absolute paths for `-testResults` and `-logFile`.
 
 The Editor log of an interactive session is at `~/.config/unity3d/Editor.log` (Linux),
 `~/Library/Logs/Unity/Editor.log` (macOS) or `%LOCALAPPDATA%\Unity\Editor\Editor.log`
-(Windows). Grep it for `error CS` and for your own `Debug.Log` tags.
+(Windows). From Unity 6.5 it is `<project>/Logs/Editor.log` unless Use Global Editor Log or
+`-useGlobalLog` is set; `Application.consoleLogPath` returns the path. Grep it for
+`error CS` and for your own `Debug.Log` tags.
 
 ## Test assemblies
 
