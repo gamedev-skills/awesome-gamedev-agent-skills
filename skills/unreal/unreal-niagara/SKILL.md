@@ -116,8 +116,10 @@ Say which of these you ran.
   Niagara Converter plugin as a starting point.
 - **Spawning from the Construction Script:** the spawn functions are marked unsafe during actor
   construction. Spawn from BeginPlay or later.
-- **Wrong argument lands in the wrong slot:** `SpawnSystemAttached` takes `PoolingMethod`
-  before `bAutoActivate`, unlike `SpawnSystemAtLocation`. Check the order in
+- **Wrong argument lands in the wrong slot:** `SpawnSystemAttached` has two overloads. The
+  one without `Scale` (Blueprint-callable) takes `bAutoDestroy, bAutoActivate, PoolingMethod`
+  like `SpawnSystemAtLocation`; the C++-only overload with `FVector Scale` takes
+  `bAutoDestroy, PoolingMethod, bAutoActivate`. Check which one you are calling in
   `NiagaraFunctionLibrary.h` before passing optional arguments.
 
 ## References
