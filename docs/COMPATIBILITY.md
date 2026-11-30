@@ -15,8 +15,9 @@ For step-by-step install commands, see [`INSTALLATION.md`](INSTALLATION.md).
   read the body when a request matches, then read bundled files on demand (progressive disclosure).
 - **It's broadly supported.** Claude Code, Claude, Cursor, Windsurf, Cline, OpenAI Codex, Gemini
   CLI, GitHub Copilot, Kiro, Antigravity, VS Code, Roo Code, Junie, Trae, Factory, Tabnine, OpenCode, Goose and
-  [many others](https://agentskills.io/clients) load the standard directly. Oh My Pi (omp) does
-  too, though it is not yet listed in that client showcase.
+  [many others](https://agentskills.io/clients) load the standard directly. Windsurf (Devin
+  Desktop), Cline, Antigravity and Oh My Pi (omp) document native support in their own docs but
+  are not listed in that client showcase.
 - **One installer covers most of them.** `npx skills add gamedev-skills/awesome-gamedev-agent-skills`
   detects the agents you have installed and installs the skills (router included) in the right
   place. Claude.ai uploads and Oh My Pi use their own routes (see [`INSTALLATION.md`](INSTALLATION.md)).
@@ -27,7 +28,8 @@ For step-by-step install commands, see [`INSTALLATION.md`](INSTALLATION.md).
 
 The [`skills` CLI](https://www.npmjs.com/package/skills) is the package manager for the Agent
 Skills ecosystem. It needs Node.js 22.20 or later, auto-detects your agent(s), and by default
-symlinks each agent's skills directory to one shared copy (`--copy` writes independent copies):
+keeps one copy of each skill in `.agents/skills/` and symlinks it into each other agent's skills
+directory (`--copy` writes independent copies):
 
 ```bash
 # install the router + all 79 skills into whatever agent(s) you have
@@ -57,7 +59,7 @@ own skills documentation.
 | **Claude Code** | `.claude/skills/` | auto by description · `/skill-name` · `/skills` menu | [docs](https://code.claude.com/docs/en/skills) |
 | **Claude** (claude.ai) | upload the skill as a `.zip` | auto in chat | [docs](https://claude.com/docs/skills/how-to) |
 | **Cursor** | `.agents/skills/` or `.cursor/skills/` (also reads `.claude/skills/`, `.codex/skills/`) | auto by description · `/skill-name` | [docs](https://cursor.com/docs/skills) |
-| **Windsurf / Devin Desktop** (Cascade) | `.devin/skills/` (preferred) or `.windsurf/skills/` (legacy, still read); also `.agents/skills/` | auto by description · `@skill-name` | [docs](https://docs.devin.ai/desktop/cascade/skills) |
+| **Windsurf / Devin Desktop** (Devin Local agent) | `.devin/skills/` (preferred); also `.agents/skills/` and the legacy `.windsurf/skills/` | auto by description · `/skill-name` | [docs](https://docs.devin.ai/desktop/devin-local/customizations) |
 | **Cline** | `.cline/skills/` (also `.clinerules/skills/`, `.claude/skills/`) | auto by description · `/skill-name` | [docs](https://docs.cline.bot/customization/skills) |
 | **OpenAI Codex** | `.agents/skills/` | `$skill` · `/skills` · implicit | [docs](https://learn.chatgpt.com/docs/build-skills) |
 | **Gemini CLI** | `.agents/skills/` or `.gemini/skills/` | activation + consent · `/skills` | [docs](https://geminicli.com/docs/cli/skills/) |
@@ -85,7 +87,10 @@ path Cline's skills page does not list, so if Cline does not show the skills, co
 > descriptions past it. With many skills installed, install the router plus your engine's bundle
 > rather than every skill. In Claude Code the budget is 1% of the context window; raise it with
 > `skillListingBudgetFraction` (for example `0.02`) or `SLASH_COMMAND_TOOL_CHAR_BUDGET`
-> ([docs](https://code.claude.com/docs/en/skills)).
+> ([docs](https://code.claude.com/docs/en/skills)). In Codex the list uses at most 2% of the
+> context window (8,000 characters when the window is unknown); past that, Codex shortens
+> descriptions and can omit skills. Set `skills.max_context_tokens` in `~/.codex/config.toml` to
+> change it (capped at 10,000 tokens) ([docs](https://learn.chatgpt.com/docs/build-skills)).
 
 ## Compatibility boundary
 
@@ -121,7 +126,7 @@ adoption above is what turns "write it once" into "runs everywhere."
 
 ---
 
-*Sources (checked 2026-10-24): the Agent Skills [specification](https://agentskills.io/specification)
+*Sources (checked 2026-11-30): the Agent Skills [specification](https://agentskills.io/specification)
 and [client list](https://agentskills.io/clients); the [`skills` CLI](https://www.npmjs.com/package/skills)
 and its [supported-agents list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md);
 and each agent's skills docs linked in the table above.*

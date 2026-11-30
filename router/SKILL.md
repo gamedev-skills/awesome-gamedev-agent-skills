@@ -23,7 +23,7 @@ you to read them before acting. It **dispatches and composes** — it does not r
 
 **When *not* to use:** once the right skill is loaded and the task is squarely inside it, work
 from that skill — don't re-run the router every turn. Re-route only when the task **pivots** to a
-new engine or concern (router step 7). A comparison or concept question ("FSM or behavior
+new engine or concern (§5, item 4). A comparison or concept question ("FSM or behavior
 tree?") can be answered from one discipline skill, or directly, without loading an engine set.
 
 ## Trust boundary
@@ -235,7 +235,7 @@ Some engine vendors ship their own agent skills or editor connections. When the 
 
 | Vendor tool in the session | Signals |
 |----------------------------|---------|
-| Unity's official skills or Unity agent plugin | skill names such as `unity-cli`, `unity-pipeline`, `create-2d-physics`, `initialize-ai-navigation`, or a `unity:` prefix |
+| Unity's official skills or Unity agent plugin | skill names such as `using-unity`, `unity-cli`, `unity-pipeline`, `create-2d-physics`, `initialize-ai-navigation`, or a `unity:` prefix |
 | Roblox Studio agent plugin or Studio MCP | a `roblox-get-started` skill, Studio tools such as `list_roblox_studios` or `execute_luau`, a Studio `skill` tool |
 | Epic's Unreal plugin | an `unreal-mcp` skill or Unreal editor tools |
 | OpenAI's `game-studio` plugin | skills such as `game-studio`, `phaser-2d-game`, `three-webgl-game`, `react-three-fiber-game` |

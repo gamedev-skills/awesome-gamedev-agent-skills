@@ -93,8 +93,8 @@ AGENTS: dict[str, tuple[str, str, str]] = {
     "codex": ("OpenAI Codex", ".agents/skills/", "Shared path used by several agents."),
     "gemini-cli": ("Gemini CLI", ".agents/skills/", "Shared path used by several agents."),
     "github-copilot": ("GitHub Copilot", ".agents/skills/", "Shared path used by several agents."),
-    "windsurf": ("Windsurf", ".windsurf/skills/", ""),
-    "cline": ("Cline", ".cline/skills/", "Skills are experimental; enable them under Settings -> Features."),
+    "windsurf": ("Windsurf / Devin Desktop", ".devin/skills/", "Also reads .agents/skills/ and the legacy .windsurf/skills/."),
+    "cline": ("Cline", ".cline/skills/", "Skills are enabled by default when discovered. The skills CLI writes Cline installs to .agents/skills/; if they do not show, copy them into .cline/skills/."),
     "omp": ("Oh My Pi", ".omp/skills/", "Also reads the shared .agents/skills/ path; user-global skills live in ~/.omp/agent/skills/."),
 }
 
@@ -478,7 +478,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str) -> None:
             f"and a router to {html.escape(display)}. The router detects your engine from "
             "the project files and loads only the skills that fit the request.</p>\n"
             + install_block(
-                f'<p>The CLI writes to <code>{html.escape(directory)}</code>. '
+                f'<p>Skills directory: <code>{html.escape(directory)}</code>. '
                 f"To install by hand, copy a skill's folder into that directory.</p>\n"
                 + note_html
             )

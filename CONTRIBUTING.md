@@ -126,7 +126,8 @@ PR:
 
 1. **Routing table.** Add the skill to the matching section of
    [`router/SKILL.md`](router/SKILL.md) §3 — under its engine in §3a, or as a discipline (§3b),
-   genre (§3c), or workflow (§3d) — and to the exhaustive
+   genre (§3d), or workflow (§3e); if it shares requests with an existing skill, add an owner row
+   to §3c — and to the exhaustive
    [`router/references/routing-table.md`](router/references/routing-table.md) with its trigger
    words and any engine bindings.
 2. **Detection (engines only).** If the skill introduces a new engine or a new project-file
