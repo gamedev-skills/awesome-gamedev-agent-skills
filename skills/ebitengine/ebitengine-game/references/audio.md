@@ -128,8 +128,9 @@ func playResampled(ctx *audio.Context, wavData []byte) (*audio.Player, error) {
   Looping an entire lossy file is not a guarantee of a seamless musical loop:
   audition its join. The loop API can blend across the seam when source audio
   extends beyond the loop end; provide intentional loop boundaries and a tail.
-- Volume is linear 0–1 (`SetVolume`); a mute toggle sets it to 0. Fades: change
-  the volume a little each tick in `Update`.
+- Volume is a linear factor (`SetVolume`): 1 is the source level, 0 mutes, and
+  since v2.10 values above 1 amplify (watch for clipping). Fades: change the
+  volume a little each tick in `Update`.
 - Use `PauseAndStopReading` before releasing or closing the source (v2.10
   deprecates `Close`). This pauses and stops background reads; it does not
   destroy the player, and `Play` can resume it.
