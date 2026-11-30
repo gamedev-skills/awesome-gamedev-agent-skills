@@ -11,7 +11,7 @@ Contents:
 - The restart-state bug
 - Duplicate listeners
 - Removing or replacing a scene
-- Keys stay down after release (Phaser 4.2.1)
+- Keys stay down after release (Phaser 3.90 to 4.2.1)
 
 ## Lifecycle order
 
@@ -123,13 +123,13 @@ this.scene.add('level', NewLevelScene, true); // true = autostart
 A handy alternative to juggling keys is to store the active level key in the
 registry and add/remove by that value.
 
-## Keys stay down after release (Phaser 4.2.1)
+## Keys stay down after release (Phaser 3.90 to 4.2.1)
 
 The keyboard manager skips events already marked `defaultPrevented`. With its
 default `window` event target, a host-page listener earlier in propagation can
 cancel `keyup` before Phaser handles it. A tracked `Key` then stays `isDown`;
 opposing directions can cancel each other and later presses lose their down edge.
-Check the installed version's implementation before applying this diagnosis elsewhere.
+This holds in 3.90.0 and 4.0.0–4.2.1; check the source on other versions.
 
 1. Inspect `keydown` and `keyup` at window capture and at the configured keyboard
    target. Compare `event.code`, `event.defaultPrevented`, and the tracked key state.

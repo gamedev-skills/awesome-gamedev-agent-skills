@@ -98,7 +98,8 @@ export default class PlayScene extends Phaser.Scene {
     const dir = (this.cursors.right.isDown ? 1 : 0) - (this.cursors.left.isDown ? 1 : 0);
     stepRun(this.run, { dir }, delta / 1000); // delta is milliseconds
     this.player.x = this.run.playerX;
-    this.registry.set('score', this.run.score);
+    // set() emits changedata-score even when the value is unchanged
+    if (this.registry.get('score') !== this.run.score) this.registry.set('score', this.run.score);
   }
 }
 ```
@@ -198,19 +199,24 @@ drawn; DOM checks alone miss a canvas that renders nothing.
   run at the start of the next game step.
 - **`No DOM Container set in game config`** from `this.add.dom()` → add
   `dom: { createContainer: true }` and a `parent` element to the game config.
-- **Keys stay down after release, or Left + Right cancel out** → Phaser 4.2.1 skips keyboard
-  events that are already `defaultPrevented`, so a host-page listener that cancels `keyup`
-  leaves the key held. Check host listeners and extensions before touching movement code
-  (diagnosis in the reference).
+- **Keys stay down after release, or Left + Right cancel out** → Phaser 3.90 to 4.2.1 skip
+  keyboard events that are already `defaultPrevented`, so a host-page listener that cancels
+  `keyup` leaves the key held. Check host listeners and extensions before touching movement
+  code (diagnosis in the reference).
 - **A Phaser 3 snippet runs but looks wrong in Phaser 4** → `preFX`/`postFX` and `BitmapMask`
   became filters (`obj.enableFilters()`, then `obj.filters.internal` / `.external`);
-  `setPipeline('Light2D')` became `setLighting(true)`; `setTintFill(c)` only logs an error,
-  use `setTint(c).setTintMode(Phaser.TintModes.FILL)`; `Phaser.Math.TAU` is now 2π (use
-  `Phaser.Math.PI_OVER_2` where v3 code meant π/2); `Geom.Point` is gone (use
-  `Phaser.Math.Vector2`).
-- **Phaser 3 custom pipelines or renderer plugins fail in Phaser 4** → the renderer was
-  rebuilt and the old pipeline extension points are gone. Port them against the v4 migration
-  guide instead of copying renderer internals. Canvas rendering still works but is deprecated.
+  `setMask()` with a `GeometryMask` works only under Canvas and under WebGL just warns (use
+  `obj.filters.internal.addMask(shape)`); `setPipeline('Light2D')` became `setLighting(true)`;
+  `setTintFill(c)` only logs an error, use `setTint(c).setTintMode(Phaser.TintModes.FILL)`;
+  `Phaser.Math.TAU` is now 2π (use `Phaser.Math.PI_OVER_2` where v3 code meant π/2) and
+  `Phaser.Math.PI2` is gone (use `TAU`); `Geom.Point` is gone (use `Phaser.Math.Vector2`).
+- **A `RenderTexture` or `DynamicTexture` stays blank after `draw()` or `fill()`** → Phaser 4
+  buffers drawing commands; call `rt.render()` after them (`preserve(true)` keeps the
+  commands for the next `render()`).
+- **Phaser 3 custom pipelines, renderer plugins, `Mesh` or `Plane` fail in Phaser 4** → the
+  renderer was rebuilt; the old pipeline extension points and the `Mesh`/`Plane` objects are
+  gone (4.2 adds `Mesh2D` for flat textured triangles). Port against the v4 migration guide
+  instead of copying renderer internals. Canvas rendering still works but is deprecated.
 - **Pixel art is blurry or shimmers** → set `pixelArt: true`; it turns off antialiasing and
   turns on `roundPixels`, which defaults to `false` in Phaser 4.
 - **Black screen with no error** → no scene started, or the canvas has no size. Run
@@ -234,11 +240,11 @@ drawn; DOM checks alone miss a canvas that renders nothing.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - npm `latest` is Phaser 4.2.1 (published 2026-07-09). The newest 3.x on npm is 3.90.0.
-- The keyboard `defaultPrevented` behaviour and `game.destroy(removeCanvas, noReturn)` were
-  checked in the v4.2.1 source; recheck the keyboard diagnosis on other versions.
+- The keyboard `defaultPrevented` skip is identical in 3.90.0 and 4.0.0–4.2.1;
+  `game.destroy(removeCanvas, noReturn)` was checked in the v4.2.1 source.
 - Sources: `npm view phaser dist-tags`,
   [Phaser 4 migration guide](https://github.com/phaserjs/phaser/blob/v4.0.0/changelog/v4/4.0/MIGRATION-GUIDE.md),
   [Phaser 3 to 4 article](https://phaser.io/news/2026/04/migrating-from-phaser-3-to-phaser-4-what-you-need-to-know),
