@@ -92,7 +92,8 @@ decide an overflow policy (grow, or recycle the oldest).
   material — but under URP/HDRP an SRP Batcher-compatible shader is drawn by the SRP Batcher
   instead; for large counts enable the **GPU Resident Drawer**, which needs the Forward+ path and
   a compute-capable graphics API other than OpenGL ES) / Godot `MultiMesh` +
-  `MultiMeshInstance2D/3D` / Unreal Instanced Static Mesh or Hierarchical ISM.
+  `MultiMeshInstance2D/3D` / Unreal Instanced Static Mesh (always, if the project uses only
+  Nanite) or Hierarchical ISM (thousands of instances that don't move).
 - **Static geometry** → static batching (Unity), mark static; bake where possible. Unity's
   dynamic batching is no longer recommended outside low-end devices: its CPU cost can exceed the
   draw calls it saves.
