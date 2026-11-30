@@ -143,8 +143,10 @@ await renderer.init();                  // required before direct render()/compu
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
 ```
 
-Scenes, cameras, built-in `Mesh*Material`s and most addons carry over. Custom GLSL
-(`ShaderMaterial`, `onBeforeCompile`) does not.
+Scenes, cameras, most addons and the built-in `Mesh*Material`s carry over, except
+`MeshDepthMaterial` and `MeshDistanceMaterial`. Custom GLSL (`ShaderMaterial`,
+`RawShaderMaterial`, `onBeforeCompile`) and `EffectComposer` passes do not: port them to TSL
+and `RenderPipeline` (`PostProcessing` before r183), or stay on `WebGLRenderer`.
 
 ## Verify
 
@@ -235,7 +237,7 @@ restore did not rebuild.
 
 ## Version notes
 
-Last verified: 2026-11-11 against three r187 (npm `three@0.187.0`, published 2026-10-30;
+Last verified: 2026-11-30 against three r187 (npm `three@0.187.0`, published 2026-10-30;
 `@types/three@0.187.0`).
 
 - `Timer.update()` is unchanged between r186 and r187, so the negative-delta note holds.
