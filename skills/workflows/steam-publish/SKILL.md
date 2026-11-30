@@ -81,7 +81,9 @@ the supported CI token workflow.
 7. **Build review.** Store presence must be submitted first. Valve reviews the build that is
    live on `default`: near-final, launching on every listed OS, with every feature the store
    page claims. Ask the user to complete the Game Build checklist and **Mark as ready for
-   review**. Review happens once; later updates are not re-reviewed.
+   review**. One item needs someone to launch the game with Steam's **Play** button and play
+   for at least five minutes, within the past 7 days or since the last build if that is older.
+   Review happens once; later updates are not re-reviewed.
 8. **Release.** Titles never release themselves. When both tracks are approved and Coming Soon
    has run its time, the user clicks **Release App**, **Publish Now**, then **Release Now**.
 9. **Updates later:** upload, set live on a beta, test, promote to `default`.
@@ -224,17 +226,20 @@ Run these yourself and report the result:
 
 ## Version notes
 
-Last verified: 2026-11-11. Steam changes these; recheck the linked pages before quoting them.
+Last verified: 2026-11-30. Steam changes these; recheck the linked pages before quoting them.
 
 - **Steam Direct fee:** USD 100 (or local equivalent) per app, not refundable, recouped after
   the product reaches USD 1,000 Adjusted Gross Revenue, payable by any Steam payment method
   except Steam Wallet funds.
-- **Tax verification:** 10 to 15 business days, and tax details are locked while it runs.
+- **Tax verification:** Valve's pages give 2 to 7 business days (Onboarding FAQ) and up to 30
+  days (Onboarding), with possible requests for more documents; tax details are locked while it
+  runs.
 - **First few titles:** 21 days between paying the app fee and releasing that game.
 - **Coming Soon:** a new product must be public as Coming Soon for at least 2 weeks before
   release.
-- **Reviews:** store presence and build each typically take 3 to 5 business days; Valve asks
-  for at least 7 business days before the date you need.
+- **Reviews:** the store presence review typically takes 3 to 5 business days (Release
+  Process; Onboarding says 1 to 5 days for store page and build review); Valve asks for at
+  least 7 business days before the date you need.
 - **Build account security change:** 3-day wait before it can set a build live on a released
   app. Setting live on a released app is confirmed by Steam Mobile Authenticator or SMS.
 - **Steam Deck / Steam Machine review:** results publish automatically after about a week
@@ -243,6 +248,7 @@ Last verified: 2026-11-11. Steam changes these; recheck the linked pages before 
   x86_64 on Apple Silicon.
 - Sources: [Steam Direct Fee](https://partner.steamgames.com/doc/gettingstarted/appfee),
   [Onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding),
+  [Onboarding FAQ](https://partner.steamgames.com/doc/gettingstarted/faq),
   [Coming Soon](https://partner.steamgames.com/doc/store/coming_soon),
   [Review Process](https://partner.steamgames.com/doc/store/review_process),
   [Release Process](https://partner.steamgames.com/doc/store/releasing),
