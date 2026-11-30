@@ -61,6 +61,17 @@ class GenerateSiteTests(unittest.TestCase):
                 self.assertTrue((self.out / "disciplines/test-skill/index.html").is_file())
                 self.assertTrue((self.out / "sitemap.xml").is_file())
 
+    def test_install_pages_name_each_agents_skills_directory(self) -> None:
+        self.assertEqual(self.run_generator()[0], 0)
+        for slug, directory in (("cursor", ".cursor/skills/"), ("windsurf", ".devin/skills/")):
+            with self.subTest(slug=slug):
+                page = (self.out / "install" / slug / "index.html").read_text(encoding="utf-8")
+                self.assertIn(f"Skills directory: <code>{directory}</code>", page)
+                self.assertNotIn("The CLI writes to", page)
+        cline = (self.out / "install/cline/index.html").read_text(encoding="utf-8")
+        self.assertIn("enabled by default", cline)
+        self.assertNotIn("experimental", cline)
+
     def test_non_empty_unmarked_output_is_never_cleaned(self) -> None:
         self.out.mkdir()
         sentinel = self.out / "keep.txt"
