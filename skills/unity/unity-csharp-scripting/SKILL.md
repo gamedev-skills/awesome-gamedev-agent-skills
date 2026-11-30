@@ -31,12 +31,13 @@ Animator parameters → `unity-animation`; building players → `unity-build-pip
 1. **Read the project's versions first.** `ProjectSettings/ProjectVersion.txt` gives the
    Editor version; `Packages/manifest.json` the packages; any `*.asmdef` files tell you which
    assembly a new script lands in. Keep the project's version unless asked to upgrade. On
-   an Editor other than 6000.3, check any API you are unsure of in that version's docs: grep
-   `https://docs.unity3d.com/<major.minor>/Documentation/ScriptReference/xrefmap.yml` for the
-   member, then read its page under
+   a Unity 6 Editor other than 6000.3, check any API you are unsure of in that version's docs:
+   grep `https://docs.unity3d.com/<major.minor>/Documentation/ScriptReference/xrefmap.yml` for
+   the member, then read its page under
    `https://docs.unity.com/en-us/engine/<major.minor>/script-reference/` (for example
-   `unityengine/rigidbody2d/addforce.md`); package docs are in
-   `Library/PackageCache/<package>@*/Documentation~/`.
+   `unityengine/rigidbody2d/addforce.md`). Before Unity 6, read
+   `https://docs.unity3d.com/<major.minor>/Documentation/ScriptReference/<Class>.<Member>.html`
+   instead. Package docs are in `Library/PackageCache/<package>@*/Documentation~/`.
 2. **Pick the callback by purpose.** `Awake` caches references to its own components;
    `OnEnable`/`OnDisable` subscribe and unsubscribe; `Start` wires things that depend on other
    objects' `Awake`; `FixedUpdate` is physics; `LateUpdate` follows movement (cameras).
