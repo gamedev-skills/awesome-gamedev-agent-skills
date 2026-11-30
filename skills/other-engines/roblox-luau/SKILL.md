@@ -114,8 +114,9 @@ local PRICES = { sword = 100, shield = 75 }
 buyItem.OnServerEvent:Connect(function(player: Player, itemId: unknown)
     if type(itemId) ~= "string" then return end
     local price = PRICES[itemId]
-    local coins = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Coins")
-    if not price or not coins or coins.Value < price then return end
+    local leaderstats = player:FindFirstChild("leaderstats")
+    local coins = leaderstats and leaderstats:FindFirstChild("Coins")
+    if not price or not coins or not coins:IsA("IntValue") or coins.Value < price then return end
     coins.Value -= price
     grantItem(player, itemId)
 end)
@@ -181,7 +182,7 @@ per-context divergence.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Luau's New Type Solver reached general release in November 2025 for nocheck and non-strict
   scripts. Strict-mode places opt in with `Workspace.UseNewLuauTypeSolver = Enabled`;
@@ -189,7 +190,7 @@ Last verified: 2026-11-11.
 - `SignalBehavior.Default` currently behaves as `Immediate`; Roblox states it will become
   `Deferred`.
 - `Player:LoadCharacter()` is deprecated in favour of `LoadCharacterAsync()`.
-- Tool versions checked: Rojo 7.7.1, selene 0.32.0, luau-lsp 1.70.1, Luau 0.746.
+- Tool versions checked: Rojo 7.7.1, selene 0.32.0, luau-lsp 1.70.1, Luau 0.748.
 - To re-check an API: append `.md` to its Creator Hub URL, or start from
   `https://create.roblox.com/docs/llms.txt`.
 
