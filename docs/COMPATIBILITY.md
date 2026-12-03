@@ -32,7 +32,7 @@ keeps one copy of each skill in `.agents/skills/` and symlinks it into each othe
 directory (`--copy` writes independent copies):
 
 ```bash
-# install the router + all 79 skills into whatever agent(s) you have
+# install the router + all 80 skills into whatever agent(s) you have
 npx skills add gamedev-skills/awesome-gamedev-agent-skills
 
 # preview without installing

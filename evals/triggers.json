@@ -108,6 +108,42 @@
     "notes": "near-miss for camera-systems. near-miss: says Camera3D but the fix is WorldEnvironment"
   },
   {
+    "id": "crash-triage.s1",
+    "prompt": "our unity game has been in steam early access for a week and some players say it crashes or just stops working after the first boss. i have about 30 Player.log files people sent on discord. how do i work out which error to fix first, and then check the next patch actually fixed it",
+    "expected": [
+      "crash-triage"
+    ],
+    "kind": "should",
+    "notes": "should-trigger crash-triage. many player logs, rank and confirm the fix"
+  },
+  {
+    "id": "crash-triage.s2",
+    "prompt": "people playing my godot game on itch say their coins stop counting after level 3 but i cant make it happen in the editor. no crash, nothing in my output panel. where do i even look",
+    "expected": [
+      "crash-triage"
+    ],
+    "kind": "should",
+    "notes": "should-trigger crash-triage. release-only error, symptom only. AMBIGUOUS: godot-gdscript could claim the fix once the cause is known"
+  },
+  {
+    "id": "crash-triage.s3",
+    "prompt": "my three.js game runs fine for me but some players get a frozen screen. i log window errors to my server and half of them only say 'Script error.' with no file or line, the rest are minified like e@index-4f9a2c1b.js:1:20511",
+    "expected": [
+      "crash-triage"
+    ],
+    "kind": "should",
+    "notes": "should-trigger crash-triage. browser reports, muted errors and source maps"
+  },
+  {
+    "id": "crash-triage.nm",
+    "prompt": "unity 6: NullReferenceException on GetComponent<Rigidbody>() in Start() every time i press play in the editor. the object definitely has a rigidbody. what am i doing wrong",
+    "expected": [
+      "unity-csharp-scripting"
+    ],
+    "kind": "near-miss",
+    "notes": "near-miss for crash-triage. near-miss: an exception, but one in the developer's own editor run"
+  },
+  {
     "id": "create-game-assets.s1",
     "prompt": "need a consistent pixel art style for my game: 32x32 player, 3 enemies and a forest tileset. can you make a little style guide first (palette, outline rules, lighting direction) and then generate them so they actually match",
     "expected": [
