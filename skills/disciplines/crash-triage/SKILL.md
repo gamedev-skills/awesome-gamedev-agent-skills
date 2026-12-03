@@ -315,3 +315,7 @@ Last verified 2026-12-03.
   builds on macOS), with message and stack formats as in the Gotchas; WebKit muted a `file://`
   page's error to `Script error.`, as the HTML standard's muted-errors rule says. Edge and
   Safari themselves were not run.
+- Crash-reporting services that collect and group player errors for you (checked 2026-12-03):
+  Backtrace (Unity, Unreal), BugSplat (Unity, Unreal), Glitchless (Unity, Godot, Unreal, Three.js
+  and other engines; open source) and Sentry (Unity, Godot, Unreal, JavaScript). Their reports go
+  through the same workflow from step 3.
