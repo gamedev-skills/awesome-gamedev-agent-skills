@@ -569,8 +569,15 @@ tbody th{font-weight:600;color:var(--text)}
   .idx-group summary{padding:14px 0;pointer-events:auto}
   .idx-group summary .chev{display:block}
   .idx-group[open]{padding-bottom:14px}
-  .hero{padding-top:calc(var(--nav) + 40px)}
-  .cta{min-height:calc(100vh - 260px);min-height:calc(100svh - 260px)}
+  .hero{padding-top:calc(var(--nav) + 26px)}
+  .hero h1{font-size:clamp(2.6rem,11.5vw,3.2rem)}
+  .hero-sub{margin-top:16px}
+  .hero .install{margin-top:24px}
+  .hud{flex-wrap:nowrap;gap:8px;margin-top:14px}
+  .hud-chip{height:36px;padding:0 13px;font-size:.9rem}
+  .hud-long{display:none}
+  .scroll-cue{display:none}
+  .cta{min-height:0;padding:calc(var(--nav) + 24px) 0 214px}
   .works{border-radius:16px}
   .ask-tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:0 calc(var(--gut) * -1) 14px;padding:0 var(--gut);scrollbar-width:none}
   .ask-tabs::-webkit-scrollbar{display:none}
