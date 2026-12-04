@@ -5,8 +5,12 @@ on:
     branches: [main]
     paths:
       - 'skills/**'
+      - 'router/**'
       - 'scripts/generate-site.py'
       - 'scripts/check-site.py'
+      - 'scripts/site/**'
+      - 'docs/VERSION-SUPPORT.md'
+      - '.claude-plugin/marketplace.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

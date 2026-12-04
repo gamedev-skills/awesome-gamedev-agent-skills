@@ -64,8 +64,25 @@ if missing:
     problems.append(f"{len(missing)} canonical URLs absent from sitemap")
 if not (OUT / "robots.txt").is_file():
     problems.append("robots.txt missing")
-if not (OUT / "styles.css").is_file():
-    problems.append("styles.css missing")
+for asset in ("styles.css", "site.js", "world.js", "search.json", "assets/art/favicon-32.png", "assets/art/far.png", "assets/art/near.png"):
+    if not (OUT / asset).is_file():
+        problems.append(f"{asset} missing")
+
+# Every relative link and asset in every generated page must resolve to a file.
+link_re = re.compile(r'(?:href|src)="([^"#?]*)(?:[?#][^"]*)?"')
+broken: set[str] = set()
+code_re = re.compile(r"<(pre|code)[ >].*?</\1>", re.S)  # code samples are text, not links
+for p in sorted(OUT.rglob("*.html")):
+    for target in link_re.findall(code_re.sub("", p.read_text(encoding="utf-8"))):
+        if not target or re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("//"):
+            continue
+        dest = (p.parent / target).resolve()
+        if target.endswith("/") or dest.is_dir():
+            dest = dest / "index.html"
+        if not dest.is_file():
+            broken.add(f"{p.relative_to(OUT).as_posix()} -> {target}")
+print(f"internal links checked: {len(broken)} broken")
+problems.extend(f"broken link: {b}" for b in sorted(broken))
 
 if problems:
     print(f"\nFAILED — {len(problems)} problem(s):")
