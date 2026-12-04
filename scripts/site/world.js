@@ -80,6 +80,7 @@
   var t = 0, step = -1, time = 0;
   var scrollY = window.scrollY, camY = scrollY, lastScrollT = 0;
   var COARSE = window.matchMedia("(pointer: coarse)").matches;
+  var NAV_PX = parseFloat(getComputedStyle(root).getPropertyValue("--nav")) || 58;
   var mouse = { px: -999, py: -999, still: 0 };
   var paused = false;
   function pickScale(vw, vh) {
@@ -507,8 +508,10 @@
     if (HOME || moonOpen) {
       var mr = W < 240 ? 6 : 9;
       // phones: top right, clear of the headline; wider screens: upper left at home
-      var phone = W < 240, mxp = HOME && !phone ? W * 0.14 : W * 0.84, myp = HOME ? (phone ? 0.085 : 0.16) : 0.2;
-      ctx.drawImage(moonArt(mr), Math.round(mxp - mr - 4), Math.round(H * myp - mr - 4));
+      // phones: top right, just below the bar; wider screens: upper left at home
+      var phone = W < 240, mxp = HOME && !phone ? W * 0.14 : W * 0.84;
+      var myArt = HOME && phone ? (NAV_PX + 26) / S : H * (HOME ? 0.16 : 0.2);
+      ctx.drawImage(moonArt(mr), Math.round(mxp - mr - 4), Math.round(myArt - mr - 4));
     }
 
     // the lakeshore at twilight

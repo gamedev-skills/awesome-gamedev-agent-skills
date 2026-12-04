@@ -990,7 +990,7 @@ def build_index(out: Path, skills: list[Skill], base_url: str) -> None:
 <p class="hero-sub">{total} skills · {engines_n} engines · one install</p>
 {install_box()}
 <div class="hud">
-<a class="hud-chip" href="{REPO_URL}">{icon("star")}<b data-stars>{stars_k}</b><span>stars on GitHub</span></a>
+<a class="hud-chip" href="{REPO_URL}">{icon("star")}<b data-stars>{stars_k}</b><span>stars<span class="hud-long"> on GitHub</span></span></a>
 <a class="hud-chip" href="{SKILLS_SH_URL}" title="Install counts on skills.sh">{icon("download")}<b>{SOCIAL_INSTALLS}</b><span>installs</span></a>
 </div>
 <div class="works"><span>Works with</span><div class="agent-logos">{logos}</div><a class="works-more" href="install/">and more</a></div>
