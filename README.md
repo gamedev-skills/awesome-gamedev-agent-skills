@@ -15,6 +15,8 @@ writes code.
 npx skills add gamedev-skills/awesome-gamedev-agent-skills
 ```
 
+Open-source game development skills for AI coding agents. Created by [Abhishek Barali](https://github.com/AbhishekBarali).
+
 [![Latest release](https://img.shields.io/github/v/release/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/latest)
 [![skills.sh installs](https://skills.sh/b/gamedev-skills/awesome-gamedev-agent-skills)](https://skills.sh/gamedev-skills/awesome-gamedev-agent-skills)
 [![Engines checked](https://img.shields.io/badge/engines%20checked-2026--11--11-brightgreen)](docs/VERSION-SUPPORT.md)
