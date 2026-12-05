@@ -5,6 +5,12 @@ and releases use [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `roblox-teleport-servers`: Roblox teleports, reserved servers, teleport failure handling,
+  cross-server messaging, memory store matchmaking, and the platform limits on ping and region.
+  80 skills in total.
+
 ### Changed
 
 - **Versions re-checked 2026-11-30:** PixiJS 8.23.0, Unity 6.3 LTS 6000.3.29f1, Luau 0.748,

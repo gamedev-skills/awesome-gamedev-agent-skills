@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roblox Teleport and Servers"
+  short_description: "Build Roblox teleports and cross-server systems"
+  default_prompt: "Use $roblox-teleport-servers to design and check this teleport or cross-server flow."
