@@ -3262,5 +3262,41 @@
     "expected": [],
     "kind": "none",
     "notes": "'level up'/'game studio' trap"
+  },
+  {
+    "id": "roblox-teleport-servers.s1",
+    "prompt": "roblox: when the party leader steps on the pad i want the whole party teleported into a private match server with TeleportAsync",
+    "expected": [
+      "roblox-teleport-servers"
+    ],
+    "kind": "should",
+    "notes": "should-trigger roblox-teleport-servers. reserved server party teleport"
+  },
+  {
+    "id": "roblox-teleport-servers.s2",
+    "prompt": "my roblox lobby just says teleport failed sometimes and the player is stuck there. should i retry? how",
+    "expected": [
+      "roblox-teleport-servers"
+    ],
+    "kind": "should",
+    "notes": "should-trigger roblox-teleport-servers. failure handling"
+  },
+  {
+    "id": "roblox-teleport-servers.s3",
+    "prompt": "how do i show a list of all running servers in my roblox game with player counts, and let people join one",
+    "expected": [
+      "roblox-teleport-servers"
+    ],
+    "kind": "should",
+    "notes": "should-trigger roblox-teleport-servers. cross-server registry, no API named"
+  },
+  {
+    "id": "roblox-teleport-servers.nm",
+    "prompt": "roblox: RemoteEvent so the server can tell every client in this server that the round started",
+    "expected": [
+      "roblox-networking"
+    ],
+    "kind": "near-miss",
+    "notes": "near-miss for roblox-teleport-servers. near-miss: server messaging, but inside one server"
   }
 ]

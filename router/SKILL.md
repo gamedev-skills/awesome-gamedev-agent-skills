@@ -138,7 +138,8 @@ File signals sharpen this: `*.yarn`/`*.ink` → `dialogue-systems`/`visual-novel
   `roblox-datastores`, UI `roblox-ui`, remotes/replication/server authority/hit validation
   `roblox-networking`, character lifecycle `roblox-characters`, simulation, constraints and
   queries `roblox-physics`, editing and testing a place `roblox-studio-workflow`, and
-  simulator/tycoon/idle economy balancing `roblox-simulator-economy`.
+  simulator/tycoon/idle economy balancing `roblox-simulator-economy`, and teleports, reserved
+  servers, cross-server messaging and matchmaking `roblox-teleport-servers`.
 
 ### 3b. Disciplines — load **with** the engine skill (concept ↔ engine API)
 
@@ -174,6 +175,7 @@ When two skills could answer, the owner below leads and the other joins only for
 | items, equipment, rarity, stats | `rpg` | `survival-crafting`: gathering, recipes, carry weight, spoilage |
 | plain "inventory" with no other detail | neither alone | pick from the details above, or ask one question |
 | collision layers, jitter, tunnelling, feel | `physics-tuning` | engine physics skill: the API (`unity-physics` covers 2D too) |
+| Roblox teleports, reserved servers, cross-server messages, matchmaking, ping/region | `roblox-teleport-servers` | `roblox-datastores`: saving, session locks; `roblox-networking`: remotes within one server |
 | Roblox replication, remotes, server authority, hit validation | `roblox-networking` | `roblox-luau`: language, modules; `roblox-physics`: simulation, raycast API |
 | Godot tests in CI | `godot-gdscript-headless-testing` | `godot-export`: export presets and export in CI |
 | menu/HUD design rules vs engine UI API | `game-ui-ux` | engine UI skill: the API; load both for engine UI work |
@@ -186,7 +188,8 @@ replication requests use `roblox-networking` + `roblox-luau`; respawn/rig reques
 `physics-tuning` for stability); simulator, tycoon, clicker or idle economy requests (upgrade
 costs, rebirths, offline earnings, big numbers, paid eggs/crates odds) use
 `roblox-simulator-economy` + `roblox-networking` (+ `roblox-datastores` for saving); direct place
-editing also uses `roblox-studio-workflow`.
+editing also uses `roblox-studio-workflow`; lobby, teleport and matchmaking requests use
+`roblox-teleport-servers` (+ `roblox-datastores` when player data moves with them).
 
 For Ebitengine, bind engine-specific slots to `ebitengine-game` and its relevant reference
 (input, rendering, text/UI, audio, gameplay, tilemaps or state/testing). Add only the needed
