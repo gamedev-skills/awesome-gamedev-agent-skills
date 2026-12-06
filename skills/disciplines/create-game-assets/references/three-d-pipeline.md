@@ -44,6 +44,12 @@ If a tool can generate meshes, inspect the result with the same gates as an auth
 infer clean topology, UVs, rigging, licensing, or efficient materials from a preview render. Keep
 the tool/version and generation input in the asset manifest.
 
+For a draft mesh from a text brief or reference image, [Meshy's 3D generation skill](https://github.com/meshy-dev/meshy-3d-agent)
+uses the Meshy CLI to generate and texture models or export a GLB. It requires a paid Meshy
+plan, and generation spends credits. Agents that connect through MCP can instead use the
+[Meshy remote MCP server](https://docs.meshy.ai/api/remote-mcp) to generate models, check task
+status, and get download links.
+
 ## Primary documentation
 
 - [Khronos glTF registry and 2.0.1 specification](https://registry.khronos.org/glTF/)
