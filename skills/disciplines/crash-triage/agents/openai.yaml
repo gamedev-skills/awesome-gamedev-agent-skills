@@ -1,0 +1,4 @@
+interface:
+  display_name: "Crash Triage"
+  short_description: "Group player crash logs, fix the top error, confirm it"
+  default_prompt: "Use $crash-triage to group the crash logs players sent for my game, find the error that hits the most sessions and confirm the fix in the next version."
