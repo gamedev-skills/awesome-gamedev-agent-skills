@@ -355,6 +355,42 @@
     "notes": "near-miss for level-design. near-miss: tile layout words, but Unity tilemap API"
   },
   {
+    "id": "lgui-game-ui.s1",
+    "prompt": "i have an lgui project (.lgui/project.json + ui/UI.fairy) and need a new shop screen with landscape and @portrait layouts wired to a Model and Controller. what command scaffolds it and how should the bind table look",
+    "expected": [
+      "lgui-game-ui"
+    ],
+    "kind": "should",
+    "notes": "should-trigger lgui-game-ui. direct LGUI scaffold + @portrait + MVC bind table"
+  },
+  {
+    "id": "lgui-game-ui.s2",
+    "prompt": "lgui check is failing with LGUI-UI-010, LGUI-UI-068 and LGUI-UI-081 on my FairyGUI XML labels, and lgui test throws LGUI-RT-260 on a gearText control. how do i fix these",
+    "expected": [
+      "lgui-game-ui"
+    ],
+    "kind": "should",
+    "notes": "should-trigger lgui-game-ui. symptom-driven LGUI static check and headless test errors"
+  },
+  {
+    "id": "lgui-game-ui.s3",
+    "prompt": "how do i slice a transparent UI icon sheet with lgui art cut (with 9grid buttons) and export my lgui screens to Unity 6000.6 + PuerTS 3.0.3 without hitting LGUI-CLI-051 or LGUI-CLI-144",
+    "expected": [
+      "lgui-game-ui"
+    ],
+    "kind": "should",
+    "notes": "should-trigger lgui-game-ui. art cut + Unity/PuerTS export"
+  },
+  {
+    "id": "lgui-game-ui.nm",
+    "prompt": "my unity ugui inventory hud clips behind the iphone notch in portrait and stretches weirdly on ultrawide monitors. how should i set CanvasScaler anchors and safe area insets",
+    "expected": [
+      "game-ui-ux"
+    ],
+    "kind": "near-miss",
+    "notes": "near-miss for lgui-game-ui. near-miss: shares Unity, portrait, HUD, safe area, but uses UGUI rather than LGUI"
+  },
+  {
     "id": "performance-optimization.s1",
     "prompt": "ok so ive been working on this bullet hell in monogame for like 8 months and its finally fun, but the moment boss phase 3 starts and theres ~2000 bullets the game goes from 144 to 40 fps. im doing new Bullet() every shot and bullets.Remove(b) when they leave the screen. my friend says 'just use a pool' but i dont even know if thats the problem. how do i find whats actually slow before i rewrite stuff",
     "expected": [
