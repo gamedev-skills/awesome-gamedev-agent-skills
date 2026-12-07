@@ -111,7 +111,7 @@ def split_frontmatter(text: str) -> tuple[dict[str, str] | None, int]:
 
 def _display(path: Path) -> str:
     try:
-        return path.relative_to(REPO_ROOT).as_posix()
+        return path.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
     except ValueError:
         return path.as_posix()
 
@@ -175,7 +175,9 @@ def validate_file(path: Path) -> tuple[list[str], list[str]]:
         errors.append(f"missing frontmatter field(s): {', '.join(missing)}")
 
     name = fields.get("name", "")
-    if name:
+    if not name.strip():
+        errors.append("'name' is missing or empty")
+    else:
         if len(name) > MAX_NAME:
             errors.append(f"'name' is {len(name)} chars (max {MAX_NAME})")
         if not NAME_RE.fullmatch(name):
