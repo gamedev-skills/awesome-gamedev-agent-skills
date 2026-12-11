@@ -11,7 +11,7 @@
 
 **Make games with your AI coding agent.** Describe a whole game or just how a jump should
 feel. The [router](#how-the-router-picks-skills) picks what your project needs from
-[82 skills across 12 engines](#catalog): Godot, Unity, Unreal, Bevy, Phaser, three.js,
+[83 skills across 13 engines](#catalog): Godot, Unity, Unreal, Bevy, Phaser, three.js,
 Roblox and more. The skills work in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI
 and [other agents](#agent-compatibility).
 
@@ -59,7 +59,7 @@ Open-source game development skills for AI coding agents. Created and maintained
 [![skills.sh installs](https://skills.sh/b/gamedev-skills/awesome-gamedev-agent-skills)](https://skills.sh/gamedev-skills/awesome-gamedev-agent-skills)
 [![Engines checked](https://img.shields.io/badge/engines%20checked-2026--12--16-brightgreen)](docs/VERSION-SUPPORT.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-82%20%2B%20router-brightgreen)](skills/)
+[![Skills](https://img.shields.io/badge/skills-83%20%2B%20router-brightgreen)](skills/)
 [![Format](https://img.shields.io/badge/format-Agent%20Skills-informational)](docs/SKILL-FORMAT.md)
 [![Last commit](https://img.shields.io/github/last-commit/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/commits/main)
 [![Sponsor](https://img.shields.io/badge/sponsor-this%20project-ea4aaa)](#sponsors)
@@ -230,6 +230,7 @@ right column.
 | "make an inventory for my Unity RPG" | `unity-scriptableobjects` + `rpg` + `save-systems` |
 | "build a 2D puzzle in Go with Ebitengine" | `game-loop` → `ebitengine-game` + `puzzle` |
 | "add player movement to my Defold game" | `defold-core` + `input-systems` |
+| "make a platformer in PICO-8" | `pico8-core` + `platformer` |
 | "procedural dungeon roguelike in Godot" | `godot-tilemap` + `procedural-gen` + `roguelike` |
 | "make a cohesive pixel-art player, enemies, and tiles" | `create-game-assets` + the detected engine importer |
 | "how should I design save slots?" | `save-systems` |
@@ -268,7 +269,7 @@ tests inside the Unity Editor, Unreal Editor or Roblox Studio.
 
 ## Catalog
 
-82 skills across 9 categories — each links to its `SKILL.md` below. Engine versions
+83 skills across 9 categories — each links to its `SKILL.md` below. Engine versions
 are in the [version guide](docs/VERSION-SUPPORT.md).
 
 ### Engines
@@ -337,7 +338,7 @@ are in the [version guide](docs/VERSION-SUPPORT.md).
 | [`threejs-gltf-loading`](skills/web-engines/threejs-gltf-loading/SKILL.md) | glTF/GLB loading with DRACO, Meshopt and KTX2, `AnimationMixer` cross-fades, `SkeletonUtils` clones |
 | [`threejs-materials-lighting`](skills/web-engines/threejs-materials-lighting/SKILL.md) | Standard, physical and unlit materials, lights, shadows, HDR environments, tone mapping |
 
-#### Other engines — 12 ([`skills/other-engines/`](skills/other-engines/)) · Bevy · pygame · LÖVE · Defold · Roblox
+#### Other engines — 13 ([`skills/other-engines/`](skills/other-engines/)) · Bevy · pygame · LÖVE · Defold · PICO-8 · Roblox
 
 | Skill | Scope |
 |-------|-------|
@@ -345,6 +346,7 @@ are in the [version guide](docs/VERSION-SUPPORT.md).
 | [`pygame-core`](skills/other-engines/pygame-core/SKILL.md) | pygame-ce event-update-draw loop, delta time, `Surface`/`Rect`, sprite groups, headless tests (pygame-ce 2.5.8) |
 | [`love2d-core`](skills/other-engines/love2d-core/SKILL.md) | LÖVE callbacks, `conf.lua`, fixed steps, crisp pixel-art scaling, `love.filesystem` saves (LÖVE 11.5) |
 | [`defold-core`](skills/other-engines/defold-core/SKILL.md) | Defold collections, game objects, input focus, `msg.post`, factories, collection proxies, Bob builds (Defold 1.14.2) |
+| [`pico8-core`](skills/other-engines/pico8-core/SKILL.md) | PICO-8 `.p8` carts: game loop, `btn`/`btnp`, map collision, `cartdata` saves, `#include`, token and character limits (PICO-8 0.2.7) |
 | [`roblox-luau`](skills/other-engines/roblox-luau/SKILL.md) | Luau services, Instances, Script vs LocalScript vs ModuleScript, `task` library, typed Luau, selene and luau-lsp checks |
 | [`roblox-datastores`](skills/other-engines/roblox-datastores/SKILL.md) | `DataStoreService`: load on join, save on leave and `BindToClose`, `UpdateAsync`, session locking, ordered leaderboards |
 | [`roblox-ui`](skills/other-engines/roblox-ui/SKILL.md) | `ScreenGui`/`PlayerGui`, `UDim2` scaling, layouts, safe areas, StyleSheet, gamepad selection, touch controls |
@@ -457,7 +459,7 @@ func _physics_process(delta: float) -> void:
 ## Repository layout
 
 ```
-skills/        82 specialized skills, grouped by engine / discipline / genre / workflow
+skills/        83 specialized skills, grouped by engine / discipline / genre / workflow
 router/        the master router skill (+ references/)
 docs/          authoring standard, installation, compatibility
 evals/         routing tests and results

@@ -2,9 +2,9 @@
 name: router
 description: >
   Routes any game-development request to the right skills: detects the engine (Godot, Unity,
-  Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame, Roblox) and the task,
-  then reads the chosen skill. Use for making a game, or when unsure which gamedev skill fits
-  a gameplay, art, UI, audio, AI, genre or shipping task.
+  Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, PICO-8, pygame, Roblox) and
+  the task, then reads the chosen skill. Use for making a game, or when unsure which gamedev
+  skill fits a gameplay, art, UI, audio, AI, genre or shipping task.
 ---
 
 # Game development router
@@ -49,6 +49,7 @@ a whole repository. In a monorepo, the **target** matters more than the first ma
 | Imports of `phaser`, `pixi.js` or `three` in game code | Phaser, PixiJS or three.js |
 | `game.project` | Defold |
 | `conf.lua` or `main.lua` calling `love.*` | LÖVE |
+| `*.p8` cart with `pico-8 cartridge` on line 1 | PICO-8 |
 | Python importing `pygame` | pygame |
 | `.rbxl`, `.rbxlx` or a Rojo project | Roblox |
 
@@ -95,6 +96,7 @@ remaining problem. A list of companions in a genre guide is a set of options.
 | Roblox tycoon progression | `roblox-simulator-economy` | `roblox-networking` for server authority, `roblox-datastores` for saves |
 | 2D game in Go | `game-loop` for a whole game, `ebitengine-game` for engine work | The relevant reference, such as input or tilemaps |
 | Defold movement or build | `defold-core` | `input-systems` for bindings across devices |
+| PICO-8 platformer | `pico8-core` | `platformer` for jump feel |
 
 When a project changes direction, follow the new problem. An agent tuning a Phaser jump
 may need `phaser-arcade-physics` now, `level-design` for a tricky landing later and
@@ -123,7 +125,8 @@ Names only, for hosts that hide or cut descriptions. Open the one that fits by n
   `threejs-gltf-loading`, `threejs-materials-lighting`, `web-game-playtest`
 - **Roblox:** `roblox-luau`, `roblox-studio-workflow`, `roblox-ui`, `roblox-networking`,
   `roblox-characters`, `roblox-physics`, `roblox-datastores`, `roblox-simulator-economy`
-- **Other engines:** `ebitengine-game`, `bevy-ecs`, `defold-core`, `love2d-core`, `pygame-core`
+- **Other engines:** `ebitengine-game`, `bevy-ecs`, `defold-core`, `love2d-core`, `pygame-core`,
+  `pico8-core`
 - **Disciplines:** `game-visuals`, `create-game-assets`, `game-feel`, `camera-systems`,
   `input-systems`, `physics-tuning`, `level-design`, `game-ui-ux`, `audio-design`,
   `shader-programming`, `game-ai`, `ai-behavior-trees-utility-ai`, `procedural-gen`,

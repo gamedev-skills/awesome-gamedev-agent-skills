@@ -82,9 +82,9 @@ CATEGORIES: dict[str, tuple[str, str]] = {
         "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r187.",
     ),
     "other-engines": (
-        "Roblox, Bevy, pygame, LÖVE and Defold Agent Skills",
+        "Roblox, Bevy, pygame, LÖVE, Defold and PICO-8 Agent Skills",
         "Skills for Roblox (Luau, DataStores, UI, networking, characters, physics, Studio "
-        "and economies), Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5 and Defold 1.14.2.",
+        "and economies), Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2 and PICO-8 0.2.7.",
     ),
     "disciplines": (
         "Game Development Discipline Skills",
@@ -110,7 +110,7 @@ CATEGORY_META: dict[str, tuple[str, str, str]] = {
     "unreal": ("Unreal", "engine", "Blueprints, C++, AI, Niagara and packaging"),
     "ebitengine": ("Ebitengine", "engine", "playable 2D games in Go"),
     "web-engines": ("Web engines", "engine", "Phaser, PixiJS and three.js in the browser"),
-    "other-engines": ("Other engines", "engine", "Roblox, Bevy, pygame, LÖVE and Defold"),
+    "other-engines": ("Other engines", "engine", "Roblox, Bevy, pygame, LÖVE, Defold and PICO-8"),
     "disciplines": ("Any engine", "discipline", "AI, saves, shaders, camera, audio and game feel"),
     "genres": ("Genres", "genre", "platformers, roguelikes, RPGs, tower defense and more"),
     "workflows": ("Workflows", "workflow", "Game Loop, jams, prototypes, Steam and itch.io"),
@@ -131,6 +131,7 @@ ENGINES: list[tuple[str, str, str, str, str]] = [
     ("pygame-ce", "2.5.8", "*.py with import pygame", "other-engines", "pygame-"),
     ("LÖVE", "11.5", "conf.lua / main.lua", "other-engines", "love2d-"),
     ("Defold", "1.14.2", "game.project", "other-engines", "defold-"),
+    ("PICO-8", "0.2.7", "*.p8 cart", "other-engines", "pico8-"),
 ]
 
 # Real requests and the skills the router loads for them (README "What you can ask").
@@ -1088,7 +1089,7 @@ def build_index(out: Path, skills: list[Skill], base_url: str) -> None:
             title="Game Development Agent Skills for AI Coding Agents",
             description=meta_description(
                 f"{total} game dev agent skills for AI coding agents across Godot, "
-                "Unity, Unreal, Ebitengine, Phaser, three.js, Bevy, pygame, LÖVE, Defold and Roblox."
+                "Unity, Unreal, Ebitengine, Phaser, three.js, Bevy, pygame, LÖVE, Defold, PICO-8 and Roblox."
             ),
             canonical=f"{base_url}/",
             body=body,
