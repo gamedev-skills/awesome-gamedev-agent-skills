@@ -93,6 +93,7 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `pygame-core` | "pygame", pygame-ce, event-update-draw loop, delta time, Sprite groups, "not responding" window, pygame vs pygame-ce conflict; `import pygame` |
 | `love2d-core` | "LÖVE", "love2d", `love.update(dt)`, `conf.lua`, blue error screen, blurry pixel art, speed tied to frame rate; `main.lua`/`conf.lua`/`*.love` |
 | `defold-core` | "Defold", collection/game object, `msg.post`, `on_input` never fires, `acquire_input_focus`, `factory.create`, collection proxy never loads, "could not be found when dispatching message", `bob.jar`; `game.project` + `*.collection`/`*.go`/`*.script` (target Defold 1.14.1) |
+| `pico8-core` | "PICO-8", "pico8", `.p8` cart, `_update`/`_draw`, `btn`/`btnp`, `spr`/`map`/`mget`/`fget`, `cartdata`/`dget`/`dset`, `#include`, "program too large", token or character limit, "attempt to index global 'math'", cart will not load; `*.p8` (target PICO-8 0.2.7) |
 | `roblox-luau` | "Roblox", "Luau", services, Script vs LocalScript vs ModuleScript, LocalScript does not run, `task` library, replacing `wait()`, typed Luau, selene/luau-lsp; `*.luau` + `*.rbxl(x)` / Rojo |
 | `roblox-datastores` | "DataStore", lost player data, `UpdateAsync` vs `SetAsync`, session locking, items duplicate after teleport, "too many requests", `OrderedDataStore` leaderboard |
 | `roblox-ui` | Roblox HUD/shop/settings menu, `ScreenGui`, `PlayerGui`, `ResetOnSpawn`, `UDim2`, UI clips on phones, StyleSheet, gamepad selection, touch controls (load `game-ui-ux` too) |
@@ -204,3 +205,6 @@ the detected engine lacks, load the closest skill(s) and **state the gap** plain
   to `defold-core`. There is no Defold GUI, sprite/tilemap or collision skill yet: use
   `defold-core` (its build reference links the official manuals for those subsystems) plus
   `game-ui-ux` / `level-design` / `physics-tuning`, and state the gap.
+- **PICO-8 has one core skill.** Bind movement, input, drawing, map collision, saving and
+  limit checks to `pico8-core`. It does not cover sound design in the sfx and music editors
+  or HTML and binary export: state the gap.

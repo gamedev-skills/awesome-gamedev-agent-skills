@@ -1,0 +1,4 @@
+interface:
+  display_name: "PICO-8 Core"
+  short_description: "Build and debug PICO-8 carts within the token limit"
+  default_prompt: "Use $pico8-core to add or fix this feature in my PICO-8 cart and check it with the cart checker."

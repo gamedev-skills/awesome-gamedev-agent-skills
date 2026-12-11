@@ -20,6 +20,7 @@ asks for migration.
 | pygame-ce | 2.5.8 | 2026-11-30 | Python dependency/lockfile; [2.5.8 release](https://github.com/pygame-community/pygame-ce/releases/tag/2.5.8) |
 | LÖVE | 11.5 (12.0 not yet released) | 2026-11-30 | `conf.lua` / `main.lua`; [11.5 release](https://github.com/love2d/love/releases/tag/11.5) and [version history](https://love2d.org/wiki/Version_History) |
 | Defold | 1.14.1 (examples built with Bob 1.14.1 and run on the 1.14.1 headless engine) | 2026-11-30 | `game.project` has no version key: the editor/`bob.jar` version the project is built with, `library.defold_min_version`; [stable release info](https://d.defold.com/stable/info.json), [1.14.1 release](https://github.com/defold/defold/releases/tag/1.14.1) and [Bob manual](https://defold.com/manuals/bob/) |
+| PICO-8 | 0.2.7, which saves carts as `version 43` (examples run in the 0.2.7 Education Edition) | 2026-12-11 | `*.p8` cart: line 1 `pico-8 cartridge`, line 2 the cart version; [PICO-8 manual](https://www.lexaloffle.com/dl/docs/pico-8_manual.html) and [Education Edition](https://www.pico-8-edu.com) |
 | Roblox | rolling platform APIs; skills checked against the Creator Hub on 2026-11-30 with Luau 0.748 | 2026-11-30 | Rojo project / place files; [Creator Hub](https://create.roblox.com/docs) and [Luau 0.748](https://github.com/luau-lang/luau/releases/tag/0.748) |
 
 ### Roblox tools
