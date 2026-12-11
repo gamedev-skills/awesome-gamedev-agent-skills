@@ -2,9 +2,9 @@
 name: router
 description: >
   Routes any game-development request to the right skills: detects the engine (Godot, Unity,
-  Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame, Roblox) and the task,
-  then reads the chosen skill. Use to make a game or when unsure which gamedev skill fits a
-  gameplay, art, UI, audio, AI, genre or shipping task.
+  Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, PICO-8, pygame, Roblox) and
+  the task, then reads the chosen skill. Use to make a game or when unsure which gamedev skill
+  fits a gameplay, art, UI, audio, AI, genre or shipping task.
 ---
 
 # Master Router — Game-Development Skill Dispatcher
@@ -68,11 +68,12 @@ Check the target's build and runtime entry point before treating a bundled libra
 | 8 | three.js | `package.json` dep `three` | `skills/web-engines/threejs-*` |
 | 9 | Defold | `game.project` | `skills/other-engines/defold-core/` |
 | 10 | LÖVE | `conf.lua` / `main.lua` calling `love.*` | `skills/other-engines/love2d-core/` |
-| 11 | pygame | `*.py` with `import pygame` | `skills/other-engines/pygame-core/` |
-| 12 | Roblox | `*.rbxl(x)` / `*.project.json` (Rojo) | `skills/other-engines/roblox-*` |
+| 11 | PICO-8 | `*.p8` cart (line 1: `pico-8 cartridge`) | `skills/other-engines/pico8-core/` |
+| 12 | pygame | `*.py` with `import pygame` | `skills/other-engines/pygame-core/` |
+| 13 | Roblox | `*.rbxl(x)` / `*.project.json` (Rojo) | `skills/other-engines/roblox-*` |
 
-For secondary signals, the Godot-C#/Unity/Bevy, Defold/LÖVE/Lua and multi-web disambiguation
-rules, monorepos, and plain-text engine mentions, read `references/engine-detection.md`.
+For secondary signals, the Godot-C#/Unity/Bevy, Defold/LÖVE/PICO-8/Lua and multi-web
+disambiguation rules, monorepos, and plain-text engine mentions, read `references/engine-detection.md`.
 
 **Read the pinned version first.** After identifying the engine, read its version from project
 metadata or dependency locks (sources in `references/engine-detection.md`) before choosing APIs.
@@ -134,7 +135,9 @@ File signals sharpen this: `*.yarn`/`*.ink` → `dialogue-systems`/`visual-novel
   `threejs-materials-lighting`. No React Three Fiber skill (§7).
 - **Other** (`skills/other-engines/`): `bevy-ecs`, `pygame-core`, `love2d-core`; Defold
   `defold-core` (collections, game objects, scripts, input, messages, factories, proxies,
-  Bob builds); Roblox language and module structure `roblox-luau`, persistence
+  Bob builds); PICO-8 `pico8-core` (`.p8` carts, game loop, input, map collision, `cartdata`
+  saves, `#include`, token and character limits); Roblox language and module structure
+  `roblox-luau`, persistence
   `roblox-datastores`, UI `roblox-ui`, remotes/replication/server authority/hit validation
   `roblox-networking`, character lifecycle `roblox-characters`, simulation, constraints and
   queries `roblox-physics`, editing and testing a place `roblox-studio-workflow`, and
@@ -198,6 +201,11 @@ For Defold, bind engine-specific slots (movement, input, spawning, level loading
 game" → `defold-core` + `input-systems` (+ `platformer` for a platformer). Defold has no
 dedicated GUI, tilemap or physics skill yet; use `defold-core` and its build reference's
 pointers, and state the gap.
+
+For PICO-8, bind engine-specific slots (movement, input, drawing, map collision, saving, token
+and character limits) to `pico8-core` and add only the needed disciplines, e.g. "make a
+platformer in PICO-8" → `pico8-core` + `platformer`. Sound design in the sfx and music editors
+and HTML or binary export are not covered; state the gap.
 
 ### 3d. Genres — load **with** the engine skill (bind `*` to the detected engine)
 
@@ -318,6 +326,7 @@ and offer to load it if the user confirms.
 | "add an inventory to my proprietary C++ RPG" | existing custom engine | custom-engine reference → `rpg` + `save-systems`; bind data/UI to verified project APIs |
 | "build a 2D puzzle in Go with Ebitengine" | Ebitengine (named; later `go.mod`) | `ebitengine-game` → `puzzle` |
 | "add player movement to my Defold game" | Defold (`game.project`) | `defold-core` → `input-systems` |
+| "make a platformer in PICO-8" | PICO-8 (named; later `*.p8`) | `pico8-core` → `platformer` |
 | "exploiters spam my sword remote" | Roblox (`*.project.json` / place file) | `roblox-networking` → `roblox-luau` |
 | "rebirths in my Roblox simulator take forever" | Roblox | `roblox-luau` → `roblox-simulator-economy` → `roblox-networking` |
 | "procedural dungeon roguelike in Godot" | Godot | `godot-tilemap` → `procedural-gen` → `roguelike` |

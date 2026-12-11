@@ -1537,9 +1537,47 @@
   {
     "id": "defold-core.nm",
     "prompt": "pico-8 game: how do i read input with btn() and spawn bullets into a table",
-    "expected": [],
+    "expected": [
+      "pico8-core"
+    ],
     "kind": "near-miss",
-    "notes": "near-miss for defold-core. near-miss: Lua spawn/input, unsupported engine"
+    "notes": "near-miss for defold-core. near-miss: Lua spawn/input in PICO-8, owned by pico8-core"
+  },
+  {
+    "id": "pico8-core.s1",
+    "prompt": "my pico-8 cart stops with 'program too large' when i run it. how do i get back under 8192 tokens",
+    "expected": [
+      "pico8-core"
+    ],
+    "kind": "should",
+    "notes": "should-trigger pico8-core. token limit"
+  },
+  {
+    "id": "pico8-core.s2",
+    "prompt": "making a little platformer in pico8, how do i stop the player walking through wall tiles? i set flag 0 on the wall sprites",
+    "expected": [
+      "pico8-core"
+    ],
+    "kind": "should",
+    "notes": "should-trigger pico8-core. map collision with mget/fget"
+  },
+  {
+    "id": "pico8-core.s3",
+    "prompt": "attempt to index global 'math' (a nil value) on the line where i call math.floor in my .p8",
+    "expected": [
+      "pico8-core"
+    ],
+    "kind": "should",
+    "notes": "should-trigger pico8-core. Lua standard library, symptom only"
+  },
+  {
+    "id": "pico8-core.nm",
+    "prompt": "uploading my pico-8 html export to itch with butler, the game page just shows a blank frame",
+    "expected": [
+      "itch-publish"
+    ],
+    "kind": "near-miss",
+    "notes": "near-miss for pico8-core. near-miss: publishing to itch.io, owned by itch-publish"
   },
   {
     "id": "love2d-core.s1",

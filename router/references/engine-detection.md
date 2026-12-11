@@ -19,8 +19,9 @@ Scan for the highest-confidence signal and stop at the first match in this prece
 | 8 | three.js | `package.json` dep `three` | `import * as THREE`, `*.gltf` / `*.glb` | `skills/web-engines/threejs-scene-setup`, `threejs-gltf-loading`, `threejs-materials-lighting` |
 | 9 | Defold | `game.project` | `*.collection`, `*.go`, `*.script`, `*.gui_script`, `*.atlas`, `*.input_binding`, `/builtins/` paths | `skills/other-engines/defold-core/` |
 | 10 | LÖVE | `conf.lua`, or `main.lua` calling `love.*` | `*.love` | `skills/other-engines/love2d-core/` |
-| 11 | pygame | `*.py` with `import pygame` | `pygame.init()`, `pygame.display.set_mode` | `skills/other-engines/pygame-core/` |
-| 12 | Roblox | `*.rbxl` / `*.rbxlx`, or `*.project.json` (Rojo) | `*.luau`, `DataStoreService`, `game:GetService` | `skills/other-engines/roblox-*` (`roblox-luau` first, then the focused Roblox skill) |
+| 11 | PICO-8 | `*.p8` whose line 1 holds `pico-8 cartridge` | `-->8` tab lines, `__gfx__`/`__map__`/`__sfx__` sections, `#include`d `*.lua` files, `*.p8.png` carts | `skills/other-engines/pico8-core/` |
+| 12 | pygame | `*.py` with `import pygame` | `pygame.init()`, `pygame.display.set_mode` | `skills/other-engines/pygame-core/` |
+| 13 | Roblox | `*.rbxl` / `*.rbxlx`, or `*.project.json` (Rojo) | `*.luau`, `DataStoreService`, `game:GetService` | `skills/other-engines/roblox-*` (`roblox-luau` first, then the focused Roblox skill) |
 
 ## Detect the installed version
 
@@ -37,6 +38,7 @@ Engine identity is not enough. Read the version source before using version-sens
 | pygame-ce | `pyproject.toml`, requirements/lock files, then the active environment |
 | Defold | `game.project` has no engine version key: use the editor or `bob.jar` version the project is built with (a release or sha1 pinned in CI or docs; `java -jar bob.jar --version`), and `library.defold_min_version` when present |
 | LÖVE | `conf.lua` version when declared, then the installed runtime |
+| PICO-8 | line 2 of the `.p8` is the cart version (`version 43` is what PICO-8 0.2.7 writes); a higher number than the user's PICO-8 writes gives `could not load: future version` |
 | Roblox | platform APIs are rolling; inspect current Creator Hub documentation for unstable APIs |
 
 For a new project use the baseline stated in the engine skill (the catalog-wide table is
@@ -54,12 +56,14 @@ preserve the detected version unless the user explicitly requests migration.
   an editor/tool or another engine's project can use the dependency without being an
   Ebitengine game. Browser launch scaffolding does not change a Go game's engine to a
   JavaScript renderer.
-- **Defold vs LÖVE vs plain Lua** — all three are Lua. A `game.project` file in the project
+- **Defold vs LÖVE vs PICO-8 vs plain Lua** — all are Lua. A `game.project` file in the project
   root means **Defold**, even if a `main.lua` module is present; Defold code lives in
   `.script`/`.gui_script` files and `require`d modules and never calls `love.*`. LÖVE
-  needs `conf.lua` or a `main.lua` calling `love.*`. Lua files or a `.rockspec` with
-  neither signal are not an engine project: use the unknown-engine fallback. Roblox Luau is
-  detected by its place/Rojo files, not by `.lua`.
+  needs `conf.lua` or a `main.lua` calling `love.*`. A `.p8` cart means **PICO-8**; its `.lua`
+  files are `#include`d into the cart, call globals such as `btn` and `spr`, and never use
+  `require`. Lua files or a `.rockspec` with none of these signals are not an engine project:
+  use the unknown-engine fallback. Roblox Luau is detected by its place/Rojo files, not by
+  `.lua`.
 - **Multiple web deps** — a `package.json` may list more than one of `phaser` / `pixi.js` /
   `three`. Prefer the library actually imported in the file under discussion; if unclear, ask
   which renderer the task targets before loading a web-engine skill.
