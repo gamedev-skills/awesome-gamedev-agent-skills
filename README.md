@@ -45,7 +45,9 @@ task skills before it writes code.
 ## Sponsors
 
 <!-- Featured sponsor first: one full-width banner (2:1 PNG, shown at width 820), not side by side
-     with anything. Then standard sponsors, two per row (960x480 PNGs). All banners live in
+     with anything. Below it, centred: one open slot (your-product-here.svg, shown at width 640)
+     linking to the sponsor email. When standard sponsors sign, they go in a two-per-row table of
+     960x480 PNGs shown at width 380, and the open slot moves into that table. All banners live in
      docs/assets/sponsors/. -->
 <p align="center">
   <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">
@@ -56,26 +58,14 @@ task skills before it writes code.
   <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">Mable</a></sub>
 </p>
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://www.infistar.cc/register?aff=59SNHZD6&amp;ref_source=link">
-        <img src="docs/assets/sponsors/infistar.png" width="380"
-             alt="Infistar: one API key for Claude, GPT, Gemini, Grok, DeepSeek and more">
-      </a>
-      <br>
-      <sub>Sponsored · <a href="https://www.infistar.cc/register?aff=59SNHZD6&amp;ref_source=link">Infistar</a></sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">
-        <img src="docs/assets/sponsors/your-product-here.svg" width="380"
-             alt="Your product here: monthly sponsor slot">
-      </a>
-      <br>
-      <sub>Open slot · <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">Become a sponsor</a></sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">
+    <img src="docs/assets/sponsors/your-product-here.svg" width="640"
+         alt="Your product here: open monthly sponsor slot">
+  </a>
+  <br>
+  <sub>Open slot · <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">Become a sponsor</a></sub>
+</p>
 
 Want to reach game developers who build with AI coding agents? Email
 [abhishekbarali6969@gmail.com](mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills).
