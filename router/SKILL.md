@@ -93,9 +93,11 @@ After the engine, read the request for task signals (three **additive** categori
 
 - **disciplines** (cross-engine concepts): `create-game-assets`, `game-ai`, `ai-behavior-trees-utility-ai`, `procedural-gen`, `dialogue-systems`,
   `save-systems`, `audio-design`, `shader-programming`, `physics-tuning`, `level-design`,
-  `input-systems`, `game-feel`, `camera-systems`, `game-ui-ux`, `performance-optimization`.
+  `input-systems`, `game-feel`, `camera-systems`, `game-ui-ux`, `performance-optimization`,
+  `crash-triage`.
   Triggered by concept words ("sprite sheet", "pathfinding", "behavior tree", "save slots",
-  "dissolve shader", "screen shake", "camera follow", "HUD/menu", "low FPS", "stutter").
+  "dissolve shader", "screen shake", "camera follow", "HUD/menu", "low FPS", "stutter",
+  "players say it crashes").
 - **genres** (whole-game templates): `platformer`, `roguelike`, `rpg`, `fps-shooter`,
   `tower-defense`, `card-game`, `visual-novel`, `survival-crafting`, `puzzle`. Triggered by genre
   words or a reference game ("make a roguelike", "Celeste-like", "deckbuilder").
@@ -159,6 +161,7 @@ File signals sharpen this: `*.yarn`/`*.ink` → `dialogue-systems`/`visual-novel
 | camera follow, deadzone, look-ahead, orbit, first-person look | `camera-systems` | `godot-2d-movement` / `godot-3d-essentials` / Cinemachine |
 | HUD, menu, UI layout, scaling, safe area, focus nav | `game-ui-ux` | `godot-ui-control` / `roblox-ui` / Unity UI (load both) |
 | low FPS, stutter, first-use hitch, slows after minutes, draw calls, GC spike | `performance-optimization` | engine profiler + `physics-tuning` |
+| players report crashes or errors, Player.log, godot.log, Saved/Crashes, "works on my machine", which crash to fix first | `crash-triage` | engine scripting skill for the fix; `godot-export` / `unity-build-pipeline` / `unreal-packaging` for debug builds and symbols |
 
 ### 3c. Ownership on shared requests
 
@@ -178,6 +181,7 @@ When two skills could answer, the owner below leads and the other joins only for
 | Godot tests in CI | `godot-gdscript-headless-testing` | `godot-export`: export presets and export in CI |
 | menu/HUD design rules vs engine UI API | `game-ui-ux` | engine UI skill: the API; load both for engine UI work |
 | audio or shader technique vs engine API | `audio-design` / `shader-programming` | `godot-audio` / `godot-shaders` etc.: engine syntax; one engine shader needs only its engine skill |
+| errors or crashes in players' builds | `crash-triage` | engine scripting skill: the fix once the cause is known; `save-systems`: saves a crash corrupted |
 
 For Roblox, compose cross-engine concepts with the focused engine skill: HUD/menu requests use
 `roblox-ui` + `game-ui-ux` (+ `input-systems` for gameplay bindings); remote exploit or

@@ -5,6 +5,14 @@ and releases use [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **`crash-triage`** (disciplines): errors and crashes in players' builds of Godot, Unity, Unreal
+  and browser games. Where each engine writes logs and crash files, a version line and
+  breadcrumbs to add before release, and `scripts/group_errors.py`, which groups a folder of
+  player logs by fingerprint, lists crashes first and the rest by sessions affected, and checks
+  that a fixed error is gone from the next version's logs.
+
 ### Changed
 
 - **Versions re-checked 2026-11-30:** PixiJS 8.23.0, Unity 6.3 LTS 6000.3.29f1, Luau 0.748,

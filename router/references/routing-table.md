@@ -121,6 +121,7 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `camera-systems` | camera follow, deadzone, look-ahead, camera bounds, third-person orbit, first-person look, split-screen, Cinemachine 3, camera lag/jitter, clips through walls | `godot-2d-movement`/`godot-3d-essentials` / Unity Cinemachine 3 / Godot `Camera2D`/`Camera3D` |
 | `game-ui-ux` | HUD, health bar, main/pause/settings menu, inventory screen layout, anchors, UI scaling, ultrawide/phone breakage, safe area, gamepad focus, event-driven HUD, accessibility minimums | `godot-ui-control` / `roblox-ui` / Unity UI (UGUI/UI Toolkit); load both |
 | `performance-optimization` | low/dropping FPS, stutter, "stutter the first time an effect appears", "phone slows after minutes", CPU- vs GPU-bound, draw calls, pooling, GC spikes, profile | engine profiler (Godot Monitors / Unity Profiler / Unreal `stat unit` / Roblox MicroProfiler) + `physics-tuning` |
+| `crash-triage` | players say it crashes, crash reports, Player.log, godot.log, `Saved/Crashes`, `CrashContext.runtime-xml`, error only some players get, works on my machine, release-only error, "Script error.", minified stack, which crash to fix first, did the patch fix it | engine scripting skill (`godot-gdscript` / `unity-csharp-scripting` / `unreal-cpp-gameplay` / `unreal-blueprints`) + `godot-export` / `unity-build-pipeline` / `unreal-packaging` (debug builds, symbols) |
 
 ## Genres (`skills/genres/`) — whole-game templates, load **with** the engine skill
 
