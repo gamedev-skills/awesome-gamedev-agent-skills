@@ -1,10 +1,10 @@
 ---
 name: roblox-studio-workflow
 description: >
-  Safely edits an existing Roblox place or Rojo project: finds the source of truth and proves
-  changes with the right test mode or Studio MCP (execute_luau). Use when an agent edits a .rbxl
-  or Rojo project, works through Studio MCP tools, or must report what was tested. Not for
-  installing Studio MCP (`roblox-get-started`) or the feature code (`roblox-luau`, `roblox-ui`).
+  Edits and tests a Roblox place or Rojo project. Use for where scripts and assets
+  belong in Studio, CollectionService tags vs Attributes, source of truth, Studio MCP,
+  execute_luau or selecting a playtest mode. Not for installing Studio MCP
+  (`roblox-get-started`) or Luau syntax (`roblox-luau`).
 ---
 
 # Roblox Studio workflow
@@ -73,28 +73,46 @@ Before creating a RemoteEvent, search by purpose and read both endpoints. Before
 naming and lookup patterns. Duplicate systems that both run double-bind input, save twice, create
 two UI clones, or apply gameplay twice.
 
-Attributes hold small typed designer-editable values on an Instance; `CollectionService` tags find
-sets of Instances across the hierarchy; folders express ownership and navigation. Validate
-Attributes at the system boundary:
+Use a folder when hierarchy expresses ownership, a tag to find related objects anywhere,
+and attributes for small designer-editable values on each object. For instance, a server
+script can maintain this index of door requirements as designers edit attributes or
+models enter and leave the world. A missing entry means access is denied.
 
 ```lua
-local CollectionService = game:GetService("CollectionService")
+local tags = game:GetService("CollectionService")
+local watched: {[Instance]: RBXScriptConnection} = {}
+local requiredLevel: {[Instance]: number} = {}
 
-local function setupDoor(instance: Instance)
-    if not instance:IsA("Model") then return end
-    local accessLevel = instance:GetAttribute("AccessLevel")
-    if type(accessLevel) ~= "number" then
-        warn(`Door {instance:GetFullName()} needs numeric AccessLevel`)
-        return
+local function watch(door: Instance)
+    if watched[door] or not door:IsA("Model") then return end
+    local function refresh()
+        local level = door:GetAttribute("AccessLevel")
+        if type(level) == "number" and level >= 0 and level < math.huge then
+            requiredLevel[door] = level
+        else
+            requiredLevel[door] = nil
+        end
     end
-    attachDoorBehavior(instance, accessLevel)
+    watched[door] = door:GetAttributeChangedSignal("AccessLevel"):Connect(refresh)
+    refresh()
 end
 
-for _, door in CollectionService:GetTagged("Door") do setupDoor(door) end
-CollectionService:GetInstanceAddedSignal("Door"):Connect(setupDoor)
+local function forget(door: Instance)
+    local listener = watched[door]
+    if listener then listener:Disconnect() end
+    watched[door] = nil
+    requiredLevel[door] = nil
+end
+
+tags:GetInstanceAddedSignal("Door"):Connect(watch)
+tags:GetInstanceRemovedSignal("Door"):Connect(forget)
+for _, door in tags:GetTagged("Door") do watch(door) end
 ```
 
-The owning system also tears behavior down when a tagged Instance is removed.
+Check the server's player level against `requiredLevel[door]` when opening the door.
+Try a pre-tagged model, a late spawn, an invalid attribute, removal and re-tagging.
+Each change should update the requirement once. If the system has a shorter lifetime
+than the place, disconnect the two tag signals and forget the remaining doors on teardown.
 
 ## Verification ladder
 
@@ -110,8 +128,8 @@ The owning system also tears behavior down when a tagged Instance is removed.
    simultaneous actions, disconnects.
 
 Use the smallest rungs that cover the change, and never report a lower rung as a higher one.
-Rungs 4-5 usually need the user: ask them to run the named mode and paste the server and client
-Output, or script it with `StudioTestService` from a plugin.
+Use an available Studio connection or a project test plugin with `StudioTestService`.
+If a mode is unavailable, say which interaction still needs a check and how to reproduce it.
 
 ## Gotchas
 

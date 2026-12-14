@@ -14,6 +14,20 @@ if not ENGINE and Path("/Applications/Godot.app/Contents/MacOS/Godot").is_file()
     ENGINE = "/Applications/Godot.app/Contents/MacOS/Godot"
 
 
+def setUpModule():
+    """An editor missing its .NET host can hang on a dialog even with --headless."""
+    if os.environ.get("GODOT_MONO_BIN"):
+        if not shutil.which("dotnet"):
+            raise RuntimeError("GODOT_MONO_BIN tests require the .NET 10 SDK on PATH")
+        sdks = subprocess.check_output(["dotnet", "--list-sdks"], text=True, timeout=15)
+        if not re.search(r"(?m)^10\.", sdks):
+            raise RuntimeError(f"Godot 4.8 C# examples need the .NET 10 SDK. Found: {sdks}")
+    elif ENGINE and not (shutil.which("dotnet") or os.environ.get("DOTNET_ROOT")):
+        version = subprocess.check_output([ENGINE, "--version"], text=True, timeout=15)
+        if ".mono." in version:
+            raise RuntimeError("Point GODOT_BIN at a standard Godot editor or install the matching .NET runtime")
+
+
 def snippet(path, heading, language="gdscript"):
     section = (ROOT / path).read_text(encoding="utf-8").split(heading, 1)[1]
     match = re.search(r"```" + language + r"\n(.*?)```", section, re.S)
@@ -80,6 +94,153 @@ class GodotExamplesTests(unittest.TestCase):
                     self.fail(f"Godot timed out after {timeout}s: {error.stdout!r} {error.stderr!r}")
                 output += result.stdout + result.stderr
         return result.returncode, output
+
+    def run_asset(self, relative, files, *args, code=0):
+        """Exercise the published runner in the project as a user would copy it."""
+        script = ROOT / "skills/godot" / relative
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            (project / "project.godot").write_text('config_version=5\n', encoding="utf-8")
+            for name, content in files.items():
+                path = project / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(textwrap.dedent(content), encoding="utf-8")
+            shutil.copyfile(script, project / script.name)
+            command = [ENGINE, "--headless", "--path", directory, "--script", "res://" + script.name]
+            if args:
+                command.extend(["--", *args])
+            result = subprocess.run(command, capture_output=True, timeout=25, encoding="utf-8", errors="replace")
+            log = result.stdout + result.stderr
+            self.assertEqual(result.returncode, code, log)
+            self.assertNotIn("SCRIPT ERROR:", log)
+            if code == 0:
+                self.assertNotIn("ERROR:", log)
+            return log
+
+    def test_frame_stats_exercises_the_scene_and_checks_the_budget(self):
+        asset = ROOT / "skills/disciplines/performance-optimization/assets/frame_stats.gd"
+        files = {
+            "main.tscn": """\
+                [gd_scene load_steps=2 format=3]
+                [ext_resource type="Script" path="res://bench.gd" id="1"]
+                [node name="Bench" type="Node"]
+                script = ExtResource("1")
+            """,
+            "bench.gd": """\
+                extends Node
+                func _ready():
+                    print("BENCH_SCENE_READY")
+                func _process(_dt):
+                    OS.delay_usec(1000)
+            """,
+        }
+        log = self.run_asset(asset, files, "res://main.tscn", "1", "30000")
+        self.assertIn("BENCH_SCENE_READY", log)
+        self.assertIn("over_budget=0/1", log)
+        log = self.run_asset(asset, files, "res://main.tscn", "20", "0.01", code=1)
+        self.assertIn("over_budget=20/20", log)
+        self.assertRegex(log, r"FRAME avg=.*p95=.*p99=.*max=")
+
+    def test_frame_stats_rejects_invalid_inputs_without_reporting_a_pass(self):
+        asset = ROOT / "skills/disciplines/performance-optimization/assets/frame_stats.gd"
+        self.assertIn("Could not load benchmark scene", self.run_asset(asset, {}, code=2))
+        for count, budget in [("0", "16"), ("-1", "16"), ("1.5", "16"), ("5", "1ms"), ("2", "0")]:
+            with self.subTest(count=count, budget=budget):
+                log = self.run_asset(asset, {}, "res://main.tscn", count, budget, code=2)
+                self.assertIn("positive sample count", log)
+                self.assertNotIn("FRAME avg=", log)
+
+    def test_bus_check_ignores_its_own_comments_and_reports_actual_references(self):
+        asset = "godot-audio/assets/check_audio_buses.gd"
+        files = {
+            "main.gd": """\
+                extends Node
+                # bus = "Nothing"
+                var message = 'bus = "Example"'
+                func _ready():
+                    print(AudioServer.get_bus_index(&"Master")) # bus = "Missing"
+            """,
+            "levels/ignored/.gdignore": "",
+            "levels/ignored/test.gd": 'bus = "Missing"',
+        }
+        self.assertIn("unknown bus references: 0", self.run_asset(asset, files))
+        files.update({"level.tscn": 'bus = &"FX#2"', "other.gd": "var bad = AudioServer.get_bus_index('Music')"})
+        log = self.run_asset(asset, files, code=1)
+        self.assertIn("unknown bus references: 2", log)
+        self.assertIn('level.tscn:1: unknown audio bus "FX#2"', log)
+        self.assertIn('other.gd:1: unknown audio bus "Music"', log)
+
+    def test_animation_checker_rejects_missing_scene_and_disconnected_graph(self):
+        asset = "godot-animation/assets/test_animation_states.gd"
+        self.assertIn("Cannot instantiate", self.run_asset(asset, {}, code=1))
+        files = {
+            "player.tscn": """\
+                [gd_scene load_steps=2 format=3]
+                [ext_resource type="Script" path="res://player.gd" id="1"]
+                [node name="Player" type="Node"]
+                script = ExtResource("1")
+            """,
+            "player.gd": """\
+                extends Node
+                func _ready():
+                    var anim := AnimationPlayer.new()
+                    anim.name = "AnimationPlayer"
+                    var library := AnimationLibrary.new()
+                    for clip in ["idle", "run", "attack"]:
+                        library.add_animation(clip, Animation.new())
+                    anim.add_animation_library("", library)
+                    add_child(anim)
+                    var graph := AnimationNodeStateMachine.new()
+                    for state in ["idle", "run"]:
+                        var node := AnimationNodeAnimation.new()
+                        node.animation = state
+                        graph.add_node(state, node)
+                    graph.add_transition("idle", "run", AnimationNodeStateMachineTransition.new())
+                    var tree := AnimationTree.new()
+                    tree.name = "AnimationTree"
+                    tree.anim_player = ^"../AnimationPlayer"
+                    tree.tree_root = graph
+                    add_child(tree)
+                    tree.active = true
+            """,
+        }
+        self.assertIn("animation checks failed: 0", self.run_asset(asset, files))
+        files["player.gd"] = files["player.gd"].replace("graph.add_transition", "# graph.add_transition")
+        log = self.run_asset(asset, files, code=1)
+        self.assertIn("FAIL enabled path from 'idle' to 'run'", log)
+        self.assertIn("state machine reaches 'run'", log)  # travel() teleported
+
+    def test_controller_checker_plays_both_published_controllers(self):
+        scene = """\
+            [gd_scene load_steps=3 format=3]
+            [ext_resource type="Script" path="res://player.gd" id="1"]
+            [sub_resource type="RectangleShape2D" id="Body"]
+            size = Vector2(16, 16)
+            [node name="Player" type="CharacterBody2D"]
+            script = ExtResource("1")
+            [node name="Shape" type="CollisionShape2D" parent="."]
+            shape = SubResource("Body")
+        """
+        for heading in ("### 1. Platformer", "### 2. Top-down"):
+            with self.subTest(heading=heading):
+                code = snippet("skills/godot/godot-2d-movement/SKILL.md", heading)
+                log = self.run_asset("godot-2d-movement/assets/test_character_controller.gd",
+                                     {"player.gd": code, "player.tscn": scene})
+                self.assertIn("controller checks failed: 0", log)
+
+    def test_3d_scene_checker_detects_a_missing_camera(self):
+        scene = """\
+            [gd_scene format=3]
+            [node name="Stage" type="Node3D"]
+            [node name="KeyLight" type="DirectionalLight3D" parent="."]
+            [node name="Camera" type="Camera3D" parent="."]
+        """
+        asset = "godot-3d-essentials/assets/check_3d_scene.gd"
+        log = self.run_asset(asset, {"stage.tscn": scene}, "res://stage.tscn")
+        self.assertIn("3D scene problems: 0", log)
+        log = self.run_asset(asset, {"stage.tscn": scene.replace("Camera3D", "Node3D")},
+                             "res://stage.tscn", code=1)
+        self.assertIn("no current Camera3D", log)
 
     def test_compile_check_accepts_abstract_classes_and_reports_broken_scripts(self):
         shape = "@abstract\nclass_name Shape\nextends RefCounted\n\n@abstract func area() -> float\n"
@@ -148,6 +309,131 @@ class GodotExamplesTests(unittest.TestCase):
                 assert(bullet.ready_position.is_equal_approx(target))
                 assert(bullet.ready_direction == Vector2.LEFT)
                 spawner.free()
+        """)
+
+    def test_hit_stop_restores_prior_speed_on_expiry_and_scene_exit(self):
+        source = snippet("skills/disciplines/game-feel/SKILL.md", "### 2. Hit-stop")
+        self.run_godot({"impact.gd": source}, """
+            var impact = load("res://impact.gd").new()
+            root.add_child(impact)
+            Engine.time_scale = 0.5
+            impact.hit_stop(0.1, 0.05)
+            var deadline = impact._until
+            impact.hit_stop(0.01, 0.2)
+            assert(impact._until >= deadline)
+            assert(is_equal_approx(Engine.time_scale, 0.05))
+            impact.hit_stop(0.15, 0.0)
+            assert(Engine.time_scale == 0.0)
+            await create_timer(0.23, true, false, true).timeout
+            assert(is_equal_approx(Engine.time_scale, 0.5))
+            impact.hit_stop(2.0)
+            root.remove_child(impact)
+            assert(is_equal_approx(Engine.time_scale, 0.5))
+            Engine.time_scale = 0.0
+            root.add_child(impact)
+            impact.hit_stop()
+            assert(Engine.time_scale == 0.0)
+            impact.free()
+            assert(Engine.time_scale == 0.0)
+            Engine.time_scale = 1.0
+        """)
+
+    def test_shake_decays_at_zero_time_scale_and_pop_keeps_original_size(self):
+        path = "skills/disciplines/game-feel/SKILL.md"
+        self.run_godot({
+            "shake.gd": snippet(path, "### 1. Screen shake"),
+            "pop.gd": snippet(path, "### 3. Squash"),
+        }, """
+            var camera = load("res://shake.gd").new()
+            var base = Vector2(40, -20)
+            camera.offset = base
+            camera.rotation = 0.25
+            camera.decay = 8.0
+            root.add_child(camera)
+            Engine.time_scale = 0.0
+            camera.add_trauma(0.7)
+            camera.add_trauma(0.9)
+            assert(camera.trauma == 1.0)
+            camera.strength = 0.0
+            camera._process(0.0)
+            assert(camera.offset == base)
+            camera.strength = 1.0
+            await create_timer(0.23, true, false, true).timeout
+            assert(camera.trauma == 0.0)
+            assert(camera.offset == base and is_equal_approx(camera.rotation, 0.25))
+            camera.free()
+            Engine.time_scale = 1.0
+            var visual = load("res://pop.gd").new()
+            var size = Vector2(0.55, 1.3)
+            visual.scale = size
+            root.add_child(visual)
+            visual.pop()
+            visual.pop()
+            await visual._pop.finished
+            assert(visual.scale.is_equal_approx(size))
+            visual.pop()
+            root.remove_child(visual)
+            assert(visual.scale.is_equal_approx(size))
+            visual.free()
+        """)
+
+    def test_safe_area_rounds_inwards_and_ignores_transient_empty_layouts(self):
+        source = snippet("skills/disciplines/game-ui-ux/SKILL.md", "### 3. Safe-area")
+        self.run_godot({"hud.gd": source}, """
+            var hud = load("res://hud.gd").new()
+            var margin = MarginContainer.new()
+            margin.name = "Margin"
+            hud.add_child(margin)
+            root.add_child(hud)
+            var win = Rect2(10, 20, 800, 1600)
+            var size = Vector2(400, 800)
+            hud._fit(Rect2(21, 85, 770, 1500), win, size)
+            for invalid in [Rect2(), Rect2(-100, -100, 10, 10)]:
+                hud._fit(invalid, win, size)
+                hud._fit(win, invalid, size)
+            var names = ["margin_left", "margin_top", "margin_right", "margin_bottom"]
+            for i in range(4):
+                assert(margin.get_theme_constant(names[i]) == [6, 33, 10, 18][i])
+            hud._fit(Rect2(0, 0, 900, 1700), win, size)
+            for key in names:
+                assert(margin.get_theme_constant(key) == 0)
+            hud.free()
+        """)
+
+    def test_modal_restores_focus_and_handles_a_removed_menu_item(self):
+        source = snippet("skills/disciplines/game-ui-ux/references/layout-and-flow.md", "## 3. Focus")
+        self.run_godot({"ui.gd": source}, """
+            var ui = load("res://ui.gd").new()
+            var menu = Control.new()
+            var modal = Control.new()
+            menu.name = "Menu"
+            modal.name = "Modal"
+            ui.add_child(menu)
+            ui.add_child(modal)
+            modal.hide()
+            var play = Button.new()
+            var more = Button.new()
+            var ok = Button.new()
+            play.name = "Play"
+            ok.name = "OK"
+            menu.add_child(play)
+            menu.add_child(more)
+            modal.add_child(ok)
+            root.add_child(ui)
+            more.grab_focus()
+            assert(root.gui_get_focus_owner() == more)
+            ui.open_modal()
+            ui.open_modal()
+            assert(root.gui_get_focus_owner() == ok)
+            assert(play.get_focus_mode_with_override() == Control.FOCUS_NONE)
+            assert(play.get_mouse_filter_with_override() == Control.MOUSE_FILTER_IGNORE)
+            ui.close_modal()
+            assert(root.gui_get_focus_owner() == more)
+            ui.open_modal()
+            more.free()
+            ui.close_modal()
+            assert(root.gui_get_focus_owner() == play)
+            ui.free()
         """)
 
     def test_hud_initial_sync_signal_updates_and_empty_health_range(self):
@@ -246,6 +532,75 @@ class GodotExamplesTests(unittest.TestCase):
     def test_harness_bounds_a_stalled_script(self):
         with self.assertRaisesRegex(AssertionError, "timed out"):
             self.run_godot({}, "while true:\n    pass", timeout=0.5)
+
+
+@unittest.skipUnless(os.environ.get("GODOT_MONO_BIN"), "Set GODOT_MONO_BIN to the Godot 4.8 .NET editor")
+class GodotDotnetExamplesTests(unittest.TestCase):
+    def test_build_and_reenter_tree(self):
+        """Use the editor's bundled NuGet feed, even with an empty local cache."""
+        from xml.sax.saxutils import quoteattr
+
+        editor = Path(os.environ["GODOT_MONO_BIN"]).resolve()
+        feed = editor.parent / "GodotSharp/Tools/nupkgs"
+        self.assertTrue((feed / "Godot.NET.Sdk.4.8.0.nupkg").is_file(), feed)
+        skill = "skills/godot/godot-csharp/SKILL.md"
+        files = {
+            "Probe.csproj": """<Project Sdk="Godot.NET.Sdk/4.8.0">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                <EnableDynamicLoading>true</EnableDynamicLoading>
+              </PropertyGroup>
+            </Project>""",
+            "NuGet.Config": f"""<configuration><packageSources><clear/>
+              <add key="editor" value={quoteattr(str(feed))}/>
+            </packageSources></configuration>""",
+            "project.godot": ('config_version=5\n[application]\nconfig/name="Probe"\n'
+                              'run/main_scene="res://main.tscn"\n[dotnet]\nproject/assembly_name="Probe"\n'),
+            "main.tscn": """[gd_scene load_steps=2 format=3]
+                [ext_resource type="Script" path="res://Probe.cs" id="1"]
+                [node name="Probe" type="Node"]
+                script = ExtResource("1")
+            """,
+            "spark.tscn": '[gd_scene format=3]\n[node name="Spark" type="Node2D"]\n',
+            "Player.cs": snippet(skill, "### 1.", "csharp"),
+            "Health.cs": snippet(skill, "### 2.", "csharp"),
+            "Spawner.cs": snippet(skill, "### 3.", "csharp"),
+            "Probe.cs": """using Godot;
+
+                public partial class Probe : Node
+                {
+                    public override void _Ready()
+                    {
+                        var hp = new Health();
+                        AddChild(hp);
+                        hp.TakeDamage(5);
+                        RemoveChild(hp);
+                        hp.TakeDamage(5);
+                        AddChild(hp);
+                        hp.TakeDamage(5);
+
+                        var spawner = new Spawner { Position = new Vector2(32, 16) };
+                        AddChild(spawner);
+                        spawner.Spawn(new Vector2(72, 90));
+                        GD.Print("SPARK ", spawner.GetChild<Node2D>(0).GlobalPosition);
+                        GetTree().Quit();
+                    }
+                }""",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            for name, content in files.items():
+                (Path(directory) / name).write_text(content, encoding="utf-8")
+            env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1",
+                       NUGET_PACKAGES=str(Path(directory) / ".packages"))
+            for command in (["dotnet", "build", "Probe.csproj", "--disable-build-servers"],
+                            [editor, "--headless", "--path", ".", "--quit-after", "60"]):
+                completed = subprocess.run(command, cwd=directory, capture_output=True, env=env,
+                                           encoding="utf-8", errors="replace", timeout=90)
+                log = completed.stdout + completed.stderr
+                self.assertEqual(completed.returncode, 0, log)
+                self.assertNotRegex(log, r"(?im)^\s*(?:SCRIPT ERROR:|ERROR:|Unhandled exception)", log)
+            self.assertEqual(re.findall(r"HP \d+/100", log), ["HP 95/100", "HP 85/100"], log)
+            self.assertIn("SPARK (72, 90)", log)
 
 
 if __name__ == "__main__":

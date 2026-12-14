@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Loop"
+  short_description: "Build a game, play it and refine it through repeated tests"
+  default_prompt: "Use $game-loop to make me a game. Surprise me, play it, improve it and give me a build I can open."

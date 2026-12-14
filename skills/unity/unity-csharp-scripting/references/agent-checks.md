@@ -10,7 +10,7 @@ cheapest check that proves the change, and report which one ran.
 - Path B: batch mode, no CLI
 - Test assemblies
 - Reading results
-- When only a person can judge
+- What a test cannot tell you
 
 ## Order of checks
 
@@ -20,50 +20,75 @@ cheapest check that proves the change, and report which one ran.
 3. EditMode tests: plain logic, ScriptableObject data, asset contents.
 4. PlayMode tests: physics, animation, input, NavMesh, anything that needs frames.
 5. Read live state from a running Editor (Path A only).
-6. Ask the user to look and report a number.
+6. Inspect visible play or a recording when timing or presentation matters.
 
 Read `ProjectSettings/ProjectVersion.txt` first (`m_EditorVersion`) and use that Editor
 version. A project opened in a newer Editor gets upgraded, which the user did not ask for.
 
 ## Path A: Unity CLI and a connected Editor
 
-Available when `unity --version` works and the project has the `com.unity.pipeline` package
-(`Packages/manifest.json`). Commands and flags change between releases: find a command
-with `unity command --query <word>` and its flags with `<command> --help` instead of
-guessing, and add `--format json` when you parse output.
+Use the Unity CLI with a connected Editor that has `com.unity.pipeline`. Discover
+available commands with `unity commands --grep playmode` and consult their `--help`.
+Pin the target folder so another open project is left alone. Set `PROJECT` to its
+absolute path. CLI and Pipeline versions can expose different operations.
 
 ```bash
-unity status --project-path <project>                  # is this project's Editor ready?
-unity recompile --project-path <project>               # compile errors, no build
-unity test <project> --mode EditMode --output editmode.xml
-unity command script eval --project-path <project> --code 'return Application.unityVersion;'
-unity command console get --project-path <project>     # recent Console output
+unity status --until-ready --project-path "$PROJECT" --format json
+unity command editor status --project-path "$PROJECT"
+unity command console status --project-path "$PROJECT"
 ```
 
-- `script eval` runs C# inside the Editor and returns the value of `return x;` as JSON.
-  `UnityEngine`, `UnityEditor`, `System.Linq` and `System.Collections.Generic` are imported
-  already. Use it to read state back (a field value, a component's settings, an asset's
-  contents); keep project edits in files so they show in version control.
-- `unity test` exits 8 when the tests ran and some failed (a retry gives the same result),
-  and 6 when the run did not finish: a compile error, no licence, an Editor crash or a
-  timeout. Fix the cause of a 6 before you read any results.
-- Always pass `--project-path` when more than one Editor may be open. Without it the CLI picks
-  the Editor whose project contains the current directory, which may be another checkout.
-- An Editor that started with compile errors boots into Safe Mode and cannot take commands;
-  `unity status` lists the errors. Fix them in the files, then retry.
-- Installing the CLI (`curl -fsSL https://unity.com/install.sh | bash`) or the package
-  (`unity pipeline install`) changes the user's machine or project: ask first.
+Save the console cursor before making a change. Respect an existing Play or paused
+session. If it belongs to the user, read it without stepping, stopping or resetting it.
+After making a code change, check compilation (`unity recompile --help` if available)
+and wait for the correct Editor to become ready again. Safe Mode usually means a
+compile error needs attention before Pipeline commands will work.
+
+For a runtime change, start from a stopped Editor with the intended scene open. Read
+two frame counts around a real interaction and inspect a gameplay value such as the
+score, selected item or player position.
+
+```bash
+unity command editor.playmode start --project-path "$PROJECT"
+unity status --until-ready --project-path "$PROJECT" --format json
+unity command script eval --project-path "$PROJECT" -- --code 'return UnityEngine.Time.frameCount;'
+# Perform the action, observe its effect, then repeat the frame check.
+unity command script eval --project-path "$PROJECT" -- --code 'return UnityEngine.Time.frameCount;'
+unity command console status --project-path "$PROJECT"
+unity command console get --project-path "$PROJECT" -- --since "$CURSOR" --level error
+unity command editor.playmode stop --project-path "$PROJECT"
+```
+
+Substitute the saved cursor for `$CURSOR`. Distinguish new errors from pre-existing
+ones. A ready Editor or screenshot can show a frozen game. If frames stall, inspect
+`playerLoopTicking`, pause state and window focus. See Unity’s
+[play mode guide](https://github.com/Unity-Technologies/skills) for session-specific
+background execution or stepping. Restore settings you changed and stop only runs
+you started, including on failure.
+
+For repeatable tests, inspect `unity test --help` first. Assign new report paths on
+every run. A stale XML file could belong to a different build.
+
+```bash
+unity test "$PROJECT" --mode EditMode --output "$OUT/editmode.xml"
+unity test "$PROJECT" --mode PlayMode --output "$OUT/playmode.xml"
+```
+
+Set `OUT` to a fresh results directory outside the project. Exit 8 reports failing tests.
+Other nonzero codes can indicate a failed launch, compile error, license problem or timeout.
+Investigate those before trusting any output. Use the project’s existing test runner if
+the CLI is absent.
 
 ## Path B: batch mode, no CLI
 
-The Editor binary is in the Unity Hub install folder for the version in `ProjectVersion.txt`;
-ask the user for the path if it is not obvious. Batch mode cannot open a project that is
-already open in an Editor, so ask the user to close it first or use Path A.
+Locate the matching Editor in the Unity Hub installation or the project's CI config.
+Set `UNITY` to that binary. Use Path A for an open project. Batch mode cannot take
+the same project lock.
 
 ```bash
 # Compile check: imports the project, compiles scripts, exits.
 "$UNITY" -batchmode -nographics -quit -projectPath "$PROJECT" -logFile "$PWD/compile.log"
-grep -E "error CS[0-9]{4}" compile.log
+if grep -E "error CS[0-9]{4}" compile.log; then exit 1; fi
 
 # Tests: no -quit, the test runner exits by itself when it finishes.
 "$UNITY" -batchmode -nographics -projectPath "$PROJECT" -runTests \
@@ -123,25 +148,40 @@ public class SmokeTests
         floor.transform.localScale = new Vector3(10f, 1f, 10f);
         var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
         box.transform.position = new Vector3(0f, 5f, 0f);
-        box.AddComponent<Rigidbody>();
+        var body = box.AddComponent<Rigidbody>();
+        try
+        {
+            for (var i = 0; i < 180 && !body.IsSleeping(); ++i)
+                yield return new WaitForFixedUpdate();
 
-        yield return new WaitForSeconds(2f);
-
-        Assert.That(box.transform.position.y, Is.EqualTo(1f).Within(0.1f));
+            Assert.That(box.transform.position.y, Is.EqualTo(1f).Within(0.1f));
+            Assert.That(body.linearVelocity.magnitude, Is.LessThan(0.1f));
+        }
+        finally
+        {
+            Object.Destroy(box);
+            Object.Destroy(floor);
+        }
     }
 }
 ```
 
 ## Reading results
 
-- The results file is NUnit 3 XML. The root `test-run` element carries `result`, `total`,
-  `passed` and `failed`; each failing `test-case` has a `failure/message`. Report those
-  numbers and messages, not "tests pass" from the exit code alone.
-- Remove temporary `Debug.Log` probes and throwaway test scenes before you finish, and say in
-  the report which checks ran, which could not run, and why.
+For NUnit 3 XML, run the helper relative to the installed skill. Use a case's exact
+`fullname` from the XML if you need to guarantee that a particular test ran.
 
-## When only a person can judge
+```bash
+python scripts/check_test_results.py "$OUT/playmode.xml" --require SmokeTests.BoxComesToRestOnFloor --json
+```
 
-Feel, timing and visuals need eyes. Ask for something specific and countable: "Enter Play
-mode, jump five times, and tell me how many times the landing animation played" beats "check
-it looks right". Ask for the Console text if anything is red.
+Exit 0 requires a passing run with at least one passed case and all required cases
+passed. Skips are reported. Exit 1 means failed, empty, inconsistent or incomplete
+test coverage. Exit 2 means missing, unreadable or unsupported XML. For JUnit format
+use a JUnit reader. Always keep the original process status and log.
+
+## What a test cannot tell you
+
+Check the feature the way a player uses it. For a jump, try a late press and a second
+landing while a button stays held. Compare the landing sound, animation and state change.
+Remove temporary probes. If only a hardware check remains, say exactly which one.

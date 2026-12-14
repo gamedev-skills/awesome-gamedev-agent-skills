@@ -137,8 +137,9 @@ public static class BuildLocomotionController
 - **No CLI:** a PlayMode test can instantiate the character prefab, set a parameter, wait a
   few frames and assert `GetCurrentAnimatorStateInfo(0).IsName(...)`; see
   `unity-csharp-scripting` for the test setup.
-- **Visual quality** (foot sliding, pops): ask the user to watch the Animator window in Play
-  mode and report which transition fired and whether the feet slide.
+- **Visual quality.** Capture the transition at ordinary speed and frame by frame.
+  Record which transition fired. For sliding, measure a planted foot's world displacement
+  between contact and lift. Separate state entry from any remaining visual check.
 
 ## Gotchas
 

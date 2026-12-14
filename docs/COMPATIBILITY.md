@@ -9,6 +9,25 @@ maintain and nothing to convert — the same file installs everywhere.
 
 For step-by-step install commands, see [`INSTALLATION.md`](INSTALLATION.md).
 
+## Game Loop in chat and coding tools
+
+The [starter install](INSTALLATION.md#make-a-game) contains Game Loop, Game Visuals and a browser
+tester. Game Loop works alone. Full-game requests go to Game Loop. A single bug or a
+question can go straight to a specialist. The host decides whether to invoke a skill.
+
+| Available tools | What the agent can check |
+|---|---|
+| Chat with file creation | Write a playable HTML file and give launch steps. Without a browser it cannot verify controls or visuals. |
+| Local browser or Playwright | Launch the delivered game, exercise controls, collect errors, inspect screenshots and replay it. |
+| Engine project with editor or CLI | Run the project's builds and tests. Some checks need a display, device, controller or multiple clients. |
+| Persistent workspace | Keep builds and decisions across sessions. The Python checkpoint helper is optional. |
+
+OpenAI documents [standalone and bundled skills](https://learn.chatgpt.com/docs/build-skills).
+Installing a local skill doesn't add it to every online chat. A plain prompt from the
+[Game Loop section](../README.md#game-loop)
+works as a brief even in a tool without skill support. For GPT-6.3 Astra, Claude Opus 5.5
+and other models, see [long sessions](INSTALLATION.md#long-sessions).
+
 ## TL;DR
 
 - **A skill is just a folder with a `SKILL.md`.** Agents preload only `name` + `description`, then
@@ -19,8 +38,7 @@ For step-by-step install commands, see [`INSTALLATION.md`](INSTALLATION.md).
   Desktop), Cline, Antigravity and Oh My Pi (omp) document native support in their own docs but
   are not listed in that client showcase.
 - **One installer covers most of them.** `npx skills add gamedev-skills/awesome-gamedev-agent-skills`
-  detects the agents you have installed and installs the skills (router included) in the right
-  place. Claude.ai uploads and Oh My Pi use their own routes (see [`INSTALLATION.md`](INSTALLATION.md)).
+  offers a choice of skills and target agents. Claude.ai uploads and Oh My Pi use their own routes (see [`INSTALLATION.md`](INSTALLATION.md)).
 - **The skills here use only the portable core**, so a single tree works in every agent — no
   per-tool variants.
 
@@ -32,7 +50,7 @@ keeps one copy of each skill in `.agents/skills/` and symlinks it into each othe
 directory (`--copy` writes independent copies):
 
 ```bash
-# install the router + all 79 skills into whatever agent(s) you have
+# choose skills and target agents, including the router and all 82 skills if wanted
 npx skills add gamedev-skills/awesome-gamedev-agent-skills
 
 # preview without installing

@@ -1,7 +1,7 @@
 ---
 name: godot-signals-groups
 description: >
-  Godot 4.7 signals and node groups: typed signals, connect() with Callables, one-shot and
+  Godot 4 signals and node groups: typed signals, connect() with Callables, one-shot and
   deferred connections, event-bus autoloads and call_group broadcasts. Use when nodes must talk
   without hard references, a handler fires twice or never, or the log says "already connected".
   Not for GDScript syntax (`godot-gdscript`) or autoload setup (`godot-nodes-scenes`).
@@ -10,7 +10,7 @@ description: >
 # Godot Signals & Groups (4.x)
 
 Decouple nodes with signals and act on many nodes at once with groups, instead of
-hard-coding references between scenes. Targets **Godot 4.7** (see Version notes).
+hard-coding references between scenes. Targets **Godot 4.8** (see Version notes).
 
 ## When to use
 
@@ -57,8 +57,8 @@ autoload registration → `godot-nodes-scenes`.
      grep -nE "^ *(SCRIPT ERROR|ERROR):" run.log   # signal errors print as ERROR: lines
      ```
 
-     With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run it and
-     paste `run.log`.
+     Trace a specific emission, receiver and effect. Reload the scene and check the count.
+     Duplicate connections and stale listeners often surface only on the second run.
 
 ## Patterns
 

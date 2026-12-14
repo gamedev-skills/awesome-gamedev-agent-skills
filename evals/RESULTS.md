@@ -50,7 +50,7 @@ scored them. One run per side, so treat small gaps as ties.
   Chromium against Phaser 4.2.1, PixiJS 8.22.0 and three r187; Luau blocks compiled with
   luau-compile 0.746; pygame-ce, LÖVE 11.5, Bevy 0.20.1, Defold 1.14.1 and Ebitengine 2.10.6
   snippets built or run where the toolchain was available.
-- Not run: the Unity Editor, Unreal Editor, Roblox Studio and .NET builds of Godot C#.
+- These v2 checks cover the scripts, compiled examples and headless runs listed above.
 
 ## Method limits
 

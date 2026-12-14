@@ -51,8 +51,8 @@ agent code and the checks.
      CLI (step 6).
    - Procedural or streamed levels: call `surface.BuildNavMesh()` after the geometry exists
      (pattern 3). Nothing is saved to disk.
-   - Otherwise ask the user to select the GameObject with the `NavMeshSurface` and press
-     **Bake**, then confirm from the file (step 6).
+   - With editor access, select the GameObject with `NavMeshSurface` and use **Bake**,
+     then verify the saved asset (step 6). Flag a pending bake if the editor is offline.
    Re-bake whenever geometry, `NavMeshModifier`s or agent settings change.
 4. **Add a `NavMeshAgent`** whose agent type matches the baked one, spawned on the mesh.
    Drive it with `SetDestination`; detect arrival with `pathPending` and `remainingDistance`.
@@ -149,8 +149,9 @@ Say which path you used.
   `guid:` means baked data exists (check that asset file is present). Then write a PlayMode
   test that loads the scene, calls `NavMesh.CalculatePath` between two known points and
   asserts `PathComplete`; run it as described in `unity-csharp-scripting`.
-- **Behavior you cannot assert:** ask the user to press Play and report whether each agent
-  reaches the target and roughly how long it takes.
+- **Movement.** In a PlayMode test, wait a bounded time for `pathPending` to clear
+  and `pathStatus` to be `PathComplete`. Verify arrival within stopping distance.
+  Include a blocked route to prove the agent recovers or stops within a timeout.
 
 ## Gotchas
 

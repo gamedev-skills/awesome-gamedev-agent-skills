@@ -1,4 +1,4 @@
-# Replication & RPC reference (Godot 4.7)
+# Replication & RPC reference (Godot 4.x)
 
 Depth companion to `godot-multiplayer`.
 

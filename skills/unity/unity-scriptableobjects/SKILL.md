@@ -133,8 +133,9 @@ change is lost on the next reload.
 - **Tests:** an EditMode test can load the asset with `AssetDatabase.LoadAssetAtPath` and
   assert its values, or exercise an event channel with `ScriptableObject.CreateInstance`
   (setup in `unity-csharp-scripting`).
-- **Play-mode reset:** ask the user to enter and leave Play mode twice and report whether the
-  values shown on the asset in the Inspector changed.
+- **Play-mode reset.** On a test copy, record the serialized fields. Enter and leave
+  Play mode twice, exercise the feature each time and compare with the starting values.
+  Check for duplicate event delivery when domain reload is disabled.
 
 ## Gotchas
 

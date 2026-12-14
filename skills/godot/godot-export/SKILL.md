@@ -1,7 +1,7 @@
 ---
 name: godot-export
 description: >
-  Exports Godot 4.7 projects: templates, export_presets.cfg for desktop, Web and Android,
+  Exports Godot 4 projects: templates, export_presets.cfg for desktop, Web and Android,
   command-line exports and web COOP/COEP headers. Use on "No export template found", a blank web
   build, a SharedArrayBuffer error or files missing after export. Not for tests in CI
   (`godot-gdscript-headless-testing`), store uploads (`steam-publish`, `itch-publish`) or netcode
@@ -11,17 +11,17 @@ description: >
 # Godot Export & Builds (4.x)
 
 Turn a project into builds from export presets on the command line, then prove the build
-runs. Targets **Godot 4.7**; export templates must match the editor version exactly, so
+runs. Targets **Godot 4.8**; export templates must match the editor version exactly, so
 read `config/features` in `project.godot` and the CI's Godot version first.
 
 ## Workflow
 
 1. **Read `export_presets.cfg`.** Each `[preset.N]` has a `name` (what the CLI wants), a
-   `platform` and an `export_path`. If the file is missing, create presets in
-   *Project > Export* or ask the user to; avoid hand-writing a full preset from nothing.
+   `platform` and an `export_path`. Use *Project > Export* in a connected editor for missing
+   presets or a known matching template. Verify paths. Never copy signing secrets.
 2. **Install matching templates** (*Editor > Manage Export Templates*, or unpack the
    `.tpz` so its files land in the folder the error message names, for example
-   `~/.local/share/godot/export_templates/4.7.2.stable/` on Linux). `--export-pack` needs
+   `~/.local/share/godot/export_templates/4.8.stable/` on Linux). `--export-pack` needs
    none.
 3. **Export from the CLI**, from the project folder, into a folder that already exists:
    `godot --headless --export-release "<preset name>" build/<platform>/<file>`.
@@ -37,8 +37,8 @@ read `config/features` in `project.godot` and the CI's Godot version first.
      out and `res://` writes, because it loads only what was packed.
    - For a Linux or server build, run the binary itself the same way:
      `./build/linux/game.x86_64 --headless --quit-after 300`.
-   - Platforms you cannot run here (consoles, iOS, a signed macOS app, phones): ask the user
-     to launch the build on the device and report whether it starts, saves and loads.
+   - Where possible, launch on the target device. Create a test save, exit and reload
+     it in the packaged build. Identify any untested platform, signing or device steps.
 
 ## Patterns
 
@@ -118,12 +118,16 @@ func _ready() -> void:
 
 ## Version notes
 
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+Custom Android templates now use `res://android/build/dataLib/src/main/`
+for `res/` and `java/com/godot/game/GodotApp.java`. Check custom copy tasks and reapply
+local changes to a matching template.
+
 Last verified: 2026-11-30 against the Godot 4.7.2 CLI help and a 4.7.2 headless export of a
 test project (pack export and `--main-pack` run; template exports were checked only for
 their failure messages, since no templates were installed).
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
 - Web *Thread Support* is off by default since 4.3; web exports always use Compatibility.
 - 4.7 adds per-platform template downloads. Confidential export options have lived in
   `.godot/export_credentials.cfg` since at least 4.2.
