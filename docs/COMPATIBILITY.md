@@ -11,9 +11,10 @@ For step-by-step install commands, see [`INSTALLATION.md`](INSTALLATION.md).
 
 ## Game Loop in chat and coding tools
 
-The [starter install](INSTALLATION.md#make-a-game) contains Game Loop, Game Visuals and a browser
-tester. Game Loop works alone. Full-game requests go to Game Loop. A single bug or a
-question can go straight to a specialist. The host decides whether to invoke a skill.
+The [same library](INSTALLATION.md#make-a-game) works across coding agents. The
+router matches a request to the project and the task. [Game Loop](../README.md#game-loop)
+can build a new game or refine an existing one. The host determines which tools
+the agent can use.
 
 | Available tools | What the agent can check |
 |---|---|
@@ -37,8 +38,8 @@ and other models, see [long sessions](INSTALLATION.md#long-sessions).
   [many others](https://agentskills.io/clients) load the standard directly. Windsurf (Devin
   Desktop), Cline, Antigravity and Oh My Pi (omp) document native support in their own docs but
   are not listed in that client showcase.
-- **One installer covers most of them.** `npx skills add gamedev-skills/awesome-gamedev-agent-skills`
-  offers a choice of skills and target agents. Claude.ai uploads and Oh My Pi use their own routes (see [`INSTALLATION.md`](INSTALLATION.md)).
+- **One installer covers most of them.** `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y`
+  installs the library and router for detected agents. Claude.ai uploads and Oh My Pi use their own routes (see [`INSTALLATION.md`](INSTALLATION.md)).
 - **The skills here use only the portable core**, so a single tree works in every agent — no
   per-tool variants.
 
@@ -50,8 +51,8 @@ keeps one copy of each skill in `.agents/skills/` and symlinks it into each othe
 directory (`--copy` writes independent copies):
 
 ```bash
-# choose skills and target agents, including the router and all 82 skills if wanted
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
+# Install the full library and router for this project
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 
 # preview without installing
 npx skills add gamedev-skills/awesome-gamedev-agent-skills --list

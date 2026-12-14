@@ -42,7 +42,8 @@ REPO_URL = f"https://github.com/{REPO_SLUG}"
 SKILLS_SH_URL = f"https://www.skills.sh/{REPO_SLUG}"
 GITHUB_BLOB = f"{REPO_URL}/blob/main"
 GITHUB_TREE = f"{REPO_URL}/tree/main"
-INSTALL_CMD = f"npx skills add {REPO_SLUG}"
+SKILLS_ADD = f"npx skills add {REPO_SLUG}"
+INSTALL_CMD = f"{SKILLS_ADD} -y"
 PLUGIN_MARKETPLACE = "awesome-gamedev-agent-skills"
 SITE_NAME = "awesome-gamedev-agent-skills"
 
@@ -1122,7 +1123,7 @@ def build_category(out: Path, slug: str, skills: list[Skill], base_url: str, sit
         summary = f"{n} skills that work in any engine: {phrase}."
         grid = f'<div class="skill-grid">{"".join(site.skill_card(s, root, show_tag=False) for s in skills)}</div>'
 
-    bundle = f"claude plugin install {slug}@{PLUGIN_MARKETPLACE}"
+    bundle = f"{SKILLS_ADD} --skill {' '.join(s.name for s in skills)} -y"
     body = f"""
 <section class="page-hero">
 {aurora("aurora-side")}
@@ -1132,7 +1133,7 @@ def build_category(out: Path, slug: str, skills: list[Skill], base_url: str, sit
 <p class="lead">{esc(summary)}</p>
 <div class="hero-actions">
 {install_box(size="install-plain", label="Copy the command that installs every skill")}
-<button class="bundle-btn" type="button" data-copy="{esc(bundle)}" aria-label="Copy the Claude Code command for just this group">{icon("copy")}<span>Claude Code: just this group</span></button>
+<button class="bundle-btn" type="button" data-copy="{esc(bundle)}" aria-label="Copy the command for just this group">{icon("copy")}<span>Just this group</span></button>
 </div>
 </div>
 </section>
@@ -1265,8 +1266,8 @@ def build_skill(out: Path, skill: Skill, siblings: list[Skill], base_url: str, s
         crumbs=[("Skills", "../../#skills"), (label, "../"), (skill.title, "")],
         kind=kind,
         pill=skill.pin or label,
-        install_cmd=f"{INSTALL_CMD} --skill {skill.name}",
-        install_note=f"Just this skill. Leave out <code>--skill</code> to add all {len(site.skills)}.",
+        install_cmd=f"{SKILLS_ADD} --skill {skill.name}",
+        install_note=f'Just this skill. <a href="../../install/">Install the library and router</a>.',
         current_cat=skill.category,
         pager=pager,
     )
@@ -1322,8 +1323,8 @@ def build_router(out: Path, site: Site) -> bool:
         crumbs=[("Skills", "../#skills"), ("How it picks skills", "")],
         kind="discipline",
         pill="Every engine",
-        install_cmd=f"{INSTALL_CMD} --skill router",
-        install_note=f"Installs with every skill. On its own in Claude Code: <code>claude plugin install router@{PLUGIN_MARKETPLACE}</code>",
+        install_cmd=f"{SKILLS_ADD} --skill router",
+        install_note='Included in the <a href="../install/">full library</a>.',
         current_cat="router",
     )
     write(
@@ -1361,7 +1362,7 @@ def bundle_chips(site: Site) -> str:
         if name == "gamedev":
             what = f"Everything · {len(site.skills)} skills"
         elif name == "game-starter":
-            what = "Game Loop, visuals and playtesting"
+            what = "Small project bundle · 3 skills"
         elif name == "router":
             what = "Picks the right skills"
         elif name in CATEGORY_META:
@@ -1387,11 +1388,11 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
     chips = bundle_chips(site)
     plugin_html = ""
     if chips:
-        plugin_html = f"""<h2 id="plugin">Using Claude Code?</h2>
-<p>Pick <code>game-starter</code> to make your first game, <code>gamedev</code> for everything or the router plus your engine for focused work. Choose one approach to avoid loading duplicate skills.</p>
+        plugin_html = f"""<details id="plugin" class="options"><summary>Claude Code plugin bundles {icon("chev", "ico chev")}</summary>
+<p>The <code>gamedev</code> plugin includes the library and router. If you used the install command above, you’re ready to go.</p>
 {cmd_block([f"claude plugin marketplace add {REPO_SLUG}", f"claude plugin install gamedev@{PLUGIN_MARKETPLACE}"], "Claude Code")}
 <p class="bundles-hint">Click a bundle to copy its install command.</p>
-<div class="bundles">{chips}</div>"""
+<div class="bundles">{chips}</div></details>"""
 
     body = f"""
 <section class="page-hero">
@@ -1399,11 +1400,12 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 <div class="wrap narrow page-hero-in">
 {breadcrumb([("Skills", "../#skills"), ("Install", "")])}
 <h1>Install</h1>
-<p class="lead">One command finds the coding agent you use and adds all {total} skills.</p>
+<p class="lead">Install {total} game development skills and the router in your project.</p>
 {install_box()}
-<p class="next">Needs Node.js 22.20+. Then open your agent and ask for something, like “add a double jump to my Godot player”.</p>
+<p class="next">Requires Node.js 22.20+. <a href="{base_url}/downloads/gamedev-skills.zip" download>Download the project ZIP</a> to start without a terminal. Unzip it and open <b>My Game</b> in your coding agent.</p>
 <details class="options"><summary>Options {icon("chev", "ico chev")}</summary>
 <dl>
+<div><dt><code>-y</code></dt><dd>Accept the defaults. Omit it to choose skills and agents.</dd></div>
 <div><dt><code>--list</code></dt><dd>See what will be installed first</dd></div>
 <div><dt><code>-g</code></dt><dd>Install once for all your projects</dd></div>
 <div><dt><code>-a cursor</code></dt><dd>Install for one specific agent</dd></div>
@@ -1457,7 +1459,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 <div class="wrap narrow page-hero-in">
 {breadcrumb([("Skills", "../../#skills"), ("Install", "../"), (display, "")])}
 <h1>Game dev skills for {esc(display)}</h1>
-<p class="lead">Add {total} game dev skills to {esc(display)}. It loads only the ones a request needs.</p>
+<p class="lead">Add {total} game dev skills and the router to your project. {esc(display)} can then pick the ones each request needs.</p>
 {install_box()}
 </div>
 </section>
@@ -1576,7 +1578,7 @@ def build_search_index(out: Path, site: Site) -> None:
             pages.append({"n": label, "h": label, "s": capfirst(phrase), "c": "Group", "k": kind, "u": f"{slug}/"})
     if site.router:
         pages.append({"n": "router", "h": "How it picks skills", "s": "How your agent chooses which skills to load.", "c": "Guide", "k": "discipline", "u": "router/"})
-    pages.append({"n": "install", "h": "Install", "s": "One command for every agent.", "c": "Guide", "k": "engine", "u": "install/"})
+    pages.append({"n": "install", "h": "Install", "s": "Install the library and router in your project.", "c": "Guide", "k": "engine", "u": "install/"})
     for slug, (display, directory, _note) in AGENTS.items():
         pages.append({"n": display, "h": f"Install in {display}", "s": f"Skills folder: {directory}", "c": "Install", "k": "engine", "u": f"install/{slug}/"})
     write(out, "search.json", json.dumps({"skills": items, "pages": pages}, ensure_ascii=False, separators=(",", ":")))

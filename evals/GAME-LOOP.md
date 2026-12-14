@@ -81,17 +81,19 @@ documentation.
 
 ## Installation checks
 
-We extracted the two project ZIPs on Windows and opened each `My Game` folder with a
-fresh configuration. Codex 0.177.4 listed the three starter skills as enabled at
-project scope. Claude Code 2.1.346 exposed all three commands at initialization.
-These checks used the local clients without sending prompts to a model.
+We extracted `gamedev-skills.zip` on Windows and opened the same **My Game**
+folder with fresh client configurations. Codex 0.177.4 listed the 82 skills and router
+at project scope. Claude Code 2.1.346 listed the same 83 entries at initialization.
+Each client found each entry once. These discovery checks sent no prompts to a model.
 
-To rebuild all six starter archives run
-`python scripts/package-game-loop.py --out dist/game-loop` with a new or empty
-destination. The packaging tests compare the contents to source files, verify the
-plugin manifest and reproduce the archives and their SHA-256 hashes.
+The [packaging tests](../tests/test_package_game_loop.py) compare skills, router
+and supporting files with the repository. Linux and Windows produced the same
+ZIP checksum. All 259 files in the skills directory matched a fresh CLI install
+after normalizing line endings. See the
+[build instructions](../CONTRIBUTING.md#game-loop-and-the-browser-suite).
 
-In isolated project folders, the skills CLI installed just the three starter skills.
+The skills CLI 1.11.0 installed the full catalog from the public repository in a
+clean project. For the 3.0.0 release we also checked a three-skill subset.
 Codex accepted the locally packaged plugin. Claude Code 2.1.346 reported three skills
 and no hooks or servers via `claude plugin details game-starter@awesome-gamedev-agent-skills`.
 It estimated about 321 tokens of always-on context. This is a CLI estimate for that
@@ -121,4 +123,6 @@ for the supported paths.
   to the official Unreal, Unity, Godot, three.js and Roblox feature and device references.
 - [Agent Skills](https://agentskills.io/specification), [Vercel's installer](https://github.com/vercel-labs/skills)
   and [Claude custom skills](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
-  informed the small starter install and one-folder ZIPs.
+  document how agents discover skills and how to package supporting files.
+  The [installer’s agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
+  maps agent names to project directories.

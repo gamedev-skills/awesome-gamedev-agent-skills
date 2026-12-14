@@ -3,6 +3,14 @@
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [semantic versioning](https://semver.org/).
 
+## [3.0.1] — One project download
+
+### Changed
+
+- The [quick start](README.md#quick-start) installs the full library and router for
+  the current project. A single [project download](docs/INSTALLATION.md#new-project-no-terminal)
+  includes the same skills for apps that read project folders.
+
 ## [3.0.0] — Game Loop
 
 **Make a game from a prompt.** Tell your coding agent what you want to play.
@@ -203,6 +211,7 @@ First stable release: 62 skills and a master router.
 - `router/SKILL.md`, which detects the engine and task and loads only the skills needed.
 - The authoring standard, the skill template and `scripts/validate-skills.py`.
 
+[3.0.1]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v1.0.0...v1.1.0

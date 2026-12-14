@@ -7,24 +7,24 @@
   </picture>
 </a>
 
-# Make a game with AI
+# Make games with your AI coding agent
 
-**[Game Loop](#game-loop) is new in 3.0.** Give your coding agent one prompt.
-It can be as short as **“Make me a game.”** Your agent can choose the engine,
-build a playable version, try the controls and keep improving the game within
-the limits you set.
+Describe a whole game or just how a jump should feel. The [router](#how-the-router-picks-skills)
+picks what your project needs from [82 skills across 12 engines](#catalog).
 
-**Already have a game?** Open your project and ask for a change. The [router](router/SKILL.md)
-detects your engine and version, then picks the guides you need from
-[82 game development skills across 12 engines](#catalog).
+**[Game Loop](#game-loop) is new in 3.0.** Start with a rough idea. Your agent can
+choose an engine, build a playable game and refine it through playtests. In an
+existing project, it keeps your engine and version.
 
-[**Make your first game**](#quick-start) · [How Game Loop works](#game-loop) ·
-[Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
-[Installation guide](docs/INSTALLATION.md)
+Run this in your project folder or give it to your coding agent.
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
+
+[Quick start](#quick-start) · [How Game Loop works](#game-loop) ·
+[Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
+[Start without a terminal](docs/INSTALLATION.md#new-project-no-terminal)
 
 Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 
@@ -81,48 +81,24 @@ skills the router picks.
 
 ## Quick start
 
-**Making your first game?** You can start without a terminal.
+The [install command](#make-games-with-your-ai-coding-agent) adds the library and
+router to your project. Open the folder in your agent and describe what you want.
 
-1. Download a starter for [**Codex**](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/my-game-codex.zip)
-   or [**Claude Code**](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/my-game-claude-code.zip).
-2. Unzip it and open the **My Game** folder in that app.
-3. Type `Make me a game. Surprise me.` Or describe your idea in your own words.
+**Starting from scratch?**
 
-The folder includes Game Loop, Game Visuals and Web Game Playtest. For automatic
-playtests, open it in an app that can run the game.
-[Using ChatGPT, Claude or another tool?](docs/INSTALLATION.md#other-ways-to-start)
+> I want a platformer where I can jump between the shadows of moving clouds.
+> You decide how it works.
 
-**Want the full library?** Run the command below in your project folder and choose
-the skills and agents to install. The [skills CLI](https://github.com/vercel-labs/skills)
-uses Node.js 22.20 or later.
+**Already building something?**
 
-```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
-```
+> My jump feels right on the way up. I want a faster fall and a little puff
+> of dust when I land.
 
-<details>
-<summary>Install just the three starter skills in an existing project</summary>
+The first idea gives [Game Loop](#game-loop) room to experiment. For the second,
+the agent can use [game feel](skills/disciplines/game-feel/SKILL.md) and your
+engine’s movement tools to adjust the landing without changing the ascent.
 
-With the skills CLI, keep the `-a` flags for the tools you use.
-
-```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill game-loop game-visuals web-game-playtest -a codex -a claude-code -y
-```
-
-You can call `$game-loop` in Codex or `/game-loop` in Claude Code.
-
-In Claude Code 2.1.275 or later, you can also install the starter as a plugin.
-
-```text
-/plugin install game-starter --marketplace gamedev-skills/awesome-gamedev-agent-skills
-```
-
-Then try `/game-starter:game-loop make me a game`.
-
-</details>
-
-[Download Game Loop alone](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/game-loop.zip) ·
-[All install options](docs/INSTALLATION.md) · [Agent compatibility](docs/COMPATIBILITY.md)
+[Installation guide](docs/INSTALLATION.md) · [Supported agents](docs/COMPATIBILITY.md)
 
 ## Game Loop
 
@@ -384,62 +360,12 @@ primitives.
 
 ## Agent compatibility
 
-<details>
-<summary>Claude Code commands for the full catalog and individual bundles</summary>
+The library uses the open [Agent Skills](https://agentskills.io) format. The same
+skills work across Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenCode
+and [other supported agents](docs/COMPATIBILITY.md). Each app provides its own
+editing, build and playtest tools.
 
-Choose the full catalog or just the bundles you use. The full catalog includes the
-starter and router. Installing the same skill under multiple plugins can duplicate
-entries in the skill list.
-
-```text
-/plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install router --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install godot --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install unity --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install unreal --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install ebitengine --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install web-engines --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install other-engines --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install disciplines --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install genres --marketplace gamedev-skills/awesome-gamedev-agent-skills
-/plugin install workflows --marketplace gamedev-skills/awesome-gamedev-agent-skills
-```
-
-On older releases use the [two-step plugin install](docs/INSTALLATION.md#claude-code-plugin--recommended).
-
-</details>
-
-Every skill here is a plain `SKILL.md` folder in the [Agent Skills](https://agentskills.io) open
-standard — the format Anthropic launched as Claude Skills — metadata plus a Markdown playbook the
-agent reads on demand.
-
-The same file loads **natively** across the ecosystem: Claude Code, Claude, Cursor, Windsurf,
-Cline, OpenAI Codex, Gemini CLI, GitHub Copilot, Kiro, Antigravity, VS Code, and
-[many more](https://agentskills.io/clients). Oh My Pi (omp) reads the same format natively as
-well. There are no editor-specific rule files to maintain
-and nothing to convert.
-
-**Install with one command.** The universal CLI detects your agent and writes the skills to the
-right place:
-
-```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
-```
-
-**Or copy by hand.** Drop a skill's `<name>/` folder into your agent's skills directory:
-
-| Agent | Skills directory |
-|-------|------------------|
-| Claude Code | `.claude/skills/` |
-| Codex · Gemini CLI · GitHub Copilot · Antigravity | `.agents/skills/` _(shared path)_ |
-| Cursor | `.cursor/skills/` _(also reads `.agents/skills/`)_ |
-| Windsurf | `.devin/skills/` _(also reads `.windsurf/skills/`)_ |
-| Cline | `.cline/skills/` |
-| Kiro | `.kiro/skills/` |
-| Oh My Pi (omp) | `.omp/skills/` _(also reads `.agents/skills/`)_ |
-
-The exact per-agent paths, triggers, and the handful of optional fields that vary by agent are in
-[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
+[Installation options](docs/INSTALLATION.md) · [Project folders and shortcuts](docs/COMPATIBILITY.md#where-each-agent-looks-for-skills)
 
 ## A focused change in an existing project
 

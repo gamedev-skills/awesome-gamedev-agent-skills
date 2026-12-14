@@ -330,6 +330,8 @@ html:not(.has-world) .page-hero{background:linear-gradient(180deg,#1a1330,#2f1f4
 .bundle-btn:hover{border-color:rgba(255,195,92,.5);color:var(--text)}
 .bundle-btn[data-state="done"]{color:var(--ok);border-color:rgba(184,234,111,.45)}
 .next{margin-top:16px;font-size:.95rem;color:var(--text-2);max-width:60ch}
+.next a{color:var(--amber-2);text-decoration:underline;text-underline-offset:.2em}
+.next a:hover{color:var(--text)}
 .options{margin-top:14px;font-size:.9rem;color:var(--text-3)}
 .options summary{display:inline-flex;align-items:center;gap:6px;color:var(--text-2)}
 .options summary:hover{color:var(--text)}

@@ -85,3 +85,28 @@ test('site search understands beginner questions, visual descriptions and techni
   const description = await hosted.locator('meta[name="description"]').getAttribute('content');
   assert.match(description, /choose an engine, build, playtest and improve/);
 });
+
+test('the catalog installs the library while individual skills stay scoped', async t => {
+  const hosted = await openCatalog(t);
+  const base = 'https://example.test';
+  const command = 'npx skills add gamedev-skills/awesome-gamedev-agent-skills';
+  const install = hosted.locator('.install [data-copy]').first();
+  for (const page of ['/', '/install/']) {
+    await hosted.goto(base + page);
+    assert.equal(await install.getAttribute('data-copy'), command + ' -y');
+    assert.ok(await hosted.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  const zip = hosted.locator('.next a[download]');
+  assert.equal(await zip.count(), 1);
+  assert.equal(await zip.getAttribute('href'),
+    'https://gamedev-skills.github.io/awesome-gamedev-agent-skills/downloads/gamedev-skills.zip');
+  const { skills } = await hosted.evaluate(async () => (await fetch('../search.json')).json());
+  for (const group of new Set(skills.map(skill => skill.u.split('/')[0]))) {
+    await hosted.goto(base + '/' + group + '/');
+    const expected = skills.filter(skill => skill.u.startsWith(group + '/')).map(skill => skill.n);
+    const copied = await hosted.locator('.bundle-btn').getAttribute('data-copy');
+    assert.equal(copied, command + ' --skill ' + expected.join(' ') + ' -y', group);
+  }
+  await hosted.goto(base + '/workflows/game-loop/');
+  assert.equal(await install.getAttribute('data-copy'), command + ' --skill game-loop');
+});
