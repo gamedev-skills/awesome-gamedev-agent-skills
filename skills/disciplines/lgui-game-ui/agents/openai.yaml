@@ -1,0 +1,4 @@
+interface:
+  display_name: "LGUI Game UI"
+  short_description: "Author, test and export FairyGUI game UI with LGUI"
+  default_prompt: "Use $lgui-game-ui to build, check, test or export a game UI screen in this LGUI project."

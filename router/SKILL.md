@@ -93,7 +93,7 @@ After the engine, read the request for task signals (three **additive** categori
 
 - **disciplines** (cross-engine concepts): `create-game-assets`, `game-ai`, `ai-behavior-trees-utility-ai`, `procedural-gen`, `dialogue-systems`,
   `save-systems`, `audio-design`, `shader-programming`, `physics-tuning`, `level-design`,
-  `input-systems`, `game-feel`, `camera-systems`, `game-ui-ux`, `performance-optimization`.
+  `input-systems`, `game-feel`, `camera-systems`, `game-ui-ux`, `lgui-game-ui`, `performance-optimization`.
   Triggered by concept words ("sprite sheet", "pathfinding", "behavior tree", "save slots",
   "dissolve shader", "screen shake", "camera follow", "HUD/menu", "low FPS", "stutter").
 - **genres** (whole-game templates): `platformer`, `roguelike`, `rpg`, `fps-shooter`,
@@ -106,7 +106,8 @@ After the engine, read the request for task signals (three **additive** categori
 
 File signals sharpen this: `*.yarn`/`*.ink` → `dialogue-systems`/`visual-novel`; `*.rpy` →
 `visual-novel`; `steam_appid.txt` → `steam-publish`; `.itch.toml` → `itch-publish`;
-`*.inputactions` → `unity-input-system`; `BT_`/`BB_`/`EQS_`/`ST_` assets → `unreal-behavior-trees`.
+`*.inputactions` → `unity-input-system`; `BT_`/`BB_`/`EQS_`/`ST_` assets → `unreal-behavior-trees`;
+`.lgui/project.json`/`ui/UI.fairy` → `lgui-game-ui`.
 
 ## 3. Routing table (task → category → skill)
 
@@ -157,7 +158,8 @@ File signals sharpen this: `*.yarn`/`*.ink` → `dialogue-systems`/`visual-novel
 | rebind, gamepad, deadzone, generic input buffering | `input-systems` | `unity-input-system` / `unreal-enhanced-input` / Godot InputMap |
 | screen shake, hit-stop, juice, squash & stretch, "make it punchy" | `game-feel` | engine animation/tween + `camera-systems` (follow) |
 | camera follow, deadzone, look-ahead, orbit, first-person look | `camera-systems` | `godot-2d-movement` / `godot-3d-essentials` / Cinemachine |
-| HUD, menu, UI layout, scaling, safe area, focus nav | `game-ui-ux` | `godot-ui-control` / `roblox-ui` / Unity UI (load both) |
+| HUD, menu, UI layout, scaling, safe area, focus nav | `game-ui-ux` | `godot-ui-control` / `roblox-ui` / `lgui-game-ui` / Unity UI (load both) |
+| LGUI UI project, `.lgui/project.json`, `ui/UI.fairy`, FairyGUI XML + TypeScript MVC, `lgui check`/`test`/`verify`/`unity export` | `lgui-game-ui` | `game-ui-ux` (design rules) / `unity-build-pipeline` (Unity Player) |
 | low FPS, stutter, first-use hitch, slows after minutes, draw calls, GC spike | `performance-optimization` | engine profiler + `physics-tuning` |
 
 ### 3c. Ownership on shared requests
@@ -177,6 +179,7 @@ When two skills could answer, the owner below leads and the other joins only for
 | Roblox replication, remotes, server authority, hit validation | `roblox-networking` | `roblox-luau`: language, modules; `roblox-physics`: simulation, raycast API |
 | Godot tests in CI | `godot-gdscript-headless-testing` | `godot-export`: export presets and export in CI |
 | menu/HUD design rules vs engine UI API | `game-ui-ux` | engine UI skill: the API; load both for engine UI work |
+| LGUI project (`.lgui/project.json`, `ui/UI.fairy`, `lgui` CLI, PuerTS/FairyGUI export) | `lgui-game-ui` | `game-ui-ux`: layout/focus/accessibility design rules; Unity skills: C# host and Player build |
 | audio or shader technique vs engine API | `audio-design` / `shader-programming` | `godot-audio` / `godot-shaders` etc.: engine syntax; one engine shader needs only its engine skill |
 
 For Roblox, compose cross-engine concepts with the focused engine skill: HUD/menu requests use

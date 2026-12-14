@@ -3,7 +3,7 @@
 Cross-engine Agent Skills organized by game-development discipline: art direction
 and asset production, AI and behavior trees, procedural generation, dialogue,
 saves, audio, shaders, physics tuning, level design, input, game feel, cameras,
-HUD and menu design, and performance.
+HUD and menu design, LGUI game UI, and performance.
 
 Each subdirectory is one skill: a folder containing a `SKILL.md` (and optional
 `references/`, `scripts/`, `assets/`, and `agents/`). Folder name must equal the

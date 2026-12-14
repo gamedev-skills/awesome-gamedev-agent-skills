@@ -87,3 +87,4 @@ Some non-project files raise confidence about the *task* (not the engine):
 - `.itch.toml` / `butler` usage → `itch-publish`.
 - `*.inputactions` → `unity-input-system`; `IA_`/`IMC_` assets → `unreal-enhanced-input`.
 - `NavMesh.asset` / baked navmesh → `unity-navmesh`; `BT_`/`BB_` assets → `unreal-behavior-trees`.
+- `.lgui/project.json` / `ui/UI.fairy` → `lgui-game-ui` (additive alongside the detected host engine such as Unity or three.js, or standalone browser-first UI).
