@@ -28,14 +28,15 @@ An engine-native editor bridge can often run and inspect play directly.
 ## Plan a larger game
 
 Test the part most likely to change your choice of engine, controls or art pipeline.
-For a game about sailing up waterfalls, build the transition from a flat river to
-a steep current. Can the player see an opening, steer into it and recover from a miss?
-Can they still do that once the camera tilts, mist fills the view and audio swells?
-Try a representative area at normal play speed before building out the map.
+For a downhill racer, try one hairpin at speed. Compare a clean line, a controlled
+slide and holding the throttle against the barrier. Record entry speed, exit speed
+and time to the next gate. If scraping the wall wins, check the collision response
+before dressing the track. A late recovery should still feel possible. Retest on a
+different corner, then check that the ghost and saved best time survive a restart.
 
-- **Find the right scale.** A phone game shared by link may need inexpensive water
-  materials, a short download and thumb controls. A desktop adventure might justify
-  authored currents, streamed environments, controller support and layered sound.
+- **Find the right scale.** A phone game shared by link may need a short download,
+  simple materials and thumb controls. A desktop racer might justify a larger map,
+  controller support and tire sounds that track the loss of grip.
   Preserve the user's chosen platform. Spend the available budget on what matters in play.
 - **Make the next area cheaper to build.** Where it helps, separate authored routes,
   tuning and assets from the code that runs them. Try a second area with different

@@ -71,8 +71,9 @@ def starter_downloads(dest: Path) -> None:
 1. Open the My Game folder containing this note in {app}.
 2. Say "Make me a game." Or tell the agent what you want to play.
 
-Try "I want to sail up a waterfall and reach the city before sunset.
-You choose the engine. Give me a playable build and tell me how to steer."
+Try "Make me a downhill racer in a seaside town. I want to race my
+best time and restart instantly. You choose the engine, art and music.
+Play it, tune the steering and give me a build I can open."
 
 Arcade is the default, with up to eight improvement passes. To start small,
 say "Use Quick Play. Stop after two improvements." You can set a time limit too.

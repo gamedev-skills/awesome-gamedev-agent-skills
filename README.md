@@ -1,21 +1,26 @@
 <!-- markdownlint-disable MD033 MD041 -->
 
-[![Awesome GameDev Agent Skills](docs/assets/awesome-gamedev.jpg)](#game-loop)
+<a href="#game-loop">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 82 skills, 12 engines, one install. Game interface mockups for a farm, downhill racer, dungeon crawler, platformer and railway builder.">
+  </picture>
+</a>
 
-# Make a game with AI from a single prompt
+# Make a game with AI
 
-**[Game Loop](#game-loop) is new in 3.0.**
+**[Game Loop](#game-loop) is new in 3.0.** Give your coding agent one prompt.
+It can be as short as **“Make me a game.”** Your agent can choose the engine,
+build a playable version, try the controls and keep improving the game within
+the limits you set.
 
-Tell your AI coding agent what you want to play. Even **“Make me a game”** is enough.
-Game Loop can choose a game engine, build a playable version, try the controls and
-improve the game over several rounds of playtesting. You decide how far it goes.
+**Already have a game?** Open your project and ask for a change. The [router](router/SKILL.md)
+detects your engine and version, then picks the guides you need from
+[82 game development skills across 12 engines](#catalog).
 
-Already building something? Open your project. The agent keeps your engine and
-version, and can work on one mechanic or an entire level. The [router](router/SKILL.md)
-picks the relevant guides from **[82 game development skills](#catalog) across [12 engines](#engines)**.
-
-[**Start without a terminal**](#quick-start) · [See how Game Loop works](#game-loop) ·
-[Installation guide](docs/INSTALLATION.md) · [Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/)
+[**Make your first game**](#quick-start) · [How Game Loop works](#game-loop) ·
+[Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
+[Installation guide](docs/INSTALLATION.md)
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills
@@ -83,9 +88,9 @@ skills the router picks.
 2. Unzip it and open the **My Game** folder in that app.
 3. Type `Make me a game. Surprise me.` Or describe your idea in your own words.
 
-The folder includes Game Loop, Game Visuals and Web Game Playtest. Your agent can
-start right away. For playtests, give it a workspace where
-it can launch the game. [Using ChatGPT, Claude or another tool?](docs/INSTALLATION.md#other-ways-to-start)
+The folder includes Game Loop, Game Visuals and Web Game Playtest. For automatic
+playtests, open it in an app that can run the game.
+[Using ChatGPT, Claude or another tool?](docs/INSTALLATION.md#other-ways-to-start)
 
 **Want the full library?** Run the command below in your project folder and choose
 the skills and agents to install. The [skills CLI](https://github.com/vercel-labs/skills)
@@ -121,35 +126,58 @@ Then try `/game-starter:game-loop make me a game`.
 
 ## Game Loop
 
-> Make me a game where I sail up waterfalls. I have until sunset to reach the city.
-> I want to feel the boat fighting the current. You pick the engine.
+> Make me a downhill racer in a seaside town. I play on PC with a controller.
+>
+> Put me in a little yellow hatchback. I want to drift around hairpins and race
+> the ghost of my best run. Give me a shortcut through the market that saves a
+> second if I nail it. If I lose by half a second, let me restart with one button.
+>
+> You pick the engine, art style and music. Play it, tune the steering until I can
+> catch a slide, then give me a build I can open.
 
-![Concept art of a sailor steering up a waterfall toward a city inside a broken ring of stone](docs/assets/game-loop-concept.jpg)
+![Downhill racing game mockup. A yellow hatchback enters a left turn at 108 km/h. The map shows the next hairpins.](docs/assets/game-loop-concept.jpg)
 
-*Concept art for the prompt above.*
+*Gameplay mockup · Checkpoint 3 of 6. You’re 0.42 seconds ahead of your best run.*
 
-### What the agent does with your idea
+### How Game Loop works
 
-The interesting part of this game is the climb. A player should feel the difference
-between fighting the current and finding a way through it. Here’s how
-[Game Loop](skills/workflows/game-loop/SKILL.md) could work through that idea.
+**If riding the barrier is faster than a clean drift, why learn to drift?**
 
-1. **Choose the tools.** A link you can play on a phone and a detailed 3D world
-   for PC call for different engines. The agent looks at the device you have in mind,
-   the tools it can run and how you want to play. You can leave those decisions open.
-2. **Build the climb.** Get the boat steering, give the current some force and put
-   the city in sight. Try reaching the top before adding a second route.
-3. **Play both ways.** Try holding straight ahead, then steering between currents.
-   If both win just as easily, give the player a reason to turn. If the spray hides
-   the next opening, adjust the camera or the spray.
-4. **Keep what works.** Replay the same stretch and try a different approach.
-   Keep the stronger version, check the final build from a fresh start and hand it
-   over with controls and launch instructions.
+That’s a question [Game Loop](skills/workflows/game-loop/SKILL.md) can answer
+by replaying the same corner. Here’s how the agent could approach this prompt.
 
-You can direct the look in plain English. **“Make the water sparkle where the sun
-hits it”** points to moving highlights on the ripples. **“Make the mist glow”** calls
-for light in the spray. [Game Visuals](skills/disciplines/game-visuals/SKILL.md)
-helps the agent choose effects that suit the scene and device.
+1. **Choose an engine.** The agent checks which tools it can run, then picks one
+   that fits a 3D track, a PC build and [controller input](skills/disciplines/input-systems/SKILL.md).
+2. **Build one timed descent.** It sets up the car, camera, checkpoints and instant
+   restart. It saves the fastest run so you have a ghost to chase.
+3. **Race the corner three ways.** It brakes early, drifts through the bend, then
+   rides the wall. It compares exit speeds and split times, tunes the grip and
+   checks that a good line pays off without making a late turn impossible to save.
+4. **Try to break the race.** Can the shortcut skip a checkpoint? Does restarting
+   erase the best time? The agent fixes what it finds, replays the better build
+   from a fresh start and hands it over with the controls and what it tested.
+
+You can direct the details in your own words. **“I want to hear when the tires
+start to slip”** gives the agent a cue for [sound design](skills/disciplines/audio-design/SKILL.md).
+**“Make the sun glint off the back window as I turn”** points
+[Game Visuals](skills/disciplines/game-visuals/SKILL.md) toward moving reflections.
+
+<details>
+<summary>Four more prompts inspired by the cover</summary>
+
+**Farming sim** — I’ve got one watering can and a garden that wakes up at night.
+Give every plant a different song. Let me hear when a row needs water.
+
+**Platformer** — I’m a moth in a moonlit greenhouse. I can only fly in the dark.
+Make me race the light from a swinging lantern.
+
+**Dungeon crawler** — I’m a fox who casts spells by dodging. Give me three rooms
+that teach three different ways to use the same move, without a tutorial.
+
+**Railway builder** — Connect a mountain village before the snow sets in. Give me
+one train, two passing loops and a timetable I can’t quite keep.
+
+</details>
 
 ### How far should it go?
 
@@ -164,15 +192,16 @@ Pick a setting or give a limit in your own words.
 | **Insane** | Up to 32 | Refine late play and performance in demanding scenes. |
 | **Ultra** | No fixed count | Work across playable milestones and resume from checkpoints. |
 
-> Use Game Loop on my existing project. Make the last climb feel risky but fair.
-> Keep my controls and save files. Stop after four passes or one hour, whichever comes first.
+> Use Game Loop on my racing game. Make the last hairpin easier to read without
+> changing the controls. Keep my times and save files. Stop after four passes or
+> one hour, whichever comes first.
 
 Your limits come first. “Ultra graphics” describes the look. **Ultra effort** opts
 into longer work and can use substantially more tokens. Your app controls runtime,
 tool access and account limits. A [checkpoint](skills/workflows/game-loop/references/checkpoints.md)
 lets the agent pick up from the last good build when you reopen the project.
 
-[Start a game](#quick-start) · [Choose an engine](skills/workflows/game-loop/references/direction.md) ·
+[Start a game](#quick-start) · [How the agent chooses an engine](skills/workflows/game-loop/references/direction.md) ·
 [Long sessions](docs/INSTALLATION.md#long-sessions) · [Browser playtests](skills/web-engines/web-game-playtest/SKILL.md)
 
 ## What you can ask
@@ -206,13 +235,17 @@ for them. It can use connected editor tools or a project's existing tests.
 [Routing table](router/references/routing-table.md) · [Trigger tests](evals/README.md) ·
 [v2.0 benchmark](evals/RESULTS.md)
 
-### How we checked Game Loop
+### How we checked skill selection
 
-We checked skill selection across **410 requests**. The browser tests exercise
-keyboard and touch input, replay saved actions and catch runtime errors. The
-checkpoint tests verify that a resumed session can recover a working build.
+We ran **410 different requests** through three rounds of routing tests.
+Across those rounds, **96.85%** of the skills selected matched the expected
+choices, and the selectors found **99.21%** of the expected skills. These figures
+measure how well the skill descriptions guide selection.
 
-[Review the methods and results](evals/GAME-LOOP.md) ·
+Separate browser tests replay keyboard, mouse and touch input and catch runtime
+errors. Checkpoint tests verify that a resumed session can recover a working build.
+
+[Methods and results](evals/GAME-LOOP.md#routing-review) ·
 [Design references from OpenAI, Anthropic and others](evals/GAME-LOOP.md#design-references)
 
 ## Catalog

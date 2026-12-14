@@ -33,7 +33,7 @@
         "supportURL": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues",
         "defaultPrompt": [
           "Make me a game. Surprise me and give me a file I can open.",
-          "Make a game where I sail up waterfalls. Choose the engine, playtest and refine the steering.",
+          "Build a downhill racer. Let me chase my best run. Pick the engine and tune the drifting with a controller.",
           "Play my current game and improve the first minute without changing the controls."
         ],
         "brandColor": "#B33160",
