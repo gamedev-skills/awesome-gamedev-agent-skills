@@ -1,18 +1,18 @@
 ---
 name: godot-ui-control
 description: >
-  Godot 4.7 Control-node API for menus and HUDs: anchors, Containers, Theme and StyleBox, focus
+  Godot 4 Control-node API for menus and HUDs: anchors, Containers, Theme and StyleBox, focus
   neighbours and stretch settings, with a headless layout check. Use when Godot UI overlaps or
   drifts on resize, buttons ignore the gamepad, or an invisible panel swallows clicks. Not for
-  engine-neutral UI rules (`game-ui-ux`; load both) or rebinding (`input-systems`).
+  screen flow between menus (`game-ui-ux`) or rebinding (`input-systems`).
 ---
 
 # Godot UI / Control nodes (4.x)
 
 Lay out responsive UI with `Control` anchors and `Container` nodes, style it with a
 `Theme`, make it navigable by keyboard and gamepad, and prove the layout holds at more
-than one screen size. Targets **Godot 4.7** (see Version notes). Design rules (what a good
-HUD or menu needs) live in `game-ui-ux`; load both for engine UI work.
+than one screen size. Targets **Godot 4.8** (see Version notes). For design across screens,
+such as restoring focus after closing settings, see `game-ui-ux`.
 
 ## When to use
 
@@ -64,9 +64,9 @@ HUD or menu needs) live in `game-ui-ux`; load both for engine UI work.
    - For a picture, on a machine with a GPU (not `--headless`), capture frames and look
      at them: `godot --path . --resolution 2560x1080 --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
      writes numbered PNGs next to that path. Repeat at 1280x720.
-   - With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run these
-     and paste the output or screenshots. Ask the user to try the menu with a gamepad
-     and report any button that cannot be reached.
+   - Exercise focus in Play mode using `ui_down`, `ui_right` and `ui_accept` as
+     applicable. Open and dismiss a modal, then check `gui_get_focus_owner()` on
+     the viewport. Recorded actions test menu behavior. Report any untested hardware.
 
 ## Patterns
 
@@ -183,6 +183,13 @@ container) when the menu scrolls.
 - `card-game` / `visual-novel` for UI-heavy genre templates.
 
 ## Version notes
+
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+New projects default to Balloon focus navigation. Check `gui/common/auto_focus_strategy`
+before comparing an upgraded menu with a new one. Test keyboard and gamepad paths.
+Alt+Enter now maps to `ui_toggle_fullscreen`. Remove duplicate fullscreen handlers or
+disable `display/window/size/enable_toggle_fullscreen_shortcut` if you need your own.
 
 Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
 

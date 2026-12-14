@@ -1,6 +1,6 @@
 # Workflow skills
 
-Five cross-engine Agent Skills for game jams, fast prototyping, Steam releases,
+Six cross-engine Agent Skills for [Game Loop](game-loop/SKILL.md), game jams, fast prototyping, Steam releases,
 itch.io releases, and game design documentation. Art and asset production lives in the discipline
 [`create-game-assets`](../disciplines/create-game-assets/SKILL.md).
 

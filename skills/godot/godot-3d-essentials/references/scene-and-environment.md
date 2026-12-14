@@ -1,4 +1,4 @@
-# 3D scene & environment reference (Godot 4.7)
+# 3D scene & environment reference (Godot 4.x)
 
 Depth companion to `godot-3d-essentials`.
 

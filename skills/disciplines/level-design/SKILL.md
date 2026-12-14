@@ -43,8 +43,7 @@ movement tuning (`platformer`, the engine movement skill), enemy behaviour in th
    mechanic appears first where failure is cheap, then under pressure.
 6. **Gate with intent** using keys, abilities and one-way drops. Guide with light, leading
    lines and landmarks rather than walls.
-7. **Run the checks** (see "Check it"), fix the blockout, and only then ask the user for a
-   playtest with specific questions.
+7. **Run the checks** (see "Check it"), play the route and fix the blockout.
 8. **Dress last**, and re-run the checks after any geometry change.
 
 ## Patterns
@@ -194,10 +193,10 @@ the level must never trap them; a one-way drop into a dead end fails that call.
    the critical path needs a reason.
 3. **Pacing:** `pacing_problems(BEATS)` returns empty, or each remaining line is a deliberate
    choice you can explain to the user.
-4. **Playtest by proxy.** You cannot watch players, so ask the user for specific reports, for
-   example: "Play from the start to the boss once without help. Tell me where you were unsure
-   where to go, any jump you failed more than three times, any room that felt like a chore, and
-   how long the run took." Map each report to the room graph and fix the blockout, not the art.
+4. **Play the route cold.** Try reaching the goal without debug aids, then take a wrong
+   turn and recover. Record the first confusing fork, repeated failures and time spent
+   without a decision. Map the evidence to rooms and change the blockout. A recording
+   or feedback from an uncoached player can reveal assumptions a self-test misses.
 
 ## Gotchas
 

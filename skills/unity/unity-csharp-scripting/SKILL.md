@@ -1,9 +1,9 @@
 ---
 name: unity-csharp-scripting
 description: >
-  Writes and fixes Unity 6.3 LTS C# gameplay scripts: MonoBehaviour lifecycle, serialization,
-  .meta/GUID discipline and command-line tests. Use for new or renamed .cs files, "Missing script"
-  or a field missing from the Inspector. Not for physics (`unity-physics`), input
+  Writes and fixes Unity 6.3 LTS C# gameplay scripts. Use for MonoBehaviour lifecycle,
+  per-frame allocations and GC spikes, serialized fields, missing scripts, .meta/GUID
+  issues or command-line tests. Not for physics (`unity-physics`), input
   (`unity-input-system`), data assets (`unity-scriptableobjects`) or builds
   (`unity-build-pipeline`).
 ---
@@ -52,12 +52,13 @@ Animator parameters → `unity-animation`; building players → `unity-build-pip
    without their `.meta`, missing script references) and re-run until it exits 0. Run it from
    this skill's directory or resolve the installed path first; it needs Python 3.10+ only,
    reads text-serialized assets and never writes. `--help` lists the checks and exit codes.
-6. **Compile.** With the Unity CLI and a ready Editor, `unity recompile --project-path
-   <project>`; otherwise a batch-mode import and `grep -E "error CS[0-9]{4}"` on its log.
-7. **Prove the behavior** with an EditMode or PlayMode test, or by reading the value back from
-   the running Editor with `unity command script eval`. Read
-   `references/agent-checks.md` for the exact commands, the test `.asmdef` and how to read the
-   results. Report which checks ran and which could not.
+6. **Compile.** Check the connected Editor’s console from a saved cursor, or import in batch
+   mode and look for `error CS` diagnostics. A clean file check cannot prove compilation.
+7. **Prove the behavior.** Use EditMode for logic and PlayMode for a change needing frames.
+   In a connected Editor verify frame progression and a gameplay effect. For NUnit 3 XML use
+   `python scripts/check_test_results.py playmode.xml --json`. See
+   `references/agent-checks.md` for CLI discovery, playback, a test assembly and exit codes.
+   Report which checks ran and any remaining gaps.
 
 ## Patterns
 
@@ -101,6 +102,16 @@ private void Spawn() { }
 
 For `async`/`await` with `Awaitable`, the full execution order and custom yield
 instructions, read `references/lifecycle-and-coroutines.md`.
+
+### When a Unity build hitches regularly
+
+Use the CPU Profiler on a development player. On a repeatable route, compare a normal
+frame with a hitch. Inspect `GC.Alloc` call stacks and the collector's work across the
+preceding frames. A collection may be paying for allocations made by many earlier updates.
+If the hot path builds a list every tick, try a reusable list with `Clear()` and check
+that nobody retains the previous contents. Replay the same route with diagnostic call
+stacks off. Compare allocation rate, worst frames and retained memory. For a spike with
+no collector activity, investigate other causes with `performance-optimization`.
 
 ## Gotchas
 
@@ -150,8 +161,13 @@ instructions, read `references/lifecycle-and-coroutines.md`.
 
 ## Version notes
 
-Last verified: 2026-11-30, against Unity 6000.3.29f1.
+The C# guidance was checked against Unity 6000.3.29f1 on 2026-11-30. On 2026-12-14
+the CLI workflow was reviewed against [Unity’s official skills](https://github.com/Unity-Technologies/skills).
+The XML helper was tested with fixtures. An Editor run is still needed for project behavior.
 
+- [6000.3.30f1](https://unity.com/releases/editor/whats-new/6000.3.30f1) fixes a
+  serialization issue with file-based namespaces. Before resaving affected assets or
+  changing GUIDs, reproduce on a copy with the matching editor and check patch notes.
 - `FindObjectsOfType` is obsolete in 6.3; `FindFirstObjectByType` and
   `FindObjectsByType(FindObjectsSortMode)` become obsolete in 6.4. Source: Unity C# reference
   source, `Runtime/Export/Scripting/UnityEngineObject.bindings.cs` at tags 6000.3.29f1 and

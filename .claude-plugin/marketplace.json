@@ -2,13 +2,13 @@
   "name": "awesome-gamedev-agent-skills",
   "owner": { "name": "gamedev-skills" },
   "metadata": {
-    "description": "Cross-engine game-development Agent Skills, grouped by engine, discipline, genre, and workflow."
+    "description": "Make your first game with Game Loop or improve an existing project with skills for 12 engines, game design and publishing."
   },
   "plugins": [
     {
       "name": "gamedev",
       "source": "./",
-      "description": "Everything: the master router plus all 79 game-dev skills across every engine, discipline, genre, and workflow.",
+      "description": "Everything: the master router plus all 82 game-dev skills across every engine, discipline, genre, and workflow.",
       "strict": false,
       "skills": [
         "./router",
@@ -44,6 +44,7 @@
         "./skills/unreal/unreal-niagara",
         "./skills/unreal/unreal-packaging",
         "./skills/ebitengine/ebitengine-game",
+        "./skills/web-engines/web-game-playtest",
         "./skills/web-engines/phaser-core",
         "./skills/web-engines/phaser-arcade-physics",
         "./skills/web-engines/pixijs-rendering",
@@ -63,6 +64,7 @@
         "./skills/other-engines/roblox-studio-workflow",
         "./skills/other-engines/roblox-simulator-economy",
         "./skills/disciplines/create-game-assets",
+        "./skills/disciplines/game-visuals",
         "./skills/disciplines/game-ai",
         "./skills/disciplines/procedural-gen",
         "./skills/disciplines/dialogue-systems",
@@ -86,11 +88,23 @@
         "./skills/genres/visual-novel",
         "./skills/genres/survival-crafting",
         "./skills/genres/puzzle",
+        "./skills/workflows/game-loop",
         "./skills/workflows/game-jam",
         "./skills/workflows/prototype-fast",
         "./skills/workflows/steam-publish",
         "./skills/workflows/itch-publish",
         "./skills/workflows/game-docs"
+      ]
+    },
+    {
+      "name": "game-starter",
+      "source": "./",
+      "strict": false,
+      "description": "Make a playable game from a short idea. Includes Game Loop, Game Visuals and browser playtesting.",
+      "skills": [
+        "./skills/workflows/game-loop",
+        "./skills/disciplines/game-visuals",
+        "./skills/web-engines/web-game-playtest"
       ]
     },
     {
@@ -106,7 +120,7 @@
       "name": "godot",
       "source": "./",
       "strict": false,
-      "description": "Godot 4.7 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests).",
+      "description": "Godot 4.8 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests).",
       "skills": [
         "./skills/godot/godot-gdscript",
         "./skills/godot/godot-nodes-scenes",
@@ -147,7 +161,7 @@
       "name": "unreal",
       "source": "./",
       "strict": false,
-      "description": "Unreal Engine 5.8 skills (Blueprints, C++ gameplay, Enhanced Input, Behavior Trees with EQS and StateTree, Niagara, packaging).",
+      "description": "Unreal Engine 5.9 skills (Blueprints, C++ gameplay, Enhanced Input, Behavior Trees with EQS and StateTree, Niagara, packaging).",
       "skills": [
         "./skills/unreal/unreal-blueprints",
         "./skills/unreal/unreal-cpp-gameplay",
@@ -161,7 +175,7 @@
       "name": "ebitengine",
       "source": "./",
       "strict": false,
-      "description": "Ebitengine v2.10.6 skill for 2D games in Go: input, rendering, text, audio, testing and builds.",
+      "description": "Ebitengine v2.10.7 skill for 2D games in Go: input, rendering, text, audio, testing and builds.",
       "skills": [
         "./skills/ebitengine/ebitengine-game"
       ]
@@ -170,8 +184,9 @@
       "name": "web-engines",
       "source": "./",
       "strict": false,
-      "description": "Web game frameworks: Phaser 4.2, PixiJS 8.23, three.js r187.",
+      "description": "Browser game playtesting, Phaser 4.3, PixiJS 8.23 and three.js r187.",
       "skills": [
+        "./skills/web-engines/web-game-playtest",
         "./skills/web-engines/phaser-core",
         "./skills/web-engines/phaser-arcade-physics",
         "./skills/web-engines/pixijs-rendering",
@@ -184,7 +199,7 @@
       "name": "other-engines",
       "source": "./",
       "strict": false,
-      "description": "Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.1, and Roblox skills (Luau, DataStores, UI, networking, characters, physics, Studio, simulator economy).",
+      "description": "Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2, and Roblox skills (Luau, DataStores, UI, networking, characters, physics, Studio, simulator economy).",
       "skills": [
         "./skills/other-engines/bevy-ecs",
         "./skills/other-engines/pygame-core",
@@ -204,9 +219,10 @@
       "name": "disciplines",
       "source": "./",
       "strict": false,
-      "description": "Cross-engine concepts: game art, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
+      "description": "Cross-engine concepts: art, lighting, effects, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
       "skills": [
         "./skills/disciplines/create-game-assets",
+        "./skills/disciplines/game-visuals",
         "./skills/disciplines/game-ai",
         "./skills/disciplines/procedural-gen",
         "./skills/disciplines/dialogue-systems",
@@ -244,8 +260,9 @@
       "name": "workflows",
       "source": "./",
       "strict": false,
-      "description": "Process and shipping skills: game jam, fast prototyping, Steam, itch.io, game design docs.",
+      "description": "Game Loop, game jams, fast prototypes, Steam, itch.io and design docs.",
       "skills": [
+        "./skills/workflows/game-loop",
         "./skills/workflows/game-jam",
         "./skills/workflows/prototype-fast",
         "./skills/workflows/steam-publish",

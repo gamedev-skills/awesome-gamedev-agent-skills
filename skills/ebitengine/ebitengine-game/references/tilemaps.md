@@ -1,6 +1,6 @@
 # Tiled maps
 
-API baseline: Ebitengine v2.10.6. Read only when the game uses Tiled.
+API baseline: Ebitengine v2.10.7. Read only when the game uses Tiled.
 The illustrative loader below handles a constrained subset; prefer an existing
 maintained loader when the map requires more of Tiled's format.
 

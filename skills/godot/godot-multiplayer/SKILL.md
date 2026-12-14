@@ -1,7 +1,7 @@
 ---
 name: godot-multiplayer
 description: >
-  Godot 4.7 high-level multiplayer: ENet host and join, @rpc with rpc_id(), MultiplayerSpawner and
+  Godot 4 high-level multiplayer: ENet host and join, @rpc with rpc_id(), MultiplayerSpawner and
   MultiplayerSynchronizer, with a two-instance headless test. Use for online or LAN co-op in
   Godot, or a rejected RPC, spawned nodes missing on clients, or state that does not sync. Not for
   Roblox (`roblox-networking`), server exports (`godot-export`) or local split-screen
@@ -11,7 +11,7 @@ description: >
 # Godot Multiplayer (4.x high-level)
 
 Connect peers, call functions remotely with `@rpc`, assign authority, and replicate state
-with `MultiplayerSpawner`/`MultiplayerSynchronizer`. Targets **Godot 4.7** with ENet (see
+with `MultiplayerSpawner`/`MultiplayerSynchronizer`. Targets **Godot 4.8** with ENet (see
 Version notes). Treat all client input as untrusted; keep the server authoritative.
 
 ## When to use
@@ -58,10 +58,10 @@ work (`PacketPeer`); HTTP requests; Roblox → `roblox-networking`; persistence 
    ```
 
    Pass means both logs show the handshake prints and no error lines (RPC "not allowed",
-   checksum and "Node not found" errors all print as `ERROR:`). With no Godot binary
-   (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run these lines and paste both
-   logs. Gameplay feel still needs a human: ask the user to start two or more windows
-   (editor menu Debug > Customize Run Instances...) and report what desyncs.
+   checksum and "Node not found" errors all print as `ERROR:`). Exercise a replicated
+   action and compare the object ID and last acknowledged state in both logs. Try
+   a late join. Debug > Customize Run Instances can show a visual desync. Distinguish
+   static checks, a handshake and synchronized play in the report.
 
 ## Patterns
 

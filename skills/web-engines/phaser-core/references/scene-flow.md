@@ -1,4 +1,4 @@
-# Phaser scene flow (Phaser 4.2; core lifecycle also applies to 3.90)
+# Phaser scene flow (Phaser 4.3; core lifecycle also applies to 3.90)
 
 The Scene Manager runs every scene through a small state machine. Knowing which
 transition verb does what prevents the most common Phaser bugs: hidden scenes,
@@ -11,7 +11,7 @@ Contents:
 - The restart-state bug
 - Duplicate listeners
 - Removing or replacing a scene
-- Keys stay down after release (Phaser 3.90 to 4.2.1)
+- Keys stay down after release (Phaser 3.90 to 4.3.0)
 
 ## Lifecycle order
 
@@ -96,8 +96,8 @@ create() {
 Listeners added in `create` on a **global** emitter (the registry, the input
 manager, another scene) survive scene restarts and stack up. Either:
 
-- add them with `.once(...)`, or
-- remove them on `shutdown`:
+- remove them on `shutdown` even for `once` if the event might never fire, or
+- put the listener on a scene-owned emitter with the same lifetime as its consumer:
 
 ```js
 create() {
@@ -123,13 +123,13 @@ this.scene.add('level', NewLevelScene, true); // true = autostart
 A handy alternative to juggling keys is to store the active level key in the
 registry and add/remove by that value.
 
-## Keys stay down after release (Phaser 3.90 to 4.2.1)
+## Keys stay down after release (Phaser 3.90 to 4.3.0)
 
 The keyboard manager skips events already marked `defaultPrevented`. With its
 default `window` event target, a host-page listener earlier in propagation can
 cancel `keyup` before Phaser handles it. A tracked `Key` then stays `isDown`;
 opposing directions can cancel each other and later presses lose their down edge.
-This holds in 3.90.0 and 4.0.0–4.2.1; check the source on other versions.
+This holds in 3.90.0 and 4.0.0–4.3.0; check the source on other versions.
 
 1. Inspect `keydown` and `keyup` at window capture and at the configured keyboard
    target. Compare `event.code`, `event.defaultPrevented`, and the tracked key state.
@@ -172,6 +172,6 @@ The replacement reader needs this contract:
   sleep/wake, and Scene restart. Capture sees events before later cancellation,
   but cannot recover an event blocked by an earlier `stopImmediatePropagation()`.
 
-Primary sources: Phaser 4.2.1
-[KeyboardManager](https://github.com/phaserjs/phaser/blob/v4.2.1/src/input/keyboard/KeyboardManager.js)
-and [KeyboardPlugin](https://github.com/phaserjs/phaser/blob/v4.2.1/src/input/keyboard/KeyboardPlugin.js).
+Primary sources: Phaser 4.3.0
+[KeyboardManager](https://github.com/phaserjs/phaser/blob/v4.3.0/src/input/keyboard/KeyboardManager.js)
+and [KeyboardPlugin](https://github.com/phaserjs/phaser/blob/v4.3.0/src/input/keyboard/KeyboardPlugin.js).

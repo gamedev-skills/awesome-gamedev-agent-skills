@@ -1,4 +1,4 @@
-# Audio buses & effects reference (Godot 4.7)
+# Audio buses & effects reference (Godot 4.x)
 
 Depth companion to `godot-audio`.
 

@@ -1,7 +1,7 @@
 ---
 name: unreal-packaging
 description: >
-  Packages and ships Unreal Engine 5 (UE 5.8) projects: Shipping builds, cooking, pak/IoStore and
+  Packages and ships Unreal Engine 5 projects: Shipping builds, cooking, pak/IoStore and
   RunUAT BuildCookRun with UAT and cook log reading. Use for a packaged game with a black screen,
   a map missing in the build, "BUILD FAILED" or an AutomationTool exit code. Not for store uploads
   (`steam-publish`, `itch-publish`) or gameplay compile errors (`unreal-cpp-gameplay`).
@@ -10,7 +10,7 @@ description: >
 # Unreal Packaging & Cooking
 
 Turn a UE5 project into a build that starts on the right map and runs on a machine without the
-editor, and make that build reproducible from a command line. Targets **UE 5.8**.
+editor, and make that build reproducible from a command line. Targets **UE 5.9**.
 
 ## When to use
 
@@ -26,7 +26,7 @@ scope.
 ## Workflow
 
 1. **Read the project and engine.** `EngineAssociation` in the `.uproject` is a version such
-   as `5.8` for a Launcher engine and a GUID (or empty) for a source build; console platforms
+   as `5.9` for a Launcher engine and a GUID (or empty) for a source build; console platforms
    need a source build. Check that the platform SDK on the build machine meets the engine's
    minimum (see Version notes).
 2. **Set what loads and what cooks.** Project Settings → Maps & Modes → **Game Default Map**
@@ -70,9 +70,10 @@ Say which of these you ran and quote the lines that prove it.
    (on a machine without a GPU, add `-nullrhi`). Let it reach the first map, close it, then
    check the log for the expected `LoadMap(/Game/...)` line and for any `Fatal error`, `Error:`
    or missing-asset warnings.
-3. **Shipping builds** strip logging, so smoke-test the same content as Development or Test
-   first, then ask the user to launch the Shipping build and report whether it reaches the main
-   menu and can quit from the game's own menu.
+3. **Launch the actual Shipping build** on a supported target when available.
+   Shipping normally strips logging. Check the same content under Development or Test
+   first. In Shipping, reach the main menu, start a session and quit through the game's
+   menu. Report missing platform coverage explicitly.
 4. **Optional:** if the project has automation tests, run them on the packaged Development
    build or in the editor as in `unreal-cpp-gameplay` before shipping.
 
@@ -115,18 +116,21 @@ Say which of these you ran and quote the lines that prove it.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Reviewed the 5.9 release notes on 2026-12-14. The examples are based on 5.8
+documentation. Check the specified engine version in the editor before shipping.
 
-- Current release: UE 5.8 (5.8.4 hotfix, October 2026); UE 5.9 is in Preview and adds an
-  experimental WebAssembly target with WebGPU rendering.
-- UE 5.8 Windows: Visual Studio 2022 17.14 or newer (2026 recommended), MSVC 14.38 minimum
-  (14.50 recommended), Windows SDK 10.0.22621.0 minimum (10.0.26100.0 default). macOS:
-  Xcode 15.2 minimum (15.4 or newer recommended). Linux: clang 20.1.8. Other platforms: see the
-  release notes' Platform SDK Upgrades table.
-- UE 5.8 adds experimental Windows on Arm game builds: `-clientarchitecture=arm64`, or
-  `arm64+x64` for side-by-side executables. The editor itself does not run on Arm64 in 5.8.
-- UE 5.8 makes Zen Server the default cooked output store; projects that had the Zen store
-  turned off keep it off.
-- Sources: [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
-  [UE 5.9 Preview release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes),
+- On Windows use Visual Studio 2022 17.14+ (2026 recommended), MSVC 14.38+
+  (14.50 recommended), Windows SDK 10.0.22621.0+ (10.0.26100.0 default).
+  VS 2026 uses .NET 10. Linux uses Clang 20.1.8. On macOS use Xcode 16+,
+  or 26.1.1 for Mac App Store builds. Check platform-specific requirements before
+  updating an existing build machine.
+- Web export is experimental. Even content-only projects require an engine built with
+  Wasm support and Emscripten SDK 6.0.10. Set `WASM_EMSDK_ROOT` to the emsdk folder.
+  The packaged launcher needs Python 3. Test a packaged level in a WebGPU browser
+  (Epic lists Chromium 133 and iOS 27 as minimums). Default memory lowering caps
+  the heap at 4 GB. Plan alternatives to Nanite, virtual shadow maps and hardware
+  ray tracing. Verify load time, shader output, audio after interaction and replay.
+- Zen Server became the default cooked output store in 5.8. Older projects can opt out.
+- [UE 5.9 release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9),
+  [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [5.8.4 hotfix announcement](https://forums.unrealengine.com/t/5-8-4-hotfix-released/2842775).

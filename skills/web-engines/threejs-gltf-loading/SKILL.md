@@ -141,11 +141,10 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 1. **File check**: `npx @gltf-transform/cli validate model.glb` for each new or changed
    file; fix reported errors before debugging loader code.
 2. **Build**: `npm run build` (or `npx tsc --noEmit`) passes.
-3. **Runtime probe**: expose `scene` and the mixer on `window`
-   (`Object.assign(window, { scene, mixer })`). Pass this expression to Playwright's
-   `page.evaluate` as a string, so it runs in the page and not in Node (the smoke script in
-   `threejs-scene-setup` works), or ask the user to paste it into the browser console with
-   `await` in front and report the output:
+3. **Runtime probe**. In a test entry point, expose `scene` and `mixer` on `window`
+   (`Object.assign(window, { scene, mixer })`). Wait for the asset to load, then run the
+   expression below through Playwright `page.evaluate`. Compare the result to a capture
+   of the model in motion. Keep the test globals out of production.
 
 ```js
 (async () => {

@@ -1,7 +1,7 @@
 ---
 name: godot-audio
 description: >
-  Godot 4.7 audio APIs: AudioStreamPlayer 2D and 3D, the bus layout, AudioServer volume and mute,
+  Godot 4 audio APIs: AudioStreamPlayer 2D and 3D, the bus layout, AudioServer volume and mute,
   polyphony, looping imports and playback position for beat sync. Use when wiring SFX, music or
   volume sliders in Godot, or a sound is silent, cut off, does not loop or ignores its bus. Not
   for engine-neutral mixing, ducking or adaptive music (`audio-design`).
@@ -10,7 +10,7 @@ description: >
 # Godot Audio (4.x)
 
 Play, route and control sound through Godot's player nodes and `AudioServer`, then prove
-the bus wiring with a headless check. Targets **Godot 4.7**; check `config/features` in
+the bus wiring with a headless check. Targets **Godot 4.8**; check `config/features` in
 `project.godot` first.
 
 ## Workflow
@@ -28,14 +28,16 @@ the bus wiring with a headless check. Targets **Godot 4.7**; check `config/featu
    `AudioStreamWAV.loop_mode`), not on the player.
 6. **Verify before you finish** (paths are relative to this skill's folder):
    - Run `godot --headless --path <project> --script <this skill>/assets/check_audio_buses.gd`.
-     It loads the real bus layout and fails on every `bus = "..."` or `get_bus_index("...")`
-     name it does not define, with file and line.
+     It compares single-line literal `bus = "..."` and `get_bus_index("...")` uses with
+     the loaded bus layout. It skips comments and unrelated quoted strings. Check computed
+     names, multi-line strings and buses created during play separately.
    - If `godot-nodes-scenes` is installed, run `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
      to catch missing stream files.
    - Playback logic can be tested headless: the Dummy driver plays in real time, so
      `playing`, `get_playback_position()` and `finished` behave (see
-     `godot-gdscript-headless-testing` for the runner). Loudness and mix cannot: ask the user
-     to listen and report levels, clipping and anything inaudible.
+     `godot-gdscript-headless-testing` for the runner). For mix changes capture the master
+     bus with `AudioEffectRecord` in a test scene or listen during a real run. Compare a
+     quiet cue and simultaneous loud effects. Playback flags cannot establish mix quality.
 
 ## Patterns
 
@@ -142,8 +144,6 @@ Compare `song_time()` against beat times; `audio-design` covers quantizing and p
 
 Last verified: 2026-11-11 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
 - `volume_linear` on players and `AudioServer.set_bus_volume_linear()` exist since 4.4.
 - Web exports use Sample playback (Web Audio API) by default since 4.3.
 - 4.7 changed `area_mask` on `AudioStreamPlayer2D`/`3D` to default 0 (GH-107679).

@@ -1,7 +1,7 @@
 ---
 name: godot-2d-movement
 description: >
-  Godot 4.7 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction
+  Godot 4 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction
   motion, slopes and one-way platforms, with a headless landing test. Use when a 2D controller
   will not move, falls through the floor or is_on_floor() is always false. Not for coyote time and
   jump feel (`platformer`), RigidBody2D, raycasts or 3D (`godot-physics`) or tile levels
@@ -11,7 +11,7 @@ description: >
 # Godot 2D Movement (4.x)
 
 Write `CharacterBody2D` controllers that land, run, jump and slide the way the engine expects,
-then prove it with a headless test. Targets **Godot 4.7**; check `config/features` in
+then prove it with a headless test. Targets **Godot 4.8**; check `config/features` in
 `project.godot` and keep an older project on its own version.
 
 ## Workflow
@@ -140,10 +140,14 @@ func _physics_process(delta: float) -> void:
 
 ## Version notes
 
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+New projects ignore gamepad input when unfocused by default.
+Check `input_devices/joypads/ignore_joypad_on_unfocused_application` and retry with the
+game window focused before changing controller code.
+
 Last verified: 2026-11-30 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
 - `CollisionShape2D`/`CollisionPolygon2D.one_way_collision_direction` is new in 4.7 (default
   `Vector2(0, 1)`); earlier versions always block from the shape's local up side.
 - `get_gravity()` on physics bodies exists since 4.3.

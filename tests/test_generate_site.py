@@ -6,6 +6,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,6 +63,28 @@ class GenerateSiteTests(unittest.TestCase):
                 self.assertEqual(self.marker().read_text(), generate_site.OUTPUT_MARKER_CONTENT)
                 self.assertTrue((self.out / "disciplines/test-skill/index.html").is_file())
                 self.assertTrue((self.out / "sitemap.xml").is_file())
+
+    def test_site_check_uses_decoded_text_and_reports_missing_canonical(self) -> None:
+        self.assertEqual(self.run_generator()[0], 0)
+        page = self.out / "index.html"
+        html = page.read_text(encoding="utf-8")
+        prefix = '<meta name="description" content="'
+        before, value = html.split(prefix, 1)
+        after = value.split('"', 1)[1]
+        command = [sys.executable, SCRIPT.with_name("check-site.py"), self.out]
+        for n in (165, 166):
+            text = before + prefix + "&quot;" * n + '"' + after
+            if n == 166:
+                text = text.replace('rel="canonical"', 'rel="other"')
+            page.write_text(text, encoding="utf-8")
+            check = subprocess.run(command, capture_output=True, text=True)
+            if n == 165:
+                self.assertNotIn("chars (>165)", check.stdout)
+            else:
+                self.assertEqual(check.returncode, 1)
+                self.assertIn("description 166 chars", check.stdout)
+                self.assertIn("missing canonical", check.stdout)
+            self.assertEqual(check.stderr, "")
 
     def test_install_pages_name_each_agents_skills_directory(self) -> None:
         self.assertEqual(self.run_generator()[0], 0)
@@ -186,6 +210,10 @@ class GenerateSiteTests(unittest.TestCase):
         data = json.loads((self.out / "search.json").read_text(encoding="utf-8"))
         self.assertEqual([s["n"] for s in data["skills"]], ["test-skill"])
         self.assertEqual(data["skills"][0]["u"], "disciplines/test-skill/")
+        index = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn("/disciplines/)", index)
+        self.assertNotIn("/game-loop/", index)
+        self.assertNotIn("/router/", index)
 
     def test_failed_generation_can_be_retried_with_clean(self) -> None:
         with patch.object(generate_site, "build_index", side_effect=RuntimeError("render failed")):
@@ -197,6 +225,18 @@ class GenerateSiteTests(unittest.TestCase):
 
 class RealCatalogTests(unittest.TestCase):
     """Checks against the committed skills, so hand-written site data cannot drift."""
+
+    def test_text_index_links_directly_to_published_skill_pages(self) -> None:
+        base = "https://example.test/skills"
+        site = generate_site._site(generate_site.collect_skills(), base)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            generate_site.build_text_index(out, site)
+            index = (out / "llms.txt").read_text(encoding="utf-8")
+            for name in ("game-loop", "game-visuals", "web-game-playtest"):
+                self.assertIn(f"]({base}/{site.by_name[name].url_path})", index)
+            self.assertNotIn(f"]({base}/game-loop/)", index)
+            self.assertIn(f"]({base}/router/)", index)
 
     def test_route_examples_name_real_skills(self) -> None:
         names = {s.name for s in generate_site.collect_skills()}

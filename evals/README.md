@@ -50,7 +50,17 @@ python scripts/run-trigger-evals.py --check
 
 This needs no network. It fails on bad JSON or fields, duplicate ids, unknown skill names, a
 near-miss that expects its own skill, and any skill with fewer than 3 should or 1 near-miss
-prompts. CI runs it with `--allow-missing`, which passes while the file does not exist yet.
+prompts. CI requires the file. Preview a smaller set offline before running a judge.
+
+```bash
+python scripts/run-trigger-evals.py --list --skill game-loop --skill game-visuals --skill web-game-playtest
+python scripts/run-trigger-evals.py --list --skill game-loop --kind near-miss --json
+```
+
+Use the same `--skill` filters with `--judge-cmd`. A match includes prompts that target a
+skill, even when it should stay out, and prompts that expect it in combination. Repeating
+the flag takes the union. Only requests are filtered. The judge still sees every installed
+description. `--check` always validates the complete catalog and dataset.
 
 ## Score descriptions with a judge
 
