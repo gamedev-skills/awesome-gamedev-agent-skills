@@ -55,6 +55,18 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(warnings, [])
 
+    def test_empty_name_is_rejected(self) -> None:
+        for index, value in enumerate(("", '""', '"   "')):
+            with self.subTest(value=value):
+                path = self.write_skill(
+                    "disciplines", f"empty-{index}",
+                    f"name: {value}\ndescription: Handles test fixtures.",
+                )
+
+                errors, _ = validate_skills.validate_file(path)
+
+                self.assertTrue(any("'name' is missing or empty" in error for error in errors))
+
     def test_extra_frontmatter_is_rejected(self) -> None:
         path = self.write_skill(
             "disciplines",

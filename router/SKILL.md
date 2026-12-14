@@ -254,8 +254,12 @@ Some engine vendors ship their own agent skills or editor connections. When the 
 
 1. **Preloaded:** only each skill's `name` + `description` are in context. Decide from those plus
    the fingerprint — do **not** pre-read bodies.
-2. **On selection:** read the body of **each chosen** `skills/<category>/<name>/SKILL.md` — and
-   only those. Never bulk-load a whole category.
+2. **On selection:** use the agent's skill inventory to find each chosen skill by name and
+   read its `SKILL.md`. CLI installations can put each skill in a flat `<name>/` directory
+   under the agent's skills root. In a source checkout, use
+   `skills/<category>/<name>/SKILL.md`. Resolve bundled references from the chosen skill
+   directory. If a selected skill is unavailable, say which one and continue with the
+   skills that are installed. Never bulk-load a whole category.
 3. **On demand:** read a skill's bundled `references/` files only when the subtask needs that
    depth (the skill body says when).
 4. **Re-route on pivot:** if the task changes (movement → saving), select and read the newly
