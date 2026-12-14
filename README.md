@@ -3,7 +3,7 @@
 <a href="#game-loop">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
-    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 82 skills, 12 engines, one install. Game mockups of a downhill time trial, a race to an airlock and a rooftop platformer.">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
   </picture>
 </a>
 
@@ -139,7 +139,7 @@ start to slip”** gives the agent a cue for [sound design](skills/disciplines/a
 [Game Visuals](skills/disciplines/game-visuals/SKILL.md) toward moving reflections.
 
 <details>
-<summary>Two more prompts inspired by the cover</summary>
+<summary>Two more game prompts</summary>
 
 **Lunar rescue** — I’ve got 32% oxygen left and the airlock is 46 meters away.
 I can hear another explorer on the radio. Give me just enough air to turn back
