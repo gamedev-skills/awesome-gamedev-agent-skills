@@ -3,7 +3,7 @@
 <a href="#game-loop">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
-    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 82 skills, 12 engines, one install. Game interface mockups for a farm, downhill racer, dungeon crawler, platformer and railway builder.">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 82 skills, 12 engines, one install. Game mockups of a downhill time trial, a race to an airlock and a rooftop platformer.">
   </picture>
 </a>
 
@@ -163,19 +163,15 @@ start to slip”** gives the agent a cue for [sound design](skills/disciplines/a
 [Game Visuals](skills/disciplines/game-visuals/SKILL.md) toward moving reflections.
 
 <details>
-<summary>Four more prompts inspired by the cover</summary>
+<summary>Two more prompts inspired by the cover</summary>
 
-**Farming sim** — I’ve got one watering can and a garden that wakes up at night.
-Give every plant a different song. Let me hear when a row needs water.
+**Lunar rescue** — I’ve got 32% oxygen left and the airlock is 46 meters away.
+I can hear another explorer on the radio. Give me just enough air to turn back
+for them if I’m clever with my jumps. Let me hear my breathing change.
 
-**Platformer** — I’m a moth in a moonlit greenhouse. I can only fly in the dark.
-Make me race the light from a swinging lantern.
-
-**Dungeon crawler** — I’m a fox who casts spells by dodging. Give me three rooms
-that teach three different ways to use the same move, without a tutorial.
-
-**Railway builder** — Connect a mountain village before the snow sets in. Give me
-one train, two passing loops and a timetable I can’t quite keep.
+**Rooftop courier** — I have until the last lantern goes out to deliver a letter.
+Each roof crumbles behind me. Give me one button to jump and a second tap to
+dash. Place the coins so I can read the fastest route without slowing down.
 
 </details>
 
