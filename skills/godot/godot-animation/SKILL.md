@@ -1,7 +1,7 @@
 ---
 name: godot-animation
 description: >
-  Godot 4.7 animation APIs: AnimationPlayer, AnimationTree state machines, AnimatedSprite2D and
+  Godot 4 animation APIs: AnimationPlayer, AnimationTree state machines, AnimatedSprite2D and
   create_tween() Tweens, with a headless state test. Use when travel() does nothing, an animation
   will not play, a tween snaps back or the log says "Animation not found". Not for easing choices
   (`game-feel`), sprite art (`create-game-assets`) or Unity (`unity-animation`).
@@ -10,7 +10,7 @@ description: >
 # Godot Animation (4.x)
 
 Drive clips, blends and tweens the way Godot expects, then prove the names and states with a
-headless test. Targets **Godot 4.7**; check `config/features` in `project.godot` first.
+headless test. Targets **Godot 4.8**; check `config/features` in `project.godot` first.
 
 ## Workflow
 
@@ -34,10 +34,12 @@ headless test. Targets **Godot 4.7**; check `config/features` in `project.godot`
      `travel()` target) and "started with no Tweeners" all land there.
    - Copy `assets/test_animation_states.gd` to `res://tests/`, list the clip and state names
      the code uses, and run it with `godot --headless --path <project> --script res://tests/test_animation_states.gd`.
-     Exit 0 means every clip exists, the tree is active and wired, and each state is
-     reachable. CI wiring: `godot-gdscript-headless-testing`.
-   - Timing and look need eyes: ask the user to play the scene and report anything that
-     pops, slides or plays at the wrong moment.
+     Set `STATES` to an ordered route in a flat root machine. The check starts at the first
+     state, looks for enabled paths and advances half a second per state. Adjust for your
+     timings. It skips the tree checks when the node is absent. Test automatic conditions
+     separately using real inputs. See `godot-gdscript-headless-testing` for CI.
+   - Inspect motion in play or a recording for pops, sliding and mistimed transitions.
+     A headless state check alone cannot verify how it looks.
 
 ## Patterns
 
@@ -63,8 +65,8 @@ func _physics_process(_delta: float) -> void:
     playback.travel(&"run" if moving else &"idle")   # follows the graph's transitions
 ```
 
-`travel()` walks the shortest path of enabled transitions; `start(&"state")` jumps there at
-once. Calling `travel()` every tick with the state it is already in does not restart it.
+`travel()` follows enabled transitions, but teleports when no route exists. Reaching the
+target alone can hide a disconnected graph. `start(&"state")` jumps there directly. Calling `travel()` every tick with the state it is already in does not restart it.
 
 ### 3. Blend space: blend run direction by a 2D parameter
 
@@ -134,10 +136,13 @@ func pop_in(node: Control) -> void:
 
 ## Version notes
 
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+`AnimationNodeBlendSpace2D.triangles` was removed. Check triangle access
+through the methods on `AnimationNodeBlendSpace2D` when upgrading a custom editor.
+
 Last verified: 2026-11-30 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
 - New in 4.7: `Tween.tween_await()` with `AwaitTweener.set_timeout()`, and the Control
   `offset_transform_*` properties.
 - `Control.pivot_offset_ratio` (Pattern 4) exists since 4.6; before that, set

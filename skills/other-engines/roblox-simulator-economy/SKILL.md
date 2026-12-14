@@ -35,7 +35,7 @@ Lune (install it from `https://github.com/lune-org/lune/releases`; `lune --versi
    server connected, start play and fire the purchase handlers from `execute_luau` on the `Server`
    datamodel with valid ids, unknown ids, `0/0`, `math.huge` and negative values, then read
    `get_console_output` and the wallet. Purchases from two players, rebirth, and leave-and-rejoin
-   need Server & Clients: ask the user to run them and report balances before and after.
+   need Server & Clients. Compare balances before and after, or state which checks remain.
 
 ## Formulas
 
@@ -185,8 +185,9 @@ Script paths are relative to the skill directory.
 
 Last verified: 2026-11-30.
 
-- Scripts and tests pass under Lune 0.11.1 (13 tests); the worked example in
-  `references/formulas.md` was produced with 0.11.0 and matches 0.11.1 output.
+- Rechecked 2026-12-14 with Lune 0.11.2. All 13 tests passed and the default JSON
+  round trip produced a balance table. Luau 0.750 compiled all three scripts. The worked
+  example in `references/formulas.md` was produced with 0.11.0.
 - Paid random items policy, as summarized from the Creator Hub page and the Community Standards:
   - Show every outcome and its actual odds as percentages summing to exactly 100% before purchase.
     Long decimals may be rounded to four or more decimal places below the first non-zero digit,
@@ -209,4 +210,4 @@ Sources: `https://create.roblox.com/docs/production/monetization/paid-random-ite
 `https://create.roblox.com/docs/reference/engine/classes/PolicyService`,
 `https://create.roblox.com/docs/reference/engine/datatypes/Random`,
 `https://create.roblox.com/docs/assistant/skills`,
-`https://github.com/lune-org/lune/releases` (0.11.1, 2026-10-21).
+`https://github.com/lune-org/lune/releases` (0.11.2, 2026-11-30).

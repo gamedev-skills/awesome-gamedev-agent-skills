@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Visuals"
+  short_description: "Turn a look you describe into lighting and effects"
+  default_prompt: "Use $game-visuals to make this game feel like a rainy evening. Show me how it looks in motion and keep it playable on a phone."

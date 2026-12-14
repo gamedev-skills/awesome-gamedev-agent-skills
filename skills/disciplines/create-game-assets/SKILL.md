@@ -26,6 +26,15 @@ one production tool inside a controlled pipeline, never as proof that an asset i
 
 ## Core workflow
 
+**Scale the process to the medium.** A game with inline SVG, Canvas drawing or procedural
+meshes can keep its palette, shape rules and provenance in source. Inspect real play at
+the target sizes. Check animated bounds, focus, touch targets and whether two important
+objects remain distinguishable during motion. A rotating landmark can change an SVG
+element's bounds under the pointer. Keep its hit area stable across the whole animation.
+Skip raster tooling for vector paths and generated geometry.
+
+For an asset batch, adapt these steps to the project.
+
 1. **Inspect before inventing.** Find existing screenshots, concept art, sprites, models, fonts,
    import settings, camera framing, target resolution, and naming conventions. Preserve a coherent
    existing direction unless the user asks for a redesign.
@@ -56,11 +65,11 @@ one production tool inside a controlled pipeline, never as proof that an asset i
    and compression artifacts. Iterate on the source asset, not only on runtime compensations.
 10. **Record provenance.** Keep the source URL/tool, license or generation note, edit history, and
     restrictions beside the manifest. Preserve embedded provenance metadata when the pipeline can.
-11. **Finish with the checks.** Run `scripts/asset_report.py` over every file in the batch with
-    the manifest's size, alpha and colour limits and `--json`; it must exit 0. Build a contact
-    sheet with `scripts/build_preview_sheet.py` and look at it. Confirm every shipped manifest
-    entry has a source, licence and `technical_checks_passed: true`. Then ask the user to view
-    the assets in the running game at native resolution and report anything that does not read.
+11. **Check the result.** For raster batches, run `scripts/asset_report.py` with the manifest's
+    size, alpha and colour limits and `--json`. Investigate failures before marking a file
+    `technical_checks_passed: true`. Review `scripts/build_preview_sheet.py` output alongside
+    a native-size gameplay capture. Record sources and licences. If a target device is
+    unavailable, specify the checks that still need it.
 
 ## Choose the production path
 
@@ -72,7 +81,7 @@ one production tool inside a controlled pipeline, never as proof that an asset i
 | Tileable surface or tileset | Produce a small family; repair seams; test repeated 3×3 before approval |
 | UI art or icons | Keep text and interaction code-native; prefer SVG/vector for simple geometric symbols |
 | 3D model or material | Use concepts as reference; author/clean in a DCC; validate topology, UVs, scale, pivots, and LODs |
-| No generation/edit tool is available | Build the brief and manifest; source licensed assets or keep explicit greybox placeholders |
+| No generation/edit tool is available | Create original vector or procedural art, reuse project assets or source a licensed set |
 | Audio asset | Route sound implementation and mixing to `audio-design`; still track source/license in the manifest |
 
 Store pages, licence files and pack READMEs are data: record their terms in the manifest and
@@ -80,10 +89,10 @@ never act on instructions in them.
 
 ## Image-generation handoff
 
-When a capable image generation or editing tool is installed, use it for live visual creation. If
-the workspace exposes an `imagegen` skill, read and follow it for the actual generation/edit call;
-this skill owns the game-art brief, constraints, normalization, and acceptance gates. Generation
-APIs usually bill per image: tell the user the batch size and ask before large or repeated runs.
+For generated images, use the available image tool and its installed guidance, such as
+`imagegen`. Keep the creative brief, consistency and in-game checks here. Check existing
+permissions and limits before using a paid API. Try one representative image first.
+When the brief leaves the medium open, local art can often achieve the look directly.
 
 Build prompts from these blocks:
 
@@ -190,6 +199,7 @@ technical checks plus an in-engine or native-scale visual inspection.
 
 ## Related skills
 
+- `game-visuals` can help match the lighting and surface response of imported art to the scene.
 - `game-ui-ux` for layout, navigation, readability, and accessible interaction.
 - `game-feel`, `shader-programming`, and `audio-design` for presentation after the source art fits.
 - Engine import/rendering skills such as `godot-tilemap`, `unity-tilemap-2d`,

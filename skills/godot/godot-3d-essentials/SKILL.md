@@ -1,7 +1,7 @@
 ---
 name: godot-3d-essentials
 description: >
-  Godot 4.7 3D scene setup: Camera3D, lights, WorldEnvironment (sky, ambient, tonemap, fog),
+  Godot 4 3D scene setup: Camera3D, lights, WorldEnvironment (sky, ambient, tonemap, fog),
   StandardMaterial3D, GridMap and local vs global transforms, with a headless scene check. Use
   when a 3D scene renders black or washed out, a mesh is invisible, or a child rotates on the
   wrong axis. Not for spatial shaders (`godot-shaders`), bodies and raycasts (`godot-physics`) or
@@ -11,7 +11,7 @@ description: >
 # Godot 3D Essentials (4.x)
 
 Assemble a 3D scene that shows what it should in the running game: a current camera, real
-lights, an environment, materials and GridMap blockouts. Targets **Godot 4.7**; read
+lights, an environment, materials and GridMap blockouts. Targets **Godot 4.8**; read
 `config/features` and `rendering/renderer/rendering_method` in `project.godot` first,
 because Forward+, Mobile and Compatibility differ in what they draw.
 
@@ -124,6 +124,7 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 
 ## Related skills
 
+- `game-visuals` can help choose lighting and reflection techniques for the active renderer.
 - `camera-systems`: orbit, follow and first-person camera feel.
 - `godot-physics`: 3D bodies, CharacterBody3D, areas and raycasts.
 - `godot-shaders`: spatial shaders.
@@ -133,11 +134,14 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 
 ## Version notes
 
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+`Node3D` no longer calls `_enter_world` or `_exit_world`. Handle
+`NOTIFICATION_ENTER_WORLD` and `NOTIFICATION_EXIT_WORLD` in `_notification` instead.
+
 Last verified: 2026-11-30 against the Godot 4.7.2 class reference, renderer source and a
 4.7.2 headless and Movie Maker run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
 - `AreaLight3D` and the dedicated MeshLibrary editor are new in 4.7.
 - The AgX tonemapper exists since 4.4.
 - No-environment ambient: Forward+/Mobile fall back to the default clear colour

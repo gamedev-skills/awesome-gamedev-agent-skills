@@ -1,7 +1,7 @@
 ---
 name: godot-resources
 description: >
-  Godot 4.7 data-driven design with custom Resources: class_name and @export fields, .tres files,
+  Godot 4 data-driven design with custom Resources: class_name and @export fields, .tres files,
   shared references vs duplicate_deep(), uids and threaded loading. Use for items, stats or enemy
   configs as data, or when editing one enemy changes every enemy or a .tres stops loading. Not for
   save slots (`save-systems`) or the C# version (`godot-csharp`).
@@ -10,7 +10,7 @@ description: >
 # Godot Resources (4.x)
 
 Model game data as `Resource` objects saved as `.tres`/`.res`, share them safely, and
-load them without hitches. Targets **Godot 4.7** (see Version notes).
+load them without hitches. Targets **Godot 4.8** (see Version notes).
 
 ## When to use
 
@@ -156,6 +156,11 @@ func _initialize() -> void:
 - `unity-scriptableobjects` for the equivalent Unity pattern.
 
 ## Version notes
+
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+`ClassDB.can_instantiate` ignores global script classes. To discover registered
+`class_name` resources, use `ProjectSettings.get_global_class_list()` and check the script path.
 
 Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 

@@ -204,6 +204,22 @@ class TriggerEvalTests(unittest.TestCase):
         code, out, _ = self.run_cli("--judge-cmd", self.judge_cmd({}), "--limit", "3", "--json")
         self.assertEqual(json.loads(out)["summary"]["answered"], 3)
 
+    def test_focus_keeps_full_catalog_and_includes_near_misses_and_combinations(self) -> None:
+        self.write_evals(SAMPLE)
+        code, out, err = self.run_cli("--skill", "beta-skill", "--list", "--json")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([c["id"] for c in json.loads(out)],
+                         ["alpha-skill.s3", "alpha-skill.nm", "beta-skill.s1", "beta-skill.s2",
+                          "beta-skill.s3", "beta-skill.nm", "combo.01"])
+        # Fake judge requires alpha's description even if we only score beta.
+        code, out, err = self.run_cli("--judge-cmd", self.judge_cmd({}), "--skill", "beta-skill",
+                                      "--kind", "near-miss", "--limit", "1", "--json")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([item["id"] for item in json.loads(out)["results"]], ["alpha-skill.nm"])
+        code, out, _ = self.run_cli("--skill", "beta-skill", "--skill", "alpha-skill", "--list", "--json")
+        self.assertEqual(len(json.loads(out)), 9)
+        self.assertEqual(self.run_cli("--list", "--skill", "typo")[0], 2)
+
     def test_judge_run_on_older_checkout_warns_about_unknown_skills(self) -> None:
         extra = SAMPLE + [{"id": "combo.02", "prompt": "new", "expected": ["alpha-skill", "new-skill"], "kind": "combo"}]
         self.write_evals(extra)

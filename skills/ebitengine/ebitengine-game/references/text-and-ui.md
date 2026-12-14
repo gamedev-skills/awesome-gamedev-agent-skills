@@ -1,6 +1,6 @@
 # Text and UI
 
-API baseline: Ebitengine v2.10.6, package
+API baseline: Ebitengine v2.10.7, package
 `github.com/hajimehoshi/ebiten/v2/text/v2`. Snippets illustrate patterns to adapt;
 they are not a complete text-layout or localization library.
 The font examples use outline fonts. Keep a suitable existing bitmap font or
@@ -328,5 +328,5 @@ Collect these in an options scene and save them with the save data.
 Choose the relevant options from the game's supported inputs and intended audience;
 see the design-and-quality reference.
 
-Source contracts: [text layout and measurement](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/text/v2/text.go)
-and [font source and size behavior](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/text/v2/gotext.go).
+Source contracts: [text layout and measurement](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/text/v2/text.go)
+and [font source and size behavior](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/text/v2/gotext.go).
