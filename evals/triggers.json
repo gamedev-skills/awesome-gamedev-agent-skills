@@ -697,7 +697,7 @@
       "love2d-core"
     ],
     "kind": "should",
-    "notes": "should-trigger puzzle. sokoban + LÖVE"
+    "notes": "should-trigger puzzle. sokoban + L\u00d6VE"
   },
   {
     "id": "puzzle.s3",
@@ -3254,7 +3254,7 @@
     "prompt": "write unit tests for my openresty lua module",
     "expected": [],
     "kind": "none",
-    "notes": "Lua, not LÖVE/Defold"
+    "notes": "Lua, not L\u00d6VE/Defold"
   },
   {
     "id": "none.20",
@@ -3262,5 +3262,41 @@
     "expected": [],
     "kind": "none",
     "notes": "'level up'/'game studio' trap"
+  },
+  {
+    "id": "xbox-gdk.s1",
+    "prompt": "validate my MicrosoftGame.config and help me pack a PC GDK build with makepkg",
+    "expected": [
+      "xbox-gdk"
+    ],
+    "kind": "should",
+    "notes": "should-trigger xbox-gdk. MicrosoftGame.config and makepkg"
+  },
+  {
+    "id": "xbox-gdk.s2",
+    "prompt": "our Xbox build keeps failing with HRESULT 0x8015DC12 and PlayFab Economy v2 returns 401 when I send X-SecretKey",
+    "expected": [
+      "xbox-gdk"
+    ],
+    "kind": "should",
+    "notes": "should-trigger xbox-gdk. GDK HRESULT and PlayFab auth"
+  },
+  {
+    "id": "xbox-gdk.s3",
+    "prompt": "check my Partner Center sandbox and test accounts with the xbox CLI",
+    "expected": [
+      "xbox-gdk"
+    ],
+    "kind": "should",
+    "notes": "should-trigger xbox-gdk. xbox CLI"
+  },
+  {
+    "id": "xbox-gdk.nm",
+    "prompt": "upload my Windows build to Steam with steamcmd and set it live on a beta branch",
+    "expected": [
+      "steam-publish"
+    ],
+    "kind": "near-miss",
+    "notes": "near-miss for xbox-gdk. Steam publishing, not Xbox GDK"
   }
 ]

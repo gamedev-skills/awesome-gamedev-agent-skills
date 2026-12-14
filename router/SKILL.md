@@ -221,7 +221,8 @@ the engine skill together, then only the disciplines the request needs.
 `game-jam` (jam, 48-hour, Ludum Dare/GMTK, "what do we cut") · `prototype-fast` ("prototype
 this", "is this fun", greybox a mechanic) · `steam-publish` (SteamPipe uploads, depots, store
 review; `steam_appid.txt`) · `itch-publish` (itch.io, butler; `.itch.toml`) · `game-docs` (GDD,
-feature design note, sync the GDD; only when asked or an existing GDD). Steamworks SDK calls
+feature design note, sync the GDD; only when asked or an existing GDD) · `xbox-gdk`
+(`MicrosoftGame.config`, `%GameDK%`, `makepkg`, `xbox` CLI, GDK HRESULTs, PlayFab REST APIs). Steamworks SDK calls
 in game code (achievements, overlay, lobbies) have no skill: point to the engine binding
 (GodotSteam, Steamworks.NET or Facepunch.Steamworks, Online Subsystem Steam) and say so.
 

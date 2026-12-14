@@ -149,6 +149,7 @@ gives no detail.
 | `steam-publish` | publish on Steam, SteamPipe, depots, `app_build` `.vdf`, `steamcmd` upload, ContentBuilder, beta branch, SetLive, store review, Coming Soon, Steam Deck Verified, "Failed to get application info"; `steam_appid.txt` |
 | `itch-publish` | upload to itch, `butler push`, channels, HTML5 game downloads instead of playing, blank or 403 web build, "invalid target", `--userversion`; `.itch.toml` |
 | `game-docs` | GDD, game design doc, spec out / write up a feature, update or sync the GDD or design docs, record a design decision, split a GDD into features; an existing GDD (`GDD.md`, `features/*/design.md`). Only when asked for docs or a GDD already exists, never for a plain "make a game" |
+| `xbox-gdk` | ship on Xbox, `MicrosoftGame.config`, `%GameDK%`, `makepkg`, `wdapp`, `xberror`, `0x8015DC12`, `0x89240105`, `xbox` CLI, Partner Center sandbox, PlayFab `TitleId` / `X-EntityToken` / Economy v2 / MPS |
 
 ## Keyword traps with no owner
 

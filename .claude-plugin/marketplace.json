@@ -1,6 +1,8 @@
 {
   "name": "awesome-gamedev-agent-skills",
-  "owner": { "name": "gamedev-skills" },
+  "owner": {
+    "name": "gamedev-skills"
+  },
   "metadata": {
     "description": "Cross-engine game-development Agent Skills, grouped by engine, discipline, genre, and workflow."
   },
@@ -90,7 +92,8 @@
         "./skills/workflows/prototype-fast",
         "./skills/workflows/steam-publish",
         "./skills/workflows/itch-publish",
-        "./skills/workflows/game-docs"
+        "./skills/workflows/game-docs",
+        "./skills/workflows/xbox-gdk"
       ]
     },
     {
@@ -184,7 +187,7 @@
       "name": "other-engines",
       "source": "./",
       "strict": false,
-      "description": "Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.1, and Roblox skills (Luau, DataStores, UI, networking, characters, physics, Studio, simulator economy).",
+      "description": "Bevy 0.20, pygame-ce 2.5.8, L\u00d6VE 11.5, Defold 1.14.1, and Roblox skills (Luau, DataStores, UI, networking, characters, physics, Studio, simulator economy).",
       "skills": [
         "./skills/other-engines/bevy-ecs",
         "./skills/other-engines/pygame-core",
@@ -244,13 +247,14 @@
       "name": "workflows",
       "source": "./",
       "strict": false,
-      "description": "Process and shipping skills: game jam, fast prototyping, Steam, itch.io, game design docs.",
+      "description": "Process and shipping skills: game jam, fast prototyping, Steam, itch.io, game design docs, Xbox GDK & PlayFab.",
       "skills": [
         "./skills/workflows/game-jam",
         "./skills/workflows/prototype-fast",
         "./skills/workflows/steam-publish",
         "./skills/workflows/itch-publish",
-        "./skills/workflows/game-docs"
+        "./skills/workflows/game-docs",
+        "./skills/workflows/xbox-gdk"
       ]
     }
   ]
