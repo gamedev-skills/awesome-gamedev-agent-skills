@@ -1,111 +1,115 @@
 #!/usr/bin/env python3
-"""Build the six Game Loop starter archives and their checksums for a GitHub release."""
+"""Build the cross-agent project download from the checked-out commit."""
 
 import argparse
 import hashlib
+import io
+import json
+import stat
+import subprocess
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_DIRS = (".agents", ".claude")
+START_HERE = """Awesome GameDev Agent Skills
 
-# Only public distribution files go into the starter downloads. An explicit
-# manifest prevents editor state, credentials, local tests or build output sneaking in.
-STARTER_FILES = {
-    "game-loop": ("references/checkpoints.md", "references/direction.md", "references/playtesting.md",
-                  "references/ultra.md", "scripts/game_loop.py"),
-    "game-visuals": ("references/looks.md", "references/renderers.md"),
-    "web-game-playtest": ("references/browser-plans.md", "scripts/playtest.mjs"),
-}
-STARTER_PROJECTS = {
-    "codex": ("Codex", ".agents", "$game-loop"),
-    "claude-code": ("Claude Code", ".claude", "/game-loop"),
-}
+Open this folder in your AI coding agent and describe the game you want to make.
+You can start with a rough idea or talk through a design first.
 
-SKILL_DIRS = {
-    "game-loop": "workflows",
-    "game-visuals": "disciplines",
-    "web-game-playtest": "web-engines",
-}
+Keep the hidden folders with your project. They contain the library and its router.
+https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+"""
 
 
-def _archive_data(archive: zipfile.ZipFile, name: str, data: str | bytes) -> None:
+def _write(archive: zipfile.ZipFile, name: str, data: bytes) -> None:
     entry = zipfile.ZipInfo(name)
     entry.create_system = 3
     entry.external_attr = 0o100644 << 16
     archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
 
 
-def _archive_file(archive: zipfile.ZipFile, name: str, base: Path, rel: str) -> None:
-    path = base / rel
-    if path.resolve() != base.resolve() / rel or not path.resolve().is_relative_to(REPO_ROOT.resolve()):
-        raise ValueError(f"Refusing to package a link or external path: {path}")
-    data = path.read_bytes() if rel.endswith(".png") else path.read_text(encoding="utf-8")
-    _archive_data(archive, name, data)
+def _snapshot() -> bytes:
+    # Only distribute committed files. A local build, editor or credential file
+    # in a working skill directory must never slip into a release.
+    return subprocess.check_output(
+        ["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=zip",
+         "HEAD", "--", ".claude-plugin/marketplace.json",
+         "skills", "router", "LICENSE", "NOTICE", "scripts/game-starter/plugin.json",
+         "scripts/site/art/apple-touch-icon.png"],
+        cwd=REPO_ROOT,
+    )
 
 
-def starter_downloads(dest: Path) -> None:
-    """Build the standalone skills, plugin and project folders from one allowlist."""
+def _files(source: zipfile.ZipFile, bundle: str) -> dict[str, bytes]:
+    """Use the same bundle membership as the installer, including the router."""
+    manifest = json.loads(source.read(".claude-plugin/marketplace.json"))
+    plugin, = (item for item in manifest["plugins"] if item["name"] == bundle)
+    roots = {root.removeprefix("./") for root in plugin["skills"]}
+    files = {name: source.read(name) for name in ("LICENSE", "NOTICE")}
+    seen = set()
+    for entry in source.infolist():
+        if entry.is_dir():
+            continue
+        path = PurePosixPath(entry.filename)
+        if path.is_absolute() or ".." in path.parts or "\\" in entry.filename or ":" in entry.filename:
+            raise ValueError(f"Invalid archive path: {entry.filename}")
+        root = path.parts[:1] if path.parts[0] == "router" else path.parts[:3]
+        if "/".join(root) not in roots:
+            continue
+        rel = path.parts[len(root):]
+        if not rel or rel[0] not in {"SKILL.md", "agents", "scripts", "assets", "references"}:
+            continue
+        if stat.S_ISLNK(entry.external_attr >> 16):
+            raise ValueError(f"Refusing to package a link: {path}")
+        target = "/".join(("skills", root[-1], *rel))
+        if target in files:
+            raise ValueError(f"Duplicate skill file: {target}")
+        files[target] = source.read(entry)
+        if rel == ("SKILL.md",):
+            seen.add("/".join(root))
+    if seen != roots or not seen:
+        raise ValueError(f"Missing skill directories: {sorted(roots - seen)}")
+    return files
+
+
+def starter_downloads(dest: Path, *, plugin: bool = False) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     if any(dest.iterdir()):
         raise ValueError("Choose a new or empty output directory.")
-    with zipfile.ZipFile(dest / "game-starter-plugin.zip", "x") as plugin:
-        _archive_file(plugin, "plugin.json", REPO_ROOT / "scripts/game-starter", "plugin.json")
-        _archive_file(plugin, "assets/icon.png", REPO_ROOT / "scripts/site/art", "apple-touch-icon.png")
-        for rel in ("LICENSE", "NOTICE"):
-            _archive_file(plugin, rel, REPO_ROOT, rel)
-        for name, files in STARTER_FILES.items():
-            root = REPO_ROOT / "skills" / SKILL_DIRS[name] / name
-            with zipfile.ZipFile(dest / f"{name}.zip", "x") as archive:
-                for rel in ("SKILL.md", "agents/openai.yaml", *files):
-                    _archive_file(archive, f"{name}/{rel}", root, rel)
-                    _archive_file(plugin, f"skills/{name}/{rel}", root, rel)
-                for rel in ("LICENSE", "NOTICE"):
-                    _archive_file(archive, f"{name}/{rel}", REPO_ROOT, rel)
+    with zipfile.ZipFile(io.BytesIO(_snapshot())) as source:
+        files = _files(source, "game-starter" if plugin else "gamedev")
+        if plugin:
+            files["plugin.json"] = source.read("scripts/game-starter/plugin.json")
+            files["assets/icon.png"] = source.read("scripts/site/art/apple-touch-icon.png")
 
-    # Copy the same skill bytes to the host's project path. No global configuration.
-    with zipfile.ZipFile(dest / "game-starter-plugin.zip") as plugin:
-        for slug, (app, folder, command) in STARTER_PROJECTS.items():
-            with zipfile.ZipFile(dest / f"my-game-{slug}.zip", "x") as project:
-                _archive_data(project, "My Game/Start here.txt", f"""Make your first game with {app}
+    if plugin:
+        filename = "game-starter-plugin.zip"
+    else:
+        filename = "gamedev-skills.zip"
+        # No symlinks: common ZIP extractors on Windows cannot preserve them.
+        files = {f"My Game/{directory}/{rel}": data
+                 for directory in PROJECT_DIRS for rel, data in files.items()}
+        files["My Game/Start here.txt"] = START_HERE.encode()
 
-1. Open the My Game folder containing this note in {app}.
-2. Say "Make me a game." Or tell the agent what you want to play.
-
-Try "Make me a downhill racer in a seaside town. I want to race my
-best time and restart instantly. You choose the engine, art and music.
-Play it, tune the steering and give me a build I can open."
-
-Arcade is the default, with up to eight improvement passes. To start small,
-say "Use Quick Play. Stop after two improvements." You can set a time limit too.
-
-To pick Game Loop directly, start your prompt with {command}.
-If it is missing, unzip the whole folder and reopen it in {app}.
-Game Loop, Game Visuals and Web Game Playtest live in {folder}/skills here.
-That folder may be hidden. You can rename My Game or move it as a whole.
-
-You need {app} to use these skills. Your usual account limits apply.
-Automatic browser tests need a browser, Node.js and Playwright.
-""")
-                for rel in plugin.namelist():
-                    if rel.startswith("skills/") or rel in ("LICENSE", "NOTICE"):
-                        _archive_data(project, f"My Game/{folder}/{rel}", plugin.read(rel))
-
-    checksums = "".join(
-        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
-        for path in sorted(dest.glob("*.zip"))
-    )
-    (dest / "SHA256SUMS.txt").write_text(checksums, encoding="ascii", newline="\n")
+    path = dest / filename
+    with zipfile.ZipFile(path, "x") as archive:
+        for name, data in sorted(files.items()):
+            _write(archive, name, data)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    (dest / "SHA256SUMS.txt").write_text(f"{digest}  {filename}\n", encoding="ascii", newline="\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="New or empty output directory")
+    parser.add_argument("--plugin", action="store_true", help="Build only the portable plugin for development")
     args = parser.parse_args()
     try:
-        starter_downloads(args.out)
-    except (OSError, ValueError) as exc:
+        starter_downloads(args.out, plugin=args.plugin)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
-    print(f"Game Loop starter archives written to {args.out}")
+    print(f"Archive and checksum written to {args.out}")
 
 
 if __name__ == "__main__":

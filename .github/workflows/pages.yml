@@ -7,6 +7,9 @@ on:
       - 'skills/**'
       - 'router/**'
       - 'scripts/generate-site.py'
+      - 'scripts/package-game-loop.py'
+      - 'LICENSE'
+      - 'NOTICE'
       - 'scripts/check-site.py'
       - 'scripts/site/**'
       - 'docs/VERSION-SUPPORT.md'
@@ -40,6 +43,9 @@ jobs:
 
       - name: Generate pages from SKILL.md frontmatter
         run: python scripts/generate-site.py --base-url "${{ steps.pages.outputs.base_url }}"
+
+      - name: Build the project download
+        run: python scripts/package-game-loop.py --out _site/downloads
 
       - name: Check generated pages
         run: python scripts/check-site.py _site "${{ steps.pages.outputs.base_url }}"

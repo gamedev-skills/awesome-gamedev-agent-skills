@@ -3,6 +3,14 @@
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- The [quick start](README.md#quick-start) installs the full library and router for
+  the current project. A single [project download](docs/INSTALLATION.md#new-project-no-terminal)
+  includes the same skills for apps that read project folders.
+
 ## [3.0.0] — Game Loop
 
 **Make a game from a prompt.** Tell your coding agent what you want to play.

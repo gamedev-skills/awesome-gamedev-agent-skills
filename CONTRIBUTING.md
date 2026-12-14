@@ -121,12 +121,16 @@ Run `npm ci --ignore-scripts`, `npx playwright install chromium` and `npm test` 
 `tests/web/` with Node.js 24. For local engine test settings and the scope of each
 check, see [Game Loop verification](evals/GAME-LOOP.md).
 
-To prepare GitHub release downloads, run `python scripts/package-game-loop.py --out dist/game-loop`
-from the repository root with a new or empty output directory. The script packages three
-skills, two project folders and a portable plugin, then writes `SHA256SUMS.txt`.
-Keep `STARTER_FILES` in sync with new resources and run the packaging tests.
-The [portable plugin manifest](scripts/game-starter/plugin.json) and the Claude Code
-`game-starter` bundle describe the same three skills.
+To build the [project download](docs/INSTALLATION.md#new-project-no-terminal), run
+`python scripts/package-game-loop.py --out dist/game` from a Git checkout.
+Use a new or empty folder. The script reads the full marketplace bundle from
+`HEAD` and writes `gamedev-skills.zip` and `SHA256SUMS.txt`. The Pages build publishes
+both files. The two hidden folders in **My Game** let different agents discover
+the same library without requiring symlinks.
+
+Run `python -m unittest tests.test_package_game_loop` to compare the package with
+the checkout. For development of the [portable plugin](scripts/game-starter/plugin.json)
+only, pass `--plugin` and choose a separate output folder.
 
 Background reading: Anthropic's
 [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).

@@ -2,50 +2,40 @@
 
 ## Make a game
 
-Start with [Game Loop](../README.md#game-loop). Describe what you want to play or just say
-“Make me a game.” To have the agent playtest and improve the result, choose an app
-that can launch the game in your workspace.
+Run this in the folder where you want to work. You can also give the command to
+your coding agent. The [skills CLI](https://github.com/vercel-labs/skills) needs
+Node.js 22.20 or later.
 
-**Pick one installation method.** Game Loop works by itself. The starter adds
-[Game Visuals](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/game-visuals.zip)
-for lighting and effects and [Web Game Playtest](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/web-game-playtest.zip)
-for browser checks. The runner can use an existing Playwright installation. The skills
-do not subscribe to a service or install a game engine.
+```bash
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+```
+
+The installer detects your coding agents and adds **82 skills and the router** to
+this project. Omit `-y` to choose individual skills or review updates before
+replacing matching files.
+
+Open the folder in your agent. Describe a game you’d like to play, or ask for a
+change to an existing project. [Game Loop](../README.md#game-loop) can take an
+idea through playable builds and playtests. To try the controls, your agent
+needs access to a browser, an editor or another way to run the game.
 
 ### New project, no terminal
 
-1. Download the folder for [Codex](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/my-game-codex.zip)
-   or [Claude Code](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/my-game-claude-code.zip).
-2. Unzip it. Open the **My Game** folder containing `Start here.txt` in that app.
-3. Say **“Make me a game. Surprise me and give me one file I can open.”**
+[Download the project folder](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/downloads/gamedev-skills.zip).
+Unzip it and open **My Game** in your coding agent. Keep the hidden folders inside.
+The download contains the same library and router as the command above.
 
-You can rename the folder. Keep the hidden [`.agents/skills`](https://learn.chatgpt.com/docs/build-skills)
-or [`.claude/skills`](https://code.claude.com/docs/en/skills) directory inside it.
-The three skills apply to this project only. To remove them, remove those three skill
-directories. Keep the files your agent made.
+The folder works in apps that read `.agents/skills/` or `.claude/skills/`.
+For a different location, [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills)
+and copy the contents of one skills folder there.
 
 ### Other ways to start
 
-| Your tool | How to start |
-|---|---|
-| [Claude](#claudeai) | [Download Game Loop](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/game-loop.zip), upload the ZIP under **Customize → Skills** and enable it. |
-| Claude Code 2.1.275+ | In a session, run `/plugin install game-starter --marketplace gamedev-skills/awesome-gamedev-agent-skills`. Then try `/game-starter:game-loop make me a game`. |
-| Codex CLI or IDE | Run the starter command below in your project. Type `$game-loop`, or just ask for a game. |
-| ChatGPT desktop | In a local coding project, install the starter for Codex. Check **Skills** for Game Loop, or use `@` to select it where available. |
-| ChatGPT on web or mobile | Describe your game in chat. Local Codex installs stay on that computer. A distributed plugin needs to be available in your workspace. |
-
-The skills CLI uses Node.js 22.20 or later. `-y` accepts the CLI's selections. Remove it
-for a guided install. For Claude Code without the plugin, use `-a claude-code` and
-invoke `/game-loop`. To install for both, pass both `-a` flags.
-
-```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill game-loop game-visuals web-game-playtest -a codex -y
-```
-
-Open the folder and say **“Make me a game. Surprise me. Give me one file I can open.”**
-If a new skill is missing, check the project directory and restart the agent. With the full
-Claude Code plugin use `/gamedev:game-loop`. See [OpenAI's skills guide](https://learn.chatgpt.com/docs/build-skills)
-and [Claude Code's plugin guide](https://code.claude.com/docs/en/discover-plugins).
+- [Choose individual skills](#universal-installer-any-agent) for an existing project.
+- [Install manually](#install-folders-by-hand) or use your agent’s native plugin support below.
+- [Upload a skill to Claude](#claudeai) if you use it on the web. Each upload contains one skill folder.
+- In a chat without project access, you can still [use the example as a brief](../README.md#game-loop).
+  The chat can use the tools available in that session.
 
 ## Long sessions
 
@@ -67,14 +57,6 @@ limit if you're unsure. An art request like “ultra HD” only changes the look
   the journal location. Keep the game files, too. If you enabled snapshots for a
   single-file game, the agent can recover its best build to a new file.
 
-### Portable plugin for developers
-
-[Download the starter plugin](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/download/v3.0.0/game-starter-plugin.zip)
-to inspect or test a skills-only [Agent Plugins package](https://developers.openai.com/plugins/build/plugins).
-It contains `plugin.json`, an icon, all three skills, the license and attribution. Use the
-individual skill ZIPs for Claude uploads. This download does not install a plugin into
-an online ChatGPT account or imply a public directory listing.
-
 ## Install folders by hand
 
 Skills are stored here as:
@@ -90,8 +72,7 @@ across this repository, so installing every skill into one flat directory is saf
 
 **For the full catalog, include the [router](../router).** Copy the `router` folder
 into the same skills directory as the other folders. For example, use
-`cp -R router .claude/skills/` after creating `.claude/skills/`. Game Loop and the
-starter work on their own.
+`cp -R router .claude/skills/` after creating `.claude/skills/`. Individual skills also work on their own.
 
 The examples below use POSIX shell from the repository root. On Windows, this
 PowerShell example copies a Godot skill and the router into the current project.
@@ -105,65 +86,45 @@ Copy-Item -LiteralPath skills/godot/godot-tilemap,router -Destination .claude/sk
 
 ## Universal installer (any agent)
 
-The [`skills` CLI](https://www.npmjs.com/package/skills) is the package manager for the Agent
-Skills ecosystem. It detects the agents installed on your machine and installs the skills you select
-from the router and 82 skills into each one's skills directory — no clone required. It needs Node.js 22.20
-or later. Interactive runs ask which skills and agents to use; by default each skill is stored
-once in `.agents/skills/` and symlinked into each other agent's directory (add `--copy` for
-independent copies, `-y` to skip the prompts):
+The [installer](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
+can also show the catalog, target an agent or install just one skill.
 
 ```bash
-# install into whatever agent(s) you have
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
-
-# preview the skill list without installing anything
+# Preview the catalog
 npx skills add gamedev-skills/awesome-gamedev-agent-skills --list
 
-# target one agent · install globally for all projects · grab a subset
+# Choose a skill
+npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill game-feel
+
+# Target one agent
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -g
-npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill godot-tilemap platformer
 ```
 
-Companions: `npx skills list` (what's installed), `npx skills check` (look for updates),
-`npx skills update` (pull latest), and `npx skills remove` (uninstall). This is the recommended
-path for Cursor, Windsurf, Codex, Gemini CLI, GitHub Copilot, Kiro, and most other agents. For
-Cline, check that the skills appear afterwards: the CLI writes Cline installs to `.agents/skills/`,
-which Cline's own docs do not list (see [Cline](#cursor--windsurf--cline-native-skills) below).
-The sections below cover each agent's native or manual route if you'd rather not use the CLI.
+By default, the CLI uses a shared project folder and links it to agent-specific
+directories where needed. Use `--copy` for independent copies or `-g` to install
+across projects. Check the result with `npx skills list`. If a skill is missing,
+reopen the project and [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills).
 
-## Claude Code (plugin — recommended)
+## Claude Code plugin
 
-This repo is a Claude Code plugin marketplace (see [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json)),
-so you can install it without cloning or copying files. On Claude Code 2.1.275 or later,
-one command adds the marketplace and enables just the three starter skills.
+This repository also works as a [Claude Code marketplace](../.claude-plugin/marketplace.json).
+To install the full library and router with the native plugin on Claude Code 2.1.275 or later, run
 
 ```bash
-claude plugin install game-starter --marketplace gamedev-skills/awesome-gamedev-agent-skills
+claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
 ```
 
-Claude Code can cache the whole repository on disk. The [marketplace entry](https://code.claude.com/docs/en/plugins/manifest-reference#how-entry-fields-combine-with-pluginjson)
-selects which skills load. On versions with `plugin details`, verify the three names and
-check the estimated context cost locally.
+If you already installed the library with the skills CLI, you can skip this.
+Installing both can cause duplicate entries.
 
-```bash
-claude plugin details game-starter@awesome-gamedev-agent-skills
-```
-
-For earlier versions or a different bundle, add the marketplace once.
+For earlier versions, add the marketplace first.
 
 ```bash
 claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
-```
-
-For the starter use `claude plugin install game-starter@awesome-gamedev-agent-skills`.
-For all 82 skills plus the router use the full plugin.
-
-```bash
 claude plugin install gamedev@awesome-gamedev-agent-skills
 ```
 
-Or install just what you use (each engine and category is its own plugin):
+For a smaller install, choose a bundle. Each engine and category has its own plugin.
 
 ```bash
 claude plugin install router@awesome-gamedev-agent-skills        # routes among installed skills
@@ -185,7 +146,7 @@ them in the project's settings and share them with your team. To pick up a new r
 **Many skills installed?** Claude Code fits the list of skill descriptions into 1% of
 the context window by default. If space runs out it can drop descriptions for less
 frequently used skills. Where available, run `/skill-doctor` to see usage and context
-cost. For a smaller install, try the starter or `router` plus your engine bundle.
+cost. For a smaller install, use `router` and your engine bundle.
 For a larger list, see [Claude Code's skill budget](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
 and the `skillListingBudgetFraction` setting.
 
