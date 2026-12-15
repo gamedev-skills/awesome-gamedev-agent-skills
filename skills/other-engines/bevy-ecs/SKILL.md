@@ -43,9 +43,8 @@ this skill; AI and generation algorithms go to `game-ai` / `procedural-gen`.
 5. **Verify.** Run `cargo check`, then `cargo test` with a headless `App` test (pattern
    below) for each rule you changed, then `cargo run` and read the first panic: Bevy
    reports conflicting system parameters when a schedule first runs, with an error code
-   and a link. Report which of these you ran; a clean `cargo check` proves only that it
-   compiles. When the change is visual, ask the user to run the game and report what they
-   see.
+   and a link. For visual changes, inspect the running game or a capture from the target
+   build. Report what you verified. Compilation alone cannot check a rendered scene.
 
 ## Patterns
 

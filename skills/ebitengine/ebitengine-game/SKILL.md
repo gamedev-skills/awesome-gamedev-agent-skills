@@ -13,7 +13,7 @@ Deliver a game that is understandable, responsive and complete at the requested 
 scaffold, a clean build or a good screenshot alone is not a finished game. For a focused
 fix, keep the project's design and touch only the affected behaviour.
 
-The bundled starter targets **Ebitengine v2.10.6 / Go 1.25+**. Keep an existing project's
+The bundled starter targets **Ebitengine v2.10.7 / Go 1.25+**. Keep an existing project's
 versions unless an upgrade is needed and authorized, and check the pinned version's API
 before using newer or experimental APIs. Only the bundled scripts and starter are tested
 deliverables; reference snippets are patterns to adapt.
@@ -40,10 +40,9 @@ deliverables; reference snippets are patterns to adapt.
    interactions, pair each image with the game state at the same tick
    ([Playtest diagnostics](references/playtest-diagnostics.md)).
 5. **Hand off.** Give launch/build instructions, actual artifact paths and asset licences.
-   State what was run and observed and what was not. A scripted demo cannot judge control
-   feel and a null audio sink cannot judge sound, so ask the user to play a session and
-   report on feel, audio and difficulty. Publishing, purchases and uploads are separate
-   actions that need the user's go-ahead.
+   Pair scripted routes with real input when possible. Record frame timing or audio on
+   a supported device for changes to feel or mix. Identify hardware checks a headless run
+   cannot cover. Seek permission for publishing, purchases and uploads.
 
 ## Starting a project
 
@@ -225,16 +224,16 @@ project's pinned version: they track the next release.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Last verified 2026-12-14. The starter targets v2.10.7 with Go 1.25+.
+Ran `go mod tidy`, `go test ./...`, `go vet ./...` and Windows and JS/WASM builds
+using Go 1.27.5. The v2.10.6 starter was also tested with Go 1.25.0 and Xvfb.
 
-- Ebitengine v2.10.6 (2026-11-07) is the latest stable release; v2.11.0-alpha exists. v2.10.6
-  changes only the internal tick clock (the stutter fix, issue 4015) and the PureGo
-  dependency, so the v2.10.5 API notes in the references carry over unchanged.
-- Ebitengine v2.10 needs Go 1.25 or later (`go 1.25.0` in its `go.mod`).
-- The starter was generated with `new_game.py` (default `--ebiten v2.10.6`), then
-  `go mod tidy`, `go vet`, `go test ./world/...`, the checker, native, Windows and WASM
-  builds and the Xvfb capture above were run with Go 1.25.0.
+- v2.10.7 fixes image operations such as `WritePixels` waiting for a refresh when called
+  from another goroutine and a lost first keystroke during macOS IME composition.
+- v2.10.6 fixed the internal tick clock stutter after long frames (issue 4015).
+
 - Sources: [Go module proxy](https://proxy.golang.org/github.com/hajimehoshi/ebiten/v2/@latest),
+  [v2.10.7 release](https://github.com/hajimehoshi/ebiten/releases/tag/v2.10.7),
   [v2.10 release notes](https://ebitengine.org/en/documents/2.10.html),
   [v2.10.5...v2.10.6 diff](https://github.com/hajimehoshi/ebiten/compare/v2.10.5...v2.10.6),
   [issue 4015](https://github.com/hajimehoshi/ebiten/issues/4015),

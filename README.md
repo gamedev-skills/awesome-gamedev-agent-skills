@@ -1,70 +1,71 @@
 <!-- markdownlint-disable MD033 MD041 -->
 
+<a href="#game-loop">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 83 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
+  </picture>
+</a>
+
 # awesome-gamedev-agent-skills
 
-<p align="center">
-  <img src="docs/assets/awesome-gamedev-agent-skills-banner.png" width="820"
-       alt="awesome-gamedev-agent-skills — game-dev skills for AI coding agents. 80 skills and a router across 12 engines, including an art-direction and asset-production workflow.">
-</p>
+**Make games with your AI coding agent.** Describe a whole game or just how a jump should
+feel. The [router](#how-the-router-picks-skills) picks what your project needs from
+[83 skills across 12 engines](#catalog): Godot, Unity, Unreal, Bevy, Phaser, three.js,
+Roblox and more. The skills work in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI
+and [other agents](#agent-compatibility).
 
-**Make games with your AI coding agent, in the engine you already use.** 80 skills for 12
-engines: say what you're building, and a router loads the right 2 or 3 skills before your agent
-writes code.
+**[Game Loop](#game-loop) is new in 3.0.** Start with a rough idea. Your agent can
+choose an engine, build a playable game and refine it through playtests. In an
+existing project, it keeps your engine and version.
+
+Run this in your project folder or give it to your coding agent.
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
-Open-source game development skills for AI coding agents. Created by [Abhishek Barali](https://github.com/AbhishekBarali).
+[Quick start](#quick-start) · [How Game Loop works](#game-loop) ·
+[Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
+[Start without a terminal](docs/INSTALLATION.md#new-project-no-terminal)
+
+Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 
 [![Latest release](https://img.shields.io/github/v/release/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/latest)
 [![skills.sh installs](https://skills.sh/b/gamedev-skills/awesome-gamedev-agent-skills)](https://skills.sh/gamedev-skills/awesome-gamedev-agent-skills)
-[![Engines checked](https://img.shields.io/badge/engines%20checked-2026--11--11-brightgreen)](docs/VERSION-SUPPORT.md)
+[![Engines checked](https://img.shields.io/badge/engines%20checked-2026--12--14-brightgreen)](docs/VERSION-SUPPORT.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-80%20%2B%20router-brightgreen)](skills/)
+[![Skills](https://img.shields.io/badge/skills-83%20%2B%20router-brightgreen)](skills/)
 [![Format](https://img.shields.io/badge/format-Agent%20Skills-informational)](docs/SKILL-FORMAT.md)
 [![Last commit](https://img.shields.io/github/last-commit/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/commits/main)
 [![Sponsor](https://img.shields.io/badge/sponsor-this%20project-ea4aaa)](#sponsors)
 
-[Agent Skills](docs/SKILL-FORMAT.md) are small capability files an AI agent loads only when it
-needs them. This repo gives your agent **80 game-dev skills** and a **router** that picks the
-right ones for you. You describe what you're building; the agent loads the matching engine and
-task skills before it writes code.
-
-- **Cross-engine.** Godot, Unity, Unreal, Ebitengine, Phaser, PixiJS, three.js, Bevy, pygame, LÖVE, Defold, Roblox.
-- **You don't pick skills.** The router detects your engine and task and loads only what fits.
-- **Art direction, not one-off generations.** The asset workflow locks a visual target, builds
-  families, normalizes outputs deterministically, and checks them inside the game.
-- **Checked on the real engines.** Every skill is written from official engine docs and pinned to
-  a current release (Godot 4.7.2, Unity 6.3 LTS, Unreal 5.8, Phaser 4.2.1, three.js r187 and
-  more, checked 2026-11-11). Code examples were run or compiled on the real toolchains for 10 of
-  the 12 engines, and in 366 blind test prompts the right skill loaded for 98.7% of the requests
-  that needed one. [Results, method and limits](evals/RESULTS.md) ·
-  [version support](docs/VERSION-SUPPORT.md).
+[Version guide](docs/VERSION-SUPPORT.md) · [How the router picks skills](#how-the-router-picks-skills)
 
 ## Sponsors
 
-<!-- Two sponsors per row. Banners are 960x480 PNGs in docs/assets/sponsors/. -->
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://www.infistar.cc/register?aff=59SNHZD6&amp;ref_source=link">
-        <img src="docs/assets/sponsors/infistar.png" width="380"
-             alt="Infistar: one API key for Claude, GPT, Gemini, Grok, DeepSeek and more">
-      </a>
-      <br>
-      <sub>Sponsored · <a href="https://www.infistar.cc/register?aff=59SNHZD6&amp;ref_source=link">Infistar</a></sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">
-        <img src="docs/assets/sponsors/your-product-here.svg" width="380"
-             alt="Your product here: monthly sponsor slot">
-      </a>
-      <br>
-      <sub>Open slot · <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">Become a sponsor</a></sub>
-    </td>
-  </tr>
-</table>
+<!-- Featured sponsor first: one full-width banner (2:1 PNG, shown at width 820), not side by side
+     with anything. Below it, centred: one open slot (your-product-here.svg, shown at width 640)
+     linking to the sponsor email. When standard sponsors sign, they go in a two-per-row table of
+     960x480 PNGs shown at width 380, and the open slot moves into that table. All banners live in
+     docs/assets/sponsors/. -->
+<p align="center">
+  <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">
+    <img src="docs/assets/sponsors/mable.png" width="820"
+         alt="Made a game? Publish on Mable and get players. Mable MCP: assets, publishing, players and analytics.">
+  </a>
+  <br>
+  <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">Mable</a></sub>
+</p>
+
+<p align="center">
+  <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">
+    <img src="docs/assets/sponsors/your-product-here.svg" width="640"
+         alt="Your product here: open monthly sponsor slot">
+  </a>
+  <br>
+  <sub>Open slot · <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">Become a sponsor</a></sub>
+</p>
 
 Want to reach game developers who build with AI coding agents? Email
 [abhishekbarali6969@gmail.com](mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills).
@@ -74,6 +75,7 @@ skills the router picks.
 ## Contents
 
 - [Quick start](#quick-start)
+- [Game Loop](#game-loop)
 - [What you can ask](#what-you-can-ask)
 - [How the router picks skills](#how-the-router-picks-skills)
 - [Catalog](#catalog)
@@ -82,99 +84,152 @@ skills the router picks.
 
 ## Quick start
 
-**One command, any agent.** The [`skills`](https://www.npmjs.com/package/skills) CLI detects the
-coding agent you already use and installs the router plus all 80 skills into the right place:
+The [install command](#awesome-gamedev-agent-skills) adds the library and
+router to your project. Open the folder in your agent and describe what you want.
 
-```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
-```
+**Starting from scratch?**
 
-Add `--list` to preview first, `-g` to install for every project, or `-a <agent>` to target a
-specific tool (`-a cursor`, `-a claude-code`, `-a gemini-cli`, …). The CLI needs Node.js 22.20 or
-later. The same `SKILL.md` files load
-natively in Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, GitHub Copilot, Kiro, and
-[dozens more](docs/COMPATIBILITY.md) — there's nothing to convert.
+> I want a platformer where I can jump between the shadows of moving clouds.
+> You decide how it works.
 
-**Claude Code plugin (alternative).** This repo is also a Claude Code plugin marketplace, so you
-can install it with Claude's own commands:
+**Already building something?**
 
-```bash
-claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
-claude plugin install gamedev@awesome-gamedev-agent-skills
-```
+> My jump feels right on the way up. I want a faster fall and a little puff
+> of dust when I land.
 
-Building in only one engine? Install a smaller bundle — `router` plus your engine:
+The first idea gives [Game Loop](#game-loop) room to experiment. For the second,
+the agent can use [game feel](skills/disciplines/game-feel/SKILL.md) and your
+engine’s movement tools to adjust the landing without changing the ascent.
 
-```bash
-claude plugin install router@awesome-gamedev-agent-skills
-claude plugin install godot@awesome-gamedev-agent-skills    # or: unity · unreal · ebitengine · web-engines · other-engines
-```
+[Installation guide](docs/INSTALLATION.md) · [Supported agents](docs/COMPATIBILITY.md)
 
-**Install tip.** If your agent already has many skills, install the router and your engine's
-bundle instead of everything. Agents list every skill's description within a size limit, and
-past that limit some descriptions are cut, which makes the right skill harder to pick. In Claude
-Code the limit is 1% of the context window; raise it with the `skillListingBudgetFraction`
-setting (for example `0.02`) or set a character count with the `SLASH_COMMAND_TOOL_CHAR_BUDGET`
-environment variable ([Claude Code skills docs](https://code.claude.com/docs/en/skills)).
+## Game Loop
 
-Prefer to copy the files by hand, or want the exact per-tool paths? See
-**[`docs/INSTALLATION.md`](docs/INSTALLATION.md)**.
+> Make me a downhill racer in a seaside town. I play on PC with a controller.
+>
+> Put me in a little yellow hatchback. I want to drift around hairpins and race
+> the ghost of my best run. Give me a shortcut through the market that saves a
+> second if I nail it. If I lose by half a second, let me restart with one button.
+>
+> You pick the engine, art style and music. Play it, tune the steering until I can
+> catch a slide, then give me a build I can open.
 
-Want to read the catalog as web pages instead? Every skill, engine group, and per-agent install
-path is browsable at
-**[gamedev-skills.github.io/awesome-gamedev-agent-skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/)**,
-generated straight from the `SKILL.md` files in this repo.
+![Downhill racing game mockup. A yellow hatchback enters a left turn at 108 km/h. The map shows the next hairpins.](docs/assets/game-loop-concept.jpg)
 
-Then just talk to your agent — see below.
+*Gameplay mockup · Checkpoint 3 of 6. You’re 0.42 seconds ahead of your best run.*
+
+### How Game Loop works
+
+**If riding the barrier is faster than a clean drift, why learn to drift?**
+
+That’s a question [Game Loop](skills/workflows/game-loop/SKILL.md) can answer
+by replaying the same corner. Here’s how the agent could approach this prompt.
+
+1. **Choose an engine.** The agent checks which tools it can run, then picks one
+   that fits a 3D track, a PC build and [controller input](skills/disciplines/input-systems/SKILL.md).
+2. **Build one timed descent.** It sets up the car, camera, checkpoints and instant
+   restart. It saves the fastest run so you have a ghost to chase.
+3. **Race the corner three ways.** It brakes early, drifts through the bend, then
+   rides the wall. It compares exit speeds and split times, tunes the grip and
+   checks that a good line pays off without making a late turn impossible to save.
+4. **Try to break the race.** Can the shortcut skip a checkpoint? Does restarting
+   erase the best time? The agent fixes what it finds, replays the better build
+   from a fresh start and hands it over with the controls and what it tested.
+
+You can direct the details in your own words. **“I want to hear when the tires
+start to slip”** gives the agent a cue for [sound design](skills/disciplines/audio-design/SKILL.md).
+**“Make the sun glint off the back window as I turn”** points
+[Game Visuals](skills/disciplines/game-visuals/SKILL.md) toward moving reflections.
+
+<details>
+<summary>Two more game prompts</summary>
+
+**Lunar rescue** — I’ve got 32% oxygen left and the airlock is 46 meters away.
+I can hear another explorer on the radio. Give me just enough air to turn back
+for them if I’m clever with my jumps. Let me hear my breathing change.
+
+**Rooftop courier** — I have until the last lantern goes out to deliver a letter.
+Each roof crumbles behind me. Give me one button to jump and a second tap to
+dash. Place the coins so I can read the fastest route without slowing down.
+
+</details>
+
+### How far should it go?
+
+A pass is one improvement the agent tries and checks after the first playable build.
+Pick a setting or give a limit in your own words.
+
+| Effort | Improvement passes | What to spend them on |
+|---|---|---|
+| **Quick Play** | Up to 3 | Get the controls and retry right. |
+| **Arcade** (default) | Up to 8 | Tune the challenge, art and sound. |
+| **Overdrive** | Up to 16 | Compare routes, camera angles and pacing. |
+| **Insane** | Up to 32 | Refine late play and performance in demanding scenes. |
+| **Ultra** | No fixed count | Work across playable milestones and resume from checkpoints. |
+
+> Use Game Loop on my racing game. Make the last hairpin easier to read without
+> changing the controls. Keep my times and save files. Stop after four passes or
+> one hour, whichever comes first.
+
+Your limits come first. “Ultra graphics” describes the look. **Ultra effort** opts
+into longer work and can use substantially more tokens. Your app controls runtime,
+tool access and account limits. A [checkpoint](skills/workflows/game-loop/references/checkpoints.md)
+lets the agent pick up from the last good build when you reopen the project.
+
+[Start a game](#quick-start) · [How the agent chooses an engine](skills/workflows/game-loop/references/direction.md) ·
+[Long sessions](docs/INSTALLATION.md#long-sessions) · [Browser playtests](skills/web-engines/web-game-playtest/SKILL.md)
 
 ## What you can ask
 
-Describe the task in plain language. The router figures out the skills:
+With the full catalog, these are likely starting points.
 
-| You say | Skills it loads for you |
+| You say | Where the agent starts |
 |---------|-------------------------|
+| "make me a game, surprise me" | `game-loop` |
+| "make the water sparkle under the bridge" | `game-visuals` |
+| "play my browser game on a phone and test restart" | `web-game-playtest` |
 | "add a double jump to my Godot player" | `godot-2d-movement` + `platformer` |
 | "make an inventory for my Unity RPG" | `unity-scriptableobjects` + `rpg` + `save-systems` |
-| "build a 2D puzzle in Go with Ebitengine" | `ebitengine-game` + `puzzle` |
+| "build a 2D puzzle in Go with Ebitengine" | `game-loop` → `ebitengine-game` + `puzzle` |
 | "add player movement to my Defold game" | `defold-core` + `input-systems` |
 | "procedural dungeon roguelike in Godot" | `godot-tilemap` + `procedural-gen` + `roguelike` |
 | "make a cohesive pixel-art player, enemies, and tiles" | `create-game-assets` + the detected engine importer |
 | "how should I design save slots?" | `save-systems` |
 | "publish my game on itch with butler" | `itch-publish` |
 
-You never type the skill names on the right. That's the router's job.
-
 ## How the router picks skills
 
-You never name a skill. On each request the router does three things:
+The [router](router/SKILL.md) starts with the project and the request. It checks files like
+`project.godot` or `*.uproject` and preserves the project's pinned version. In a new folder
+it can choose a stack the agent can run and test. A small browser game often needs no engine.
 
-1. **Detects your engine** from project files — a `project.godot` means Godot, a `*.uproject`
-   means Unreal, and so on. If it can't tell, it just asks.
-2. **Reads your request** for the task — a concept (AI, shaders, saving), a genre (platformer,
-   roguelike), or a shipping step (game jam, Steam).
-3. **Loads only the matching skills**, in order: engine basics first, then the concept, then any
-   genre glue. It re-routes if you switch to something new.
+A full game starts with Game Loop. A double-jump fix can start directly with movement
+and platformer guidance. The agent reads specialist instructions when the work calls
+for them. It can use connected editor tools or a project's existing tests.
 
-That's why "add a double jump to my Godot player" loads `godot-2d-movement` + `platformer` and
-nothing else.
+[Routing table](router/references/routing-table.md) · [Trigger tests](evals/README.md) ·
+[v2.0 benchmark](evals/RESULTS.md)
 
-<details>
-<summary>The exact detection signals and routing table</summary>
+### How we checked skill selection
 
-The full algorithm — every engine fingerprint, the task-to-skill table, and how engine,
-discipline, genre, and workflow skills compose — lives in the router skill itself:
-[`router/SKILL.md`](router/SKILL.md). In short: engine selection is exclusive (exactly one
-engine), while disciplines, genres, and workflows are additive on top.
+We ran **410 different requests** through three rounds of routing tests.
+Across those rounds, **96.85%** of the skills selected matched the expected
+choices, and the selectors found **99.21%** of the expected skills. These figures
+measure how well the skill descriptions guide selection.
 
-</details>
+Separate browser tests replay keyboard, mouse and touch input and catch runtime
+errors. Checkpoint tests verify that a resumed session can recover a working build.
+
+[Methods and results](evals/GAME-LOOP.md#routing-review) ·
+[Design references from OpenAI, Anthropic and others](evals/GAME-LOOP.md#design-references)
 
 ## Catalog
 
-80 skills across 9 categories — each links to its `SKILL.md` below.
+83 skills across 9 categories — each links to its `SKILL.md` below.
 
 ### Engines
 
-#### Godot — 16 ([`skills/godot/`](skills/godot/)) · Godot 4.7
+#### Godot — 16 ([`skills/godot/`](skills/godot/)) · Godot 4.8
 
 | Skill | Scope |
 |-------|-------|
@@ -209,7 +264,7 @@ engine), while disciplines, genres, and workflows are additive on top.
 | [`unity-build-pipeline`](skills/unity/unity-build-pipeline/SKILL.md) | Build and player settings, IL2CPP vs Mono, code stripping, scripted and CI builds, Addressables |
 | [`unity-build-size`](skills/unity/unity-build-size/SKILL.md) | Build Report triage, uncompressed glTF/GLB textures, texture/audio import budgets, per-platform size levers (Web, Android, iOS, desktop, Steam) |
 
-#### Unreal — 6 ([`skills/unreal/`](skills/unreal/)) · Unreal Engine 5.8 (5.9 in Preview)
+#### Unreal — 6 ([`skills/unreal/`](skills/unreal/)) · Unreal Engine 5.9
 
 | Skill | Scope |
 |-------|-------|
@@ -220,17 +275,18 @@ engine), while disciplines, genres, and workflows are additive on top.
 | [`unreal-niagara`](skills/unreal/unreal-niagara/SKILL.md) | Niagara systems, emitters, User parameters, spawning, bounds, GPU vs CPU sim |
 | [`unreal-packaging`](skills/unreal/unreal-packaging/SKILL.md) | Shipping builds, cooking, pak/IoStore, `RunUAT BuildCookRun`, reading UAT and cook logs |
 
-#### Ebitengine — 1 ([`skills/ebitengine/`](skills/ebitengine/)) · Ebitengine v2.10.6 · Go 1.25+
+#### Ebitengine — 1 ([`skills/ebitengine/`](skills/ebitengine/)) · Ebitengine v2.10.7 · Go 1.25+
 
 | Skill | Scope |
 |-------|-------|
 | [`ebitengine-game`](skills/ebitengine/ebitengine-game/SKILL.md) | Go 2D games: play-and-retry loop, input, pixel-art scaling, text, audio, tests, desktop, WASM and mobile builds |
 
-#### Web engines — 6 ([`skills/web-engines/`](skills/web-engines/)) · Phaser 4.2 · PixiJS 8.23 · three.js r187
+#### Web engines — 7 ([`skills/web-engines/`](skills/web-engines/)) · Phaser 4.3 · PixiJS 8.23 · three.js r187
 
 | Skill | Scope |
 |-------|-------|
-| [`phaser-core`](skills/web-engines/phaser-core/SKILL.md) | Phaser 4.2 (and pinned 3.90): Game config, Scene lifecycle, loader, Phaser 3 to 4 migration |
+| [`web-game-playtest`](skills/web-engines/web-game-playtest/SKILL.md) | Play a browser game with real inputs, assert results and capture screenshots on desktop and touch |
+| [`phaser-core`](skills/web-engines/phaser-core/SKILL.md) | Phaser 4.3 (and pinned 3.90): Game config, Scene lifecycle, loader, Phaser 3 to 4 migration |
 | [`phaser-arcade-physics`](skills/web-engines/phaser-arcade-physics/SKILL.md) | Arcade Physics: bodies, velocity, gravity, colliders vs overlaps, groups, bullet pools |
 | [`pixijs-rendering`](skills/web-engines/pixijs-rendering/SKILL.md) | PixiJS 8.23 for games: async init, `Assets`, `Container`/`Sprite` scene graph, pointer drag, v7 to v8 |
 | [`threejs-scene-setup`](skills/web-engines/threejs-scene-setup/SKILL.md) | three.js r187 scene, camera, renderer, `setAnimationLoop`, resize, `OrbitControls`, `WebGPURenderer` |
@@ -244,7 +300,7 @@ engine), while disciplines, genres, and workflows are additive on top.
 | [`bevy-ecs`](skills/other-engines/bevy-ecs/SKILL.md) | Bevy ECS: components, `Query`/`Commands` systems, schedules, States, observers, headless tests (Bevy 0.20) |
 | [`pygame-core`](skills/other-engines/pygame-core/SKILL.md) | pygame-ce event-update-draw loop, delta time, `Surface`/`Rect`, sprite groups, headless tests (pygame-ce 2.5.8) |
 | [`love2d-core`](skills/other-engines/love2d-core/SKILL.md) | LÖVE callbacks, `conf.lua`, fixed steps, crisp pixel-art scaling, `love.filesystem` saves (LÖVE 11.5) |
-| [`defold-core`](skills/other-engines/defold-core/SKILL.md) | Defold collections, game objects, input focus, `msg.post`, factories, collection proxies, Bob builds (Defold 1.14.1) |
+| [`defold-core`](skills/other-engines/defold-core/SKILL.md) | Defold collections, game objects, input focus, `msg.post`, factories, collection proxies, Bob builds (Defold 1.14.2) |
 | [`roblox-luau`](skills/other-engines/roblox-luau/SKILL.md) | Luau services, Instances, Script vs LocalScript vs ModuleScript, `task` library, typed Luau, selene and luau-lsp checks |
 | [`roblox-datastores`](skills/other-engines/roblox-datastores/SKILL.md) | `DataStoreService`: load on join, save on leave and `BindToClose`, `UpdateAsync`, session locking, ordered leaderboards |
 | [`roblox-ui`](skills/other-engines/roblox-ui/SKILL.md) | `ScreenGui`/`PlayerGui`, `UDim2` scaling, layouts, safe areas, StyleSheet, gamepad selection, touch controls |
@@ -252,16 +308,17 @@ engine), while disciplines, genres, and workflows are additive on top.
 | [`roblox-characters`](skills/other-engines/roblox-characters/SKILL.md) | `CharacterAdded` lifecycle, `Humanoid`, R6/R15/custom rigs, respawn, Tools |
 | [`roblox-physics`](skills/other-engines/roblox-physics/SKILL.md) | Assemblies, constraints, collision groups, `Raycast`/`Shapecast`, network ownership |
 | [`roblox-studio-workflow`](skills/other-engines/roblox-studio-workflow/SKILL.md) | Safe edits to an existing place or Rojo project, proven with the right test mode or Studio MCP |
-| [`roblox-simulator-economy`](skills/other-engines/roblox-simulator-economy/SKILL.md) | Simulator/tycoon/idle economy: cost curves, income per second, rebirth pacing, big numbers, paid-egg odds (Lune 0.11.1 calculator) |
+| [`roblox-simulator-economy`](skills/other-engines/roblox-simulator-economy/SKILL.md) | Simulator/tycoon/idle economy: cost curves, income per second, rebirth pacing, big numbers, paid-egg odds (Lune 0.11.2 calculator) |
 | [`roblox-teleport-servers`](skills/other-engines/roblox-teleport-servers/SKILL.md) | `TeleportAsync`, reserved servers, teleport retries, `MessagingService`, `MemoryStoreService` matchmaking, ping and region limits |
 
-### Disciplines — 15 ([`skills/disciplines/`](skills/disciplines/))
+### Disciplines — 16 ([`skills/disciplines/`](skills/disciplines/))
 
-Cross-engine concepts that load alongside the detected engine skill.
+Cross-engine techniques for design and implementation.
 
 | Skill | Scope |
 |-------|-------|
 | [`create-game-assets`](skills/disciplines/create-game-assets/SKILL.md) | Consistent game art: style guides, sprites, pixel art, tilesets, icons, textures, QA and licence records |
+| [`game-visuals`](skills/disciplines/game-visuals/SKILL.md) | Describe the look you want. Match lighting, reflections, particles and effects to the device. |
 | [`game-ai`](skills/disciplines/game-ai/SKILL.md) | Enemy and NPC AI: choosing FSM, BT, utility or GOAP; perception, steering, A* pathfinding |
 | [`ai-behavior-trees-utility-ai`](skills/disciplines/ai-behavior-trees-utility-ai/SKILL.md) | Engine-neutral behavior tree and utility AI code: Blackboard, reactive composites, decorators, response curves |
 | [`procedural-gen`](skills/disciplines/procedural-gen/SKILL.md) | Seeded RNG, dungeon layouts, wave function collapse, noise terrain, loot tables |
@@ -294,60 +351,35 @@ primitives.
 | [`survival-crafting`](skills/genres/survival-crafting/SKILL.md) | Gathering, recipes and tech trees, carry weight, spoilage, needs, base building |
 | [`puzzle`](skills/genres/puzzle/SKILL.md) | Match-3 cascades, Sokoban, unique-solution grids, exact undo, solver-checked levels |
 
-### Workflows — 5 ([`skills/workflows/`](skills/workflows/))
+### Workflows — 6 ([`skills/workflows/`](skills/workflows/))
 
 | Skill | Scope |
 |-------|-------|
+| [`game-loop`](skills/workflows/game-loop/SKILL.md) | Turn an idea into a playable game, test and refine it, then replay the finished build. Includes resumable checkpoints. |
 | [`game-jam`](skills/workflows/game-jam/SKILL.md) | Read the jam rules, scope to the clock, keep a cut list, check the build before submitting |
-| [`prototype-fast`](skills/workflows/prototype-fast/SKILL.md) | One-question throwaway prototype: greybox, debug HUD, playtest, then keep, kill or retune |
+| [`prototype-fast`](skills/workflows/prototype-fast/SKILL.md) | Test a mechanic, decide what to keep, or scope a pitch slice |
 | [`steam-publish`](skills/workflows/steam-publish/SKILL.md) | SteamPipe: depots, `app_build` scripts, `steamcmd` uploads, beta branches, SetLive, store review |
 | [`itch-publish`](skills/workflows/itch-publish/SKILL.md) | `butler push` to channels, platform tags, HTML5 builds, `--userversion`, CI uploads |
 | [`game-docs`](skills/workflows/game-docs/SKILL.md) | One-page GDD with a feature index and short per-feature notes, kept in sync with the code |
 
 ## Agent compatibility
 
-Every skill here is a plain `SKILL.md` folder in the [Agent Skills](https://agentskills.io) open
-standard — the format Anthropic launched as Claude Skills — metadata plus a Markdown playbook the
-agent reads on demand.
+The library uses the open [Agent Skills](https://agentskills.io) format. The same
+skills work across Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenCode
+and [other supported agents](docs/COMPATIBILITY.md). Each app provides its own
+editing, build and playtest tools.
 
-The same file loads **natively** across the ecosystem: Claude Code, Claude, Cursor, Windsurf,
-Cline, OpenAI Codex, Gemini CLI, GitHub Copilot, Kiro, Antigravity, VS Code, and
-[many more](https://agentskills.io/clients). Oh My Pi (omp) reads the same format natively as
-well. There are no editor-specific rule files to maintain
-and nothing to convert.
+[Installation options](docs/INSTALLATION.md) · [Project folders and shortcuts](docs/COMPATIBILITY.md#where-each-agent-looks-for-skills)
 
-**Install with one command.** The universal CLI detects your agent and writes the skills to the
-right place:
+## A focused change in an existing project
 
-```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
-```
-
-**Or copy by hand.** Drop a skill's `<name>/` folder into your agent's skills directory:
-
-| Agent | Skills directory |
-|-------|------------------|
-| Claude Code | `.claude/skills/` |
-| Codex · Gemini CLI · GitHub Copilot · Antigravity | `.agents/skills/` _(shared path)_ |
-| Cursor | `.cursor/skills/` _(also reads `.agents/skills/`)_ |
-| Windsurf | `.devin/skills/` _(also reads `.windsurf/skills/`)_ |
-| Cline | `.cline/skills/` |
-| Kiro | `.kiro/skills/` |
-| Oh My Pi (omp) | `.omp/skills/` _(also reads `.agents/skills/`)_ |
-
-The exact per-agent paths, triggers, and the handful of optional fields that vary by agent are in
-[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
-
-## Demo
-
-One plain-English request goes in; the minimal right skills come out, then version-pinned code.
-Here's the shape of a single exchange (illustrative):
+Here’s how a request in an existing project can use two skills.
 
 ```text
 > add a double jump to my player
 
 Detected Godot (project.godot). Loading godot-2d-movement for the controller
-and platformer for jump feel — skipping the other 77 skills.
+and platformer for jump feel.
 ```
 
 ```gdscript
@@ -361,7 +393,7 @@ var _jumps_left := max_jumps
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
-        velocity += get_gravity() * delta   # Godot 4.7 baseline
+        velocity += get_gravity() * delta   # Godot 4.8 baseline
     else:
         _jumps_left = max_jumps
 
@@ -376,12 +408,12 @@ func _physics_process(delta: float) -> void:
 ## Repository layout
 
 ```
-skills/        80 specialized skills, grouped by engine / discipline / genre / workflow
+skills/        83 specialized skills, grouped by engine / discipline / genre / workflow
 router/        the master router skill (+ references/)
 docs/          authoring standard, installation, compatibility
 templates/     SKILL.md template
 scripts/       validate-skills.py, generate-site.py and tooling
-tests/         regression tests for the validator
+tests/         regression tests for skills, code examples, tools and site
 ```
 
 ## Contributing
@@ -391,7 +423,8 @@ in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md). Every skill must pass the val
 rubric before merge:
 
 ```bash
-python scripts/validate-skills.py
+python scripts/validate-skills.py --strict
+python scripts/run-trigger-evals.py --check
 ```
 
 ## Maintainer

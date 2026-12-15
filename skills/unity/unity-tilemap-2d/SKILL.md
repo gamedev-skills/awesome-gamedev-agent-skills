@@ -1,11 +1,10 @@
 ---
 name: unity-tilemap-2d
 description: >
-  Unity 6.3 LTS 2D tilemaps: the Tile Palette, Tilemap Collider 2D with a Composite Collider, Rule
-  Tiles and runtime SetTile. Use for painting or generating a tile level, seams between tile
-  colliders, RuleTile not found, or hex and isometric grids. Not for level design
-  (`level-design`), generation (`procedural-gen`), movement (`unity-physics`) or Godot
-  (`godot-tilemap`).
+  Unity 6.3 LTS 2D tilemaps. Use for the Tile Palette, Rule Tiles, runtime SetTile,
+  hex and isometric grids and TilemapCollider2D issues including gaps, characters
+  falling through tiles and Composite Collider setup. Not for level design
+  (`level-design`), algorithms (`procedural-gen`) or Godot tile layers (`godot-tilemap`).
 ---
 
 # Unity 2D Tilemap
@@ -138,8 +137,9 @@ sub-assets.
 - **No CLI:** a PlayMode or EditMode test can build a `Grid` and `Tilemap` in code, call
   `SetTilesBlock`, and assert `GetUsedTilesCount()` and `GetSprite` results (setup in
   `unity-csharp-scripting`).
-- **Looks:** ask the user to enter Play mode and report any visible seams or sorting
-  problems, with a screenshot if possible.
+- **Presentation.** Capture a slow pan across a tile and a chunk boundary at the target
+  zoom. Compare stationary and moving frames for seams. Walk in front of and behind
+  a tall tile to check sorting. A correct tile count cannot verify either effect.
 
 ## Gotchas
 

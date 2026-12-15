@@ -43,8 +43,8 @@ A skill is ready to merge when all of the following are true:
       `references/`. It skips what a strong model already knows.
 - [ ] **Gotchas.** One `## Gotchas` heading with the real traps (symptom → cause → fix).
 - [ ] **Runnable final check.** The workflow ends with something the agent can run (script,
-      headless run, test, build log, grep). Steps only a person can do say "ask the user to
-      ... and report ...".
+      headless run, test, build log, grep). State any remaining manual check and what to look for.
+      Ask for input only when it would change the next step.
 - [ ] **References say when to read them.** Files over 100 lines start with a contents list,
       and no reference links to another reference.
 - [ ] **Dated version notes.** Facts that go stale sit in `## Version notes` with
@@ -72,28 +72,27 @@ Run the validator before pushing. It checks every `skills/**/SKILL.md` and
 OpenAI UI metadata, JSON assets, router coverage, catalog counts, and plugin manifests:
 
 ```bash
-python scripts/validate-skills.py
+python scripts/validate-skills.py --strict
 ```
 
 It exits non-zero and prints a report if anything fails. It also prints `WARNING` lines for
 the writing rules (missing `Not for` clause or `## Gotchas` heading, long references without a
-contents list, references linking to references). Warnings do not fail CI, but new and changed
-skills should have none; `--strict` turns them into errors.
+contents list, references linking to references). CI uses `--strict` and treats these warnings as errors.
 
 Check the trigger eval file the same way:
 
 ```bash
-python scripts/run-trigger-evals.py --check --allow-missing
+python scripts/run-trigger-evals.py --check
 ```
 
 To see whether your description gets picked, score it with a judge command you already have,
 such as `claude -p` or `codex exec -`; see [`evals/README.md`](evals/README.md).
 
-If you have Claude Code installed, `claude plugin validate .` additionally checks
+If you have Claude Code installed, `claude plugin validate --strict .` additionally checks
 `.claude-plugin/marketplace.json` against Claude Code's own marketplace schema (JSON syntax,
 required fields, entry names and relative paths).
 
-If you change the validator itself, run its regression tests too:
+Run regression tests locally. Engine-specific examples run when their toolchains are available.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -113,26 +112,39 @@ generator's `.gamedev-skills-site` marker. Use a new or empty directory for `--o
 the repository, its ancestors, filesystem roots, and symlink outputs are rejected.
 Everything inside a marked output directory is disposable when you use `--clean`.
 
-CI runs the validator, the eval check, the tests and both site steps on every pull request.
+CI runs strict validation, the trigger check, tests and both site steps on pull requests.
+It also exercises the browser helpers in Chromium and checks Godot examples across two releases.
+
+### Game Loop and the browser suite
+
+Run `npm ci --ignore-scripts`, `npx playwright install chromium` and `npm test` in
+`tests/web/` with Node.js 24. For local engine test settings and the scope of each
+check, see [Game Loop verification](evals/GAME-LOOP.md).
+
+To build the [project download](docs/INSTALLATION.md#new-project-no-terminal), run
+`python scripts/package-game-loop.py --out dist/game` from a Git checkout.
+Use a new or empty folder. The script reads the full marketplace bundle from
+`HEAD` and writes `gamedev-skills.zip` and `SHA256SUMS.txt`. The Pages build publishes
+both files. The two hidden folders in **My Game** let different agents discover
+the same library without requiring symlinks.
+
+Run `python -m unittest tests.test_package_game_loop` to compare the package with
+the checkout. For development of the [portable plugin](scripts/game-starter/plugin.json)
+only, pass `--plugin` and choose a separate output folder.
 
 Background reading: Anthropic's
 [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 
 ## Updating the router when you add a skill
 
-The [master router](router/SKILL.md) only routes to skills it knows about, so a new skill is
-not "done" until the router can reach it. When you add a skill, update the router in the same
-PR:
+Keep [the router](router/SKILL.md) small. The host already exposes names and descriptions.
+When adding a skill, update the detailed lookup in the same PR.
 
-1. **Routing table.** Add the skill to the matching section of
-   [`router/SKILL.md`](router/SKILL.md) §3 — under its engine in §3a, or as a discipline (§3b),
-   genre (§3d), or workflow (§3e); if it shares requests with an existing skill, add an owner row
-   to §3c — and to the exhaustive
-   [`router/references/routing-table.md`](router/references/routing-table.md) with its trigger
-   words and any engine bindings.
-2. **Detection (engines only).** If the skill introduces a new engine or a new project-file
-   signal, add it to the fingerprint table in §1 and to
-   [`router/references/engine-detection.md`](router/references/engine-detection.md).
+1. **Routing table.** Add the name, triggers and any engine bindings to
+   [the full table](router/references/routing-table.md). Update the router body if the
+   skill changes a common first move or resolves an important overlap.
+2. **Detection.** For a new engine or project-file signal, update the target table
+   in the router and [engine detection](router/references/engine-detection.md).
 3. **Composition (genres).** If it's a genre, list the skills it `composes:` so it links out
    instead of re-teaching primitives.
 4. **Re-validate.** Run the validator (it checks `router/SKILL.md` too) and confirm a sample

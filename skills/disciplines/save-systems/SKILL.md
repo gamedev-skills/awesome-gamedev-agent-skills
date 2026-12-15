@@ -39,7 +39,7 @@ screens and rollback in a visual novel (`visual-novel`).
 6. **Load defensively**: parse, read version, refuse newer saves, migrate older ones step by
    step, validate, then apply. Fall back to the backup on failure and tell the player.
 7. **Autosave at safe boundaries** (checkpoint, level change), throttled, into its own slot.
-8. **Run the checks** below, then ask the user for the quit-and-relaunch test.
+8. **Run the checks** below, including a full quit and relaunch when possible.
 
 ## Patterns
 
@@ -182,9 +182,9 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
    half-loaded.
 4. Grep the save path for engine objects (`Node`, `Resource`, `var_to_str`, `store_var` with
    objects allowed); there should be none.
-5. Ask the user to save mid-level, quit the game fully, relaunch, load, and report anything that
-   differs (position, inventory, flags, quest state). For Steam Cloud, ask them to repeat it on a
-   second machine and report whether the save arrived.
+5. With a disposable profile, save mid-level, quit completely, relaunch and load.
+   Compare position, inventory, flags and quest state. Test a second save. Keep this
+   isolated from live cloud saves. Cross-device sync needs its own authorized test.
 
 ## Gotchas
 

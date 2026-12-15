@@ -88,10 +88,9 @@ version traps, gotchas, and the decisions it would get wrong. Explain why a rule
 of writing it in capitals.
 
 Every workflow ends with a check the agent can run itself: a bundled script, a headless engine
-run, a test, a build log, or a `grep` for the broken pattern. Say what a pass looks like. When a
-step needs a person (play the level, click in the editor, test on a phone), write it as "ask the
-user to ... and report ...". When the usual answer is an editor click, also give the file, code
-or CLI way to do it where one exists, because many agents cannot click.
+run, a test, a build log, or a `grep` for the broken pattern. Say what a pass looks like. Use available browser, editor or device tools for hands-on checks.
+Give a script or CLI path alongside editor steps where possible. Distinguish emulation from
+device results. If an essential check needs a person, explain exactly what remains.
 
 Keep `SKILL.md` under 500 lines; the specification also recommends keeping the body under about
 5,000 tokens, because agents load the whole file on activation. If material is not needed on every
@@ -206,8 +205,8 @@ does not use them, and the validator checks only the three fields above. See the
 
 A new skill is not complete until it is reachable:
 
-1. Add its triggers and composition to `router/SKILL.md` and
-   `router/references/routing-table.md`.
+1. Add its triggers and composition to `router/references/routing-table.md`. Update
+   `router/SKILL.md` for new engines, important overlaps or a change in how to start.
 2. Add it to the complete and category bundles in `.claude-plugin/marketplace.json`.
 3. Update the README catalog and count.
 4. Add `agents/openai.yaml` when a useful display name and starter prompt can be defined.
@@ -229,8 +228,8 @@ without knowing which is which, and run each side three times (see
 ## Validation
 
 ```bash
-python scripts/validate-skills.py
-python scripts/run-trigger-evals.py --check --allow-missing
+python scripts/validate-skills.py --strict
+python scripts/run-trigger-evals.py --check
 python -m unittest discover -s tests -v
 ```
 
@@ -240,9 +239,7 @@ catalog counts. These fail the run.
 
 It also prints `WARNING` lines for the writing rules above: a description with no `Not for`
 clause, no `## Gotchas` heading, a reference over 100 lines with no contents list in its first
-30 lines, and a reference that links to another reference. Warnings do not fail CI;
-`python scripts/validate-skills.py --strict` treats them as errors. New and changed skills
-should have none.
+30 lines, and a reference that links to another reference. CI runs `python scripts/validate-skills.py --strict` and treats these warnings as errors.
 
 ## Review rubric
 

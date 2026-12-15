@@ -42,7 +42,8 @@ REPO_URL = f"https://github.com/{REPO_SLUG}"
 SKILLS_SH_URL = f"https://www.skills.sh/{REPO_SLUG}"
 GITHUB_BLOB = f"{REPO_URL}/blob/main"
 GITHUB_TREE = f"{REPO_URL}/tree/main"
-INSTALL_CMD = f"npx skills add {REPO_SLUG}"
+SKILLS_ADD = f"npx skills add {REPO_SLUG}"
+INSTALL_CMD = f"{SKILLS_ADD} -y"
 PLUGIN_MARKETPLACE = "awesome-gamedev-agent-skills"
 SITE_NAME = "awesome-gamedev-agent-skills"
 
@@ -59,7 +60,7 @@ _md_spec.loader.exec_module(markdown)
 CATEGORIES: dict[str, tuple[str, str]] = {
     "godot": (
         "Godot Agent Skills",
-        "Skills that teach an AI coding agent Godot 4.7 — GDScript and C#, the scene "
+        "Skills that teach an AI coding agent Godot 4.8 — GDScript and C#, the scene "
         "tree, TileMapLayer, physics, shaders, headless tests and exporting.",
     ),
     "unity": (
@@ -69,21 +70,21 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "unreal": (
         "Unreal Engine Agent Skills",
-        "Skills for Unreal Engine 5.8 — Blueprints, C++ gameplay framework, Enhanced "
+        "Skills for Unreal Engine 5.9 — Blueprints, C++ gameplay framework, Enhanced "
         "Input, Behavior Trees with EQS and StateTree, Niagara and packaging.",
     ),
     "ebitengine": (
         "Ebitengine Agent Skills",
-        "A skill for playable 2D games in Go with Ebitengine v2.10.6: input, "
+        "A skill for playable 2D games in Go with Ebitengine v2.10.7: input, "
         "rendering, text, audio, gameplay tests and platform builds.",
     ),
     "web-engines": (
         "Web Game Engine Agent Skills",
-        "Skills for browser game engines — Phaser 4.2, PixiJS 8.23 and three.js r187.",
+        "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r187.",
     ),
     "other-engines": (
         "Bevy, pygame, LÖVE, Defold and Roblox Agent Skills",
-        "Skills for Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.1 and Roblox: "
+        "Skills for Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2 and Roblox: "
         "Luau, DataStores, UI, networking, characters, physics, Studio and economies.",
     ),
     "disciplines": (
@@ -98,8 +99,8 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "workflows": (
         "Game Development Workflow Skills",
-        "Skills for shipping — game jams, fast prototyping, and publishing to Steam "
-        "or itch.io.",
+        "Make a game with Game Loop, prototype a mechanic, enter a jam, document a project "
+        "or publish on Steam or itch.io.",
     ),
 }
 
@@ -113,23 +114,23 @@ CATEGORY_META: dict[str, tuple[str, str, str]] = {
     "other-engines": ("Other engines", "engine", "Bevy, pygame, LÖVE, Defold and Roblox"),
     "disciplines": ("Any engine", "discipline", "AI, saves, shaders, camera, audio and game feel"),
     "genres": ("Genres", "genre", "platformers, roguelikes, RPGs, tower defense and more"),
-    "workflows": ("Workflows", "workflow", "game jams, prototypes, Steam and itch.io"),
+    "workflows": ("Workflows", "workflow", "Game Loop, jams, prototypes, Steam and itch.io"),
 }
 
 # Engines: (name, version or "", detection signal, category slug, skill-name prefix).
 # Versions mirror docs/VERSION-SUPPORT.md; signals mirror router/SKILL.md section 1.
 ENGINES: list[tuple[str, str, str, str, str]] = [
-    ("Godot", "4.7", "project.godot", "godot", "godot-"),
+    ("Godot", "4.8", "project.godot", "godot", "godot-"),
     ("Unity", "6.3 LTS", "ProjectSettings/ProjectVersion.txt", "unity", "unity-"),
-    ("Unreal Engine", "5.8", "*.uproject", "unreal", "unreal-"),
-    ("Ebitengine", "2.10.6", "go.mod → ebiten/v2", "ebitengine", "ebitengine-"),
-    ("Phaser", "4.2", "package.json → phaser", "web-engines", "phaser-"),
+    ("Unreal Engine", "5.9", "*.uproject", "unreal", "unreal-"),
+    ("Ebitengine", "2.10.7", "go.mod → ebiten/v2", "ebitengine", "ebitengine-"),
+    ("Phaser", "4.3", "package.json → phaser", "web-engines", "phaser-"),
     ("PixiJS", "8.23", "package.json → pixi.js", "web-engines", "pixijs-"),
     ("three.js", "r187", "package.json → three", "web-engines", "threejs-"),
     ("Bevy", "0.20", "Cargo.toml → bevy", "other-engines", "bevy-"),
     ("pygame-ce", "2.5.8", "*.py with import pygame", "other-engines", "pygame-"),
     ("LÖVE", "11.5", "conf.lua / main.lua", "other-engines", "love2d-"),
-    ("Defold", "1.14.1", "game.project", "other-engines", "defold-"),
+    ("Defold", "1.14.2", "game.project", "other-engines", "defold-"),
     ("Roblox", "", "*.rbxl(x) / Rojo project", "other-engines", "roblox-"),
 ]
 
@@ -143,7 +144,7 @@ ROUTE_EXAMPLES: list[dict] = [
     {"label": "Roguelike dungeon", "prompt": "Procedural dungeon roguelike in Godot", "engine": "Godot", "focus": "godot",
      "skills": ["godot-tilemap", "procedural-gen", "roguelike"]},
     {"label": "Puzzle in Ebitengine", "prompt": "Build a 2D puzzle in Go with Ebitengine", "engine": "Ebitengine", "focus": "ebitengine",
-     "skills": ["ebitengine-game", "puzzle"]},
+     "skills": ["game-loop", "ebitengine-game", "puzzle"]},
     {"label": "Ship to itch.io", "prompt": "Publish my game on itch with butler", "engine": "", "focus": "",
      "skills": ["itch-publish"]},
 ]
@@ -164,7 +165,7 @@ AGENTS: dict[str, tuple[str, str, str]] = {
 # Agent marks shown in the hero (Simple Icons, CC0): (agent slug, logo file, label).
 # Social proof shown in the hero. Update from GitHub (stars) and skills.sh (installs);
 # the page refreshes the star count live from the GitHub API when it can.
-SOCIAL_STARS = 13165
+SOCIAL_STARS = 15178
 SOCIAL_INSTALLS = "1.4M"
 
 # Pixel-art layers for the home page landscape (scripts/site/art/), drawn by world.js:
@@ -183,7 +184,7 @@ AGENT_LOGOS: list[tuple[str, str, str]] = [
 PROPER_WORDS = {
     "Godot", "Unity", "Unreal", "Ebitengine", "Phaser", "PixiJS", "Bevy", "Defold", "Roblox",
     "Luau", "Studio", "Blueprints", "Niagara", "Steam", "Control", "Input", "System", "Enhanced",
-    "Lua", "Go", "GDScript",
+    "Lua", "Go", "GDScript", "Loop", "Visuals",
 }
 
 
@@ -685,7 +686,7 @@ class Site:
             f'<a href="{href}"{CUR if key == nav else ""}>{label}</a>' for key, label, href in nav_items
         )
         menu_html = "".join(f'<a href="{href}">{label}</a>' for _key, label, href in nav_items) + (
-            f'<a href="{root}router/">How it picks skills</a><a href="{REPO_URL}">GitHub</a>'
+            f'{f'<a href="{root}router/">How it picks skills</a>' if self.router else ''}<a href="{REPO_URL}">GitHub</a>'
         )
         front = (
             '<canvas class="world-front" data-world-front aria-hidden="true"></canvas>\n'
@@ -751,7 +752,7 @@ class Site:
 <nav class="footer-links" aria-label="Footer">
 <a href="{root}#skills">Skills</a>
 <a href="{root}install/">Install</a>
-<a href="{root}router/">How it picks skills</a>
+{f'<a href="{root}router/">How it picks skills</a>' if self.router else ''}
 <a href="{GITHUB_BLOB}/CONTRIBUTING.md">Contribute</a>
 <a href="{REPO_URL}">GitHub</a>
 </nav>
@@ -1122,7 +1123,7 @@ def build_category(out: Path, slug: str, skills: list[Skill], base_url: str, sit
         summary = f"{n} skills that work in any engine: {phrase}."
         grid = f'<div class="skill-grid">{"".join(site.skill_card(s, root, show_tag=False) for s in skills)}</div>'
 
-    bundle = f"claude plugin install {slug}@{PLUGIN_MARKETPLACE}"
+    bundle = f"{SKILLS_ADD} --skill {' '.join(s.name for s in skills)} -y"
     body = f"""
 <section class="page-hero">
 {aurora("aurora-side")}
@@ -1132,7 +1133,7 @@ def build_category(out: Path, slug: str, skills: list[Skill], base_url: str, sit
 <p class="lead">{esc(summary)}</p>
 <div class="hero-actions">
 {install_box(size="install-plain", label="Copy the command that installs every skill")}
-<button class="bundle-btn" type="button" data-copy="{esc(bundle)}" aria-label="Copy the Claude Code command for just this group">{icon("copy")}<span>Claude Code: just this group</span></button>
+<button class="bundle-btn" type="button" data-copy="{esc(bundle)}" aria-label="Copy the command for just this group">{icon("copy")}<span>Just this group</span></button>
 </div>
 </div>
 </section>
@@ -1265,11 +1266,20 @@ def build_skill(out: Path, skill: Skill, siblings: list[Skill], base_url: str, s
         crumbs=[("Skills", "../../#skills"), (label, "../"), (skill.title, "")],
         kind=kind,
         pill=skill.pin or label,
-        install_cmd=f"{INSTALL_CMD} --skill {skill.name}",
-        install_note=f"Just this skill. Leave out <code>--skill</code> to add all {len(site.skills)}.",
+        install_cmd=f"{SKILLS_ADD} --skill {skill.name}",
+        install_note=f'Just this skill. <a href="../../install/">Install the library and router</a>.',
         current_cat=skill.category,
         pager=pager,
     )
+    title = f"{skill.heading} — Agent Skill"
+    description = meta_description(strip_md(skill.description))
+    if skill.name == "game-loop":
+        # Distinguish this workflow from the update/render loop in game code.
+        title = "Game Loop — Make a game with AI from a single prompt"
+        description = (
+            "Describe your game in plain language. Game Loop helps your coding agent choose "
+            "an engine, build, playtest and improve a new or existing game."
+        )
     ld = [
         breadcrumb_ld([
             ("Skills", f"{base_url}/"), (label, f"{base_url}/{skill.category}/"),
@@ -1279,7 +1289,7 @@ def build_skill(out: Path, skill: Skill, siblings: list[Skill], base_url: str, s
             "@context": "https://schema.org",
             "@type": "TechArticle",
             "headline": skill.heading,
-            "description": meta_description(strip_md(skill.description)),
+            "description": description,
             "url": f"{base_url}/{skill.url_path}",
             "isPartOf": {"@type": "WebSite", "name": "Game Development Agent Skills", "url": f"{base_url}/"},
             "author": {"@type": "Person", "name": "Abhishek Barali"},
@@ -1290,8 +1300,8 @@ def build_skill(out: Path, skill: Skill, siblings: list[Skill], base_url: str, s
         out,
         f"{skill.url_path}index.html",
         site.page(
-            title=f"{skill.heading} — Agent Skill",
-            description=meta_description(strip_md(skill.description)),
+            title=title,
+            description=description,
             canonical=f"{base_url}/{skill.url_path}",
             body=body,
             depth=2,
@@ -1313,8 +1323,8 @@ def build_router(out: Path, site: Site) -> bool:
         crumbs=[("Skills", "../#skills"), ("How it picks skills", "")],
         kind="discipline",
         pill="Every engine",
-        install_cmd=f"{INSTALL_CMD} --skill router",
-        install_note=f"Installs with every skill. On its own in Claude Code: <code>claude plugin install router@{PLUGIN_MARKETPLACE}</code>",
+        install_cmd=f"{SKILLS_ADD} --skill router",
+        install_note='Included in the <a href="../install/">full library</a>.',
         current_cat="router",
     )
     write(
@@ -1323,8 +1333,8 @@ def build_router(out: Path, site: Site) -> bool:
         site.page(
             title="How the game dev skills router picks skills — Agent Skill",
             description=meta_description(
-                "The router skill detects your game engine from project files, reads the task, and "
-                f"loads only the 2 or 3 of {len(site.skills)} game dev skills a request needs."
+                "The router detects your engine from project files or starts with Game Loop "
+                "for a new game. See how it picks skills for the task at hand."
             ),
             canonical=f"{site.base_url}/router/",
             body=body,
@@ -1351,6 +1361,8 @@ def bundle_chips(site: Site) -> str:
     for name, _desc in load_plugins():
         if name == "gamedev":
             what = f"Everything · {len(site.skills)} skills"
+        elif name == "game-starter":
+            what = "Small project bundle · 3 skills"
         elif name == "router":
             what = "Picks the right skills"
         elif name in CATEGORY_META:
@@ -1376,11 +1388,11 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
     chips = bundle_chips(site)
     plugin_html = ""
     if chips:
-        plugin_html = f"""<h2 id="plugin">Using Claude Code?</h2>
-<p>You can also install it as a plugin. Building in one engine? Add the router plus that engine, so your agent isn't sorting through all {total} skills.</p>
+        plugin_html = f"""<details id="plugin" class="options"><summary>Claude Code plugin bundles {icon("chev", "ico chev")}</summary>
+<p>The <code>gamedev</code> plugin includes the library and router. If you used the install command above, you’re ready to go.</p>
 {cmd_block([f"claude plugin marketplace add {REPO_SLUG}", f"claude plugin install gamedev@{PLUGIN_MARKETPLACE}"], "Claude Code")}
 <p class="bundles-hint">Click a bundle to copy its install command.</p>
-<div class="bundles">{chips}</div>"""
+<div class="bundles">{chips}</div></details>"""
 
     body = f"""
 <section class="page-hero">
@@ -1388,11 +1400,12 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 <div class="wrap narrow page-hero-in">
 {breadcrumb([("Skills", "../#skills"), ("Install", "")])}
 <h1>Install</h1>
-<p class="lead">One command finds the coding agent you use and adds all {total} skills.</p>
+<p class="lead">Install {total} game development skills and the router in your project.</p>
 {install_box()}
-<p class="next">Needs Node.js 22.20+. Then open your agent and ask for something, like “add a double jump to my Godot player”.</p>
+<p class="next">Requires Node.js 22.20+. <a href="{base_url}/downloads/gamedev-skills.zip" download>Download the project ZIP</a> to start without a terminal. Unzip it and open <b>My Game</b> in your coding agent.</p>
 <details class="options"><summary>Options {icon("chev", "ico chev")}</summary>
 <dl>
+<div><dt><code>-y</code></dt><dd>Accept the defaults. Omit it to choose skills and agents.</dd></div>
 <div><dt><code>--list</code></dt><dd>See what will be installed first</dd></div>
 <div><dt><code>-g</code></dt><dd>Install once for all your projects</dd></div>
 <div><dt><code>-a cursor</code></dt><dd>Install for one specific agent</dd></div>
@@ -1446,7 +1459,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 <div class="wrap narrow page-hero-in">
 {breadcrumb([("Skills", "../../#skills"), ("Install", "../"), (display, "")])}
 <h1>Game dev skills for {esc(display)}</h1>
-<p class="lead">Add {total} game dev skills to {esc(display)}. It loads only the ones a request needs.</p>
+<p class="lead">Add {total} game dev skills and the router to your project. {esc(display)} can then pick the ones each request needs.</p>
 {install_box()}
 </div>
 </section>
@@ -1503,11 +1516,59 @@ def build_404(out: Path, site: Site) -> None:
     )
 
 
+def build_text_index(out: Path, site: Site) -> None:
+    """A short Markdown directory with absolute links, usable outside a browser."""
+    base = site.base_url
+    lines = [
+        "# Game development agent skills", "",
+        f"> {len(site.skills)} open-source skills for making, testing and improving games with AI.", "",
+        "## Getting started", "",
+    ]
+    for name in ("game-loop", "game-visuals", "web-game-playtest"):
+        if skill := site.by_name.get(name):
+            lines.append(f"- [{skill.title}]({base}/{skill.url_path}) — {skill.blurb}")
+    lines.append(f"- [Installation]({base}/install/) — Choose a skill or install a bundle for your agent.")
+    if site.router:
+        lines.append(f"- [Router]({base}/router/) — Detect an existing project and pick relevant skills.")
+    lines += ["", "## Guides", ""]
+    for slug, (label, _, phrase) in CATEGORY_META.items():
+        if site.by_cat.get(slug):
+            lines.append(f"- [{label}]({base}/{slug}/) — {capfirst(phrase)}")
+    lines += [
+        "", "## Optional", "",
+        f"- [Engine versions and test coverage]({GITHUB_BLOB}/docs/VERSION-SUPPORT.md)",
+        f"- [Source code and license]({REPO_URL})",
+    ]
+    write(out, "llms.txt", "\n".join(lines) + "\n")
+
+
 def build_search_index(out: Path, site: Site) -> None:
+    # Extra vocabulary stays in the website, outside every agent's context.
+    requests = {
+        "game-visuals": ("Sparkling effects on lake water, glowing lanterns, fireflies, rain at night, wet streets "
+                         "that reflect lights. Light bounces around a room. Sparkles floating in the air. "
+                         "Global illumination (GI), ray tracing, raytracing, ultra HD realistic graphics."),
+        "game-loop": ("Make my first game with AI from a prompt. I don't code, I've never coded. "
+                      "I'm a beginner, where should I start? I have never coded. Choose a game engine. "
+                      "Build a whole game, refine, resume, checkpoints, Ultra effort"),
+        "web-game-playtest": "Browser testing, play test a web game, touch swipe, screen recording",
+        "platformer": "My jump feels floaty. Make it less heavy. Jump across a gap and land safely.",
+        "game-feel": "My hits feel weak. Make movement feel punchy. The player moves too fast.",
+        "game-ui-ux": "Unity UI Toolkit and uGUI menu focus, HUD and safe area.",
+        "performance-optimization": "My game feels slow, lags, freezes or hitches. Frame drops and stuttering.",
+    }
+    for example in site.examples:
+        for name in example["skills"]:
+            requests[name] = (requests.get(name, "") + " " + example["prompt"]).strip()
     items = []
     for s in site.skills:
+        examples = requests.get(s.name, "")
+        if s.name == "game-visuals":
+            # The quoted art requests include the player's own vocabulary and slips.
+            examples += " " + " ".join(re.findall(r"“([^”\n]+)”", s.body))
         items.append({
-            "n": s.name, "h": s.title, "s": s.blurb, "d": strip_md(s.description),
+            "n": s.name, "h": s.title, "s": s.blurb, "d": strip_md(f"{s.summary} {s.use_when}".strip()),
+            "examples": examples,
             "c": s.tag, "k": s.kind, "u": s.url_path,
         })
     pages = []
@@ -1517,7 +1578,7 @@ def build_search_index(out: Path, site: Site) -> None:
             pages.append({"n": label, "h": label, "s": capfirst(phrase), "c": "Group", "k": kind, "u": f"{slug}/"})
     if site.router:
         pages.append({"n": "router", "h": "How it picks skills", "s": "How your agent chooses which skills to load.", "c": "Guide", "k": "discipline", "u": "router/"})
-    pages.append({"n": "install", "h": "Install", "s": "One command for every agent.", "c": "Guide", "k": "engine", "u": "install/"})
+    pages.append({"n": "install", "h": "Install", "s": "Install the library and router in your project.", "c": "Guide", "k": "engine", "u": "install/"})
     for slug, (display, directory, _note) in AGENTS.items():
         pages.append({"n": display, "h": f"Install in {display}", "s": f"Skills folder: {directory}", "c": "Install", "k": "engine", "u": f"install/{slug}/"})
     write(out, "search.json", json.dumps({"skills": items, "pages": pages}, ensure_ascii=False, separators=(",", ":")))
@@ -1638,6 +1699,7 @@ def main() -> int:
             urls.append(f"{base_url}/{skill.url_path}")
 
     build_404(out, site)
+    build_text_index(out, site)
     build_search_index(out, site)
     copy_assets(out)
     build_sitemap(out, urls, base_url)

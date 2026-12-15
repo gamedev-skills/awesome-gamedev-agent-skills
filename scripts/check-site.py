@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import sys
 from collections import Counter
+from html import unescape
 from pathlib import Path
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
@@ -19,6 +20,7 @@ canon_re = re.compile(r'<link rel="canonical" href="(.*?)">')
 
 pages = sorted(OUT.rglob("index.html"))
 titles, descs, problems = [], [], []
+canons = set()
 
 for p in pages:
     t = title_re.search(html := p.read_text(encoding="utf-8"))
@@ -27,20 +29,26 @@ for p in pages:
     rel = p.relative_to(OUT).parent.as_posix()
     expect = f"{BASE}/" if rel == "." else f"{BASE}/{rel}/"
 
-    if not t or not t.group(1).strip():
+    # Measure rendered text. A quoted title can contain several six-byte &quot; entities.
+    title = unescape(t.group(1)).strip() if t else ""
+    description = unescape(d.group(1)).strip() if d else ""
+    if not title:
         problems.append(f"{rel}: missing title")
     else:
-        titles.append(t.group(1).strip())
-    if not d or not d.group(1).strip():
+        titles.append(title)
+    if not description:
         problems.append(f"{rel}: missing description")
     else:
-        descs.append(d.group(1).strip())
-        if len(d.group(1)) > 165:
-            problems.append(f"{rel}: description {len(d.group(1))} chars (>165)")
+        descs.append(description)
+        if len(description) > 165:
+            problems.append(f"{rel}: description {len(description)} chars (>165)")
     if not c:
         problems.append(f"{rel}: missing canonical")
-    elif c.group(1) != expect:
-        problems.append(f"{rel}: canonical {c.group(1)!r} != {expect!r}")
+    else:
+        canonical = unescape(c.group(1))
+        canons.add(canonical)
+        if canonical != expect:
+            problems.append(f"{rel}: canonical {canonical!r} != {expect!r}")
     if 'lang="en"' not in html:
         problems.append(f"{rel}: missing lang attribute")
     if 'class="skip"' not in html:
@@ -58,7 +66,8 @@ for label, values in (("title", titles), ("description", descs)):
 sitemap = (OUT / "sitemap.xml").read_text(encoding="utf-8")
 locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
 print(f"sitemap urls: {len(locs)} (unique {len(set(locs))})")
-canons = {canon_re.search(p.read_text(encoding='utf-8')).group(1) for p in pages}
+if len(set(locs)) != len(locs):
+    problems.append("duplicate URLs in sitemap")
 missing = canons - set(locs)
 if missing:
     problems.append(f"{len(missing)} canonical URLs absent from sitemap")

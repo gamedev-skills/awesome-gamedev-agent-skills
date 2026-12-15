@@ -1,7 +1,7 @@
 ---
 name: godot-gdscript
 description: >
-  GDScript 2.0 for Godot 4.7: static typing, @export and @onready, await and coroutines, and
+  GDScript 2.0 for Godot 4: static typing, @export and @onready, await and coroutines, and
   porting 3.x code. Use for .gd parse errors ("Cannot infer the type"), a coroutine that never
   resumes, a null @onready variable or upgrade breakage. Not for signals (`godot-signals-groups`),
   scenes (`godot-nodes-scenes`), C# (`godot-csharp`) or CI tests
@@ -11,7 +11,7 @@ description: >
 # Godot GDScript (4.x)
 
 Write typed GDScript that parses on the project's Godot version and behaves the way the
-engine schedules it, then prove every script compiles. Targets **Godot 4.7**; read
+engine schedules it, then prove every script compiles. Targets **Godot 4.8**; read
 `config/features` in `project.godot` and keep an older project on its own version.
 
 ## Workflow
@@ -132,11 +132,14 @@ func flash() -> void:
 
 ## Version notes
 
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+A script cannot inherit from one of its own inner classes. Move a shared base
+into a separate script before extending it.
+
 Last verified: 2026-11-30 against the Godot 4.7.2 class reference, the 4.7 migration guide
 and a 4.7.2 headless run.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is at release candidate
-  (RC 1, 2026-11-27).
 - Typed dictionaries exist since 4.4; `@abstract` classes and methods since 4.5.
 - 4.7 behaviour changes: override return-type inheritance, and packed-array element writes
   no longer calling the property setter.

@@ -1,10 +1,10 @@
 ---
 name: unity-physics
 description: >
-  Unity 6.3 LTS physics in 3D and 2D: Rigidbody and Rigidbody2D, forces and linearVelocity, the
-  layer collision matrix and raycasts. Use when an object falls through the floor, OnTriggerEnter
-  never fires, or a ground ray hits the player. Not for engine-neutral tunnelling tuning
-  (`physics-tuning`), tilemap colliders (`unity-tilemap-2d`) or NavMesh (`unity-navmesh`).
+  Unity 6.3 LTS dynamic bodies in 3D and 2D. Use for Rigidbody and Rigidbody2D
+  forces, linearVelocity, triggers, the layer collision matrix and raycasts.
+  For a TilemapCollider2D problem start with `unity-tilemap-2d`. Not for general
+  tunnelling trade-offs (`physics-tuning`) or pathfinding (`unity-navmesh`).
 ---
 
 # Unity Physics (3D PhysX and 2D)
@@ -140,8 +140,9 @@ Pick the first path that is available and say which one you used.
   CLI in batch mode: `-batchmode -projectPath <project> -runTests -testPlatform PlayMode
   -testResults <file>` (no `-quit`; the test runner exits by itself). Read the NUnit XML, not
   just the exit code. Test-assembly setup is in `unity-csharp-scripting`.
-- **Feel or visual only:** ask the user to enter Play mode and report a number (does the
-  crate rest at y ≈ 1, how many `OnCollisionEnter` logs per hit).
+- **Contact behavior.** Count entries per body across fixed steps. Record the resting
+  height and residual velocity, then repeat from a higher drop. Visual checks can catch
+  interpolation jitter even when the physics trace is stable.
 
 ## Gotchas
 

@@ -144,8 +144,9 @@ children; Invoke Unity Events and Invoke C# Events need no naming convention.
   press (for example `Space`) through the Input System into the running app, if
   `unity command --query simulate` lists it for your target. Read the effect back with
   `unity command script eval`, and check the flags with `--help`.
-- **Hardware:** ask the user to press the control and report what the Input Debugger
-  (Window > Analysis > Input Debugger) shows for the device and action.
+- **Hardware.** Use Window > Analysis > Input Debugger on a connected device to check
+  that the physical control reaches the expected action. Exercise a press, hold, release
+  and reconnect where relevant. Identify bindings verified only by simulation.
 
 ## Gotchas
 

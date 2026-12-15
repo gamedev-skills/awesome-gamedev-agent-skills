@@ -1,4 +1,4 @@
-# GDScript annotations & typing reference (Godot 4.7)
+# GDScript annotations & typing reference (Godot 4.x)
 
 Depth companion to `godot-gdscript`. All annotations start with `@` in GDScript 2.0.
 

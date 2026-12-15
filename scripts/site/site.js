@@ -109,24 +109,47 @@
     }
     return indexPromise;
   }
+  function searchTerms(query) {
+    // Let questions match the same guide as keywords. Keep C#, C++ and three.js intact.
+    var words = query.replace(/’/g, "'").replace(/[?!,;:“”"()]/g, " ").replace(/\.$/, "").trim().split(/\s+/);
+    var terms = words.filter(function (word) {
+      return !/^(a|an|the|i|i'm|am|you|me|my|do|does|can|how|where|is|it|for|in|to|with|please|want|should|help|just|some|know)$/.test(word);
+    });
+    return terms.length ? terms : words[0] ? words : [query];
+  }
+  function containsTerm(field, term) {
+    if (field.indexOf(term) < 0) return false;
+    // UI in "build", GI in "engine" and Go in "Godot" are accidental matches.
+    return !/^[a-z]{2}$/.test(term) || field.split(/[^a-z0-9]+/).indexOf(term) !== -1;
+  }
   function scoreItem(item, terms) {
     var name = item.n.toLowerCase();
     var head = (item.h || "").toLowerCase();
     var cat = (item.c || "").toLowerCase();
+    var examples = (item.examples || "").toLowerCase();
     var body = ((item.d || "") + " " + (item.s || "")).toLowerCase();
     var total = 0;
     for (var i = 0; i < terms.length; i++) {
       var t = terms[i];
       var s = 0;
       if (name === t || head === t) s = 12;
-      else if (name.indexOf(t) === 0 || head.indexOf(t) === 0) s = 9;
-      else if (name.indexOf(t) > -1 || head.indexOf(t) > -1) s = 7;
-      else if (cat.indexOf(t) > -1) s = 4;
-      else if (body.indexOf(t) > -1) s = 2;
+      else if (containsTerm(name, t) || containsTerm(head, t)) {
+        s = name.indexOf(t) === 0 || head.indexOf(t) === 0 ? 9 : 7;
+      } else if (containsTerm(examples, t)) s = 5;
+      else if (containsTerm(cat, t)) s = 4;
+      else if (containsTerm(body, t)) s = 2;
       if (!s) return 0;
       total += s;
     }
     return total;
+  }
+  function matches(items, terms) {
+    var scored = [];
+    items.forEach(function (item) {
+      var score = scoreItem(item, terms);
+      if (score) scored.push([score, item]);
+    });
+    return scored;
   }
   function initPalette() {
     var dlg = $("[data-palette]");
@@ -156,12 +179,17 @@
       if (!q) {
         results = index.pages.slice(0, 10);
       } else {
-        var terms = q.split(/\s+/).filter(Boolean);
-        var scored = [];
-        index.skills.concat(index.pages).forEach(function (item) {
-          var s = scoreItem(item, terms);
-          if (s) scored.push([s, item]);
-        });
+        var terms = searchTerms(q);
+        var items = index.skills.concat(index.pages);
+        var scored = matches(items, terms);
+        // Try the specific words on their own only after a full match fails.
+        // Keep unfamiliar terms, so "my game uses <unknown engine>" can still return no match.
+        if (!scored.length && terms.length > 1) {
+          var specific = terms.filter(function (t) {
+            return !/^(about|add|around|at|build|cool|create|don't|feel|feels|game|games|get|give|have|like|look|make|need|new|not|really|that|thing|this|whole|would)$/.test(t);
+          });
+          if (specific.length && specific.length < terms.length) scored = matches(items, specific);
+        }
         scored.sort(function (a, b) { return b[0] - a[0] || a[1].h.localeCompare(b[1].h); });
         results = scored.slice(0, 12).map(function (x) { return x[1]; });
       }

@@ -152,45 +152,70 @@ and `RenderPipeline` (`PostProcessing` before r183), or stay on `WebGLRenderer`.
 
 1. `npm run build` (or `npx tsc --noEmit` with `@types/three` matching the `three` version)
    passes.
-2. Smoke-test in a headless browser. With the dev server running and `window.renderer`
-   exposed (Pattern 2), run `node smoke.mjs <url>` after `npm i -D playwright` and
-   `npx playwright install chromium`. Without browser automation, ask the user to open the
-   page, then report the console output and whether the cube is visible and turning.
+2. Using `WebGLRenderer` in Pattern 2, run `node smoke.mjs <url>` against the dev server
+   after `npm i -D playwright` and `npx playwright install chromium`. Use a disposable
+   session for context loss. Without a browser driver, run the available build and logic
+   checks and identify the unverified rendering steps.
 
 ```js
-// smoke.mjs: fails on page errors; checks that frames are drawn and survive a context loss.
 import { chromium } from 'playwright';
 
-const browser = await chromium.launch();
-const page = await browser.newPage();
+const browser = await chromium.launch({ channel: process.env.PLAYTEST_CHANNEL });
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(process.argv[2]);
-await page.waitForFunction(() => window.renderer?.info.render.calls > 0, null, { timeout: 15000 });
-const state = await page.evaluate(() => ({
-  drawCalls: window.renderer.info.render.calls,
-  triangles: window.renderer.info.render.triangles,
-  geometries: window.renderer.info.memory.geometries,
-  canvas: [window.renderer.domElement.width, window.renderer.domElement.height],
-}));
-await page.screenshot({ path: 'smoke.png' });
-await page.evaluate(async () => {           // WebGLRenderer only: lose and restore the context
-  if (!window.renderer.forceContextLoss) return;
-  window.renderer.forceContextLoss();
-  await new Promise((r) => setTimeout(r, 200));
-  window.renderer.forceContextRestore();
-  await new Promise((r) => setTimeout(r, 500));
-});
-await page.screenshot({ path: 'smoke-restored.png' });
-await browser.close();
-console.log(JSON.stringify({ ...state, errors }, null, 2));
-process.exit(errors.length ? 1 : 0);
+try {
+  const page = await browser.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(process.argv[2]);
+  async function checkFrame(path) {
+    await page.waitForFunction(() => {
+      const r = window.renderer;
+      return r?.info.render.calls > 0 && r.domElement.width && r.domElement.height;
+    }, null, { timeout: 15000 });
+    const first = await page.evaluate(() => window.renderer.info.render.frame);
+    await page.waitForFunction(frame => {
+      const stats = window.renderer.info.render;
+      return stats.frame > frame && stats.calls > 0;
+    }, first, { timeout: 5000 });
+    await page.screenshot({ path });
+  }
+  await checkFrame('smoke.png');
+  await page.evaluate(async () => {
+    const r = window.renderer;
+    const ext = r.getContext().getExtension('WEBGL_lose_context');
+    if (!ext) throw new Error('Cannot test restore on this backend');
+    function once(name) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Missing ' + name)), 5000);
+        r.domElement.addEventListener(name, () => {
+          clearTimeout(timer);
+          resolve();
+        }, { once: true });
+      });
+    }
+    const lost = once('webglcontextlost');
+    ext.loseContext();
+    await lost;
+    const restored = once('webglcontextrestored');
+    // Leave the loss handler before asking the browser to restore.
+    setTimeout(() => ext.restoreContext(), 0);
+    await restored;
+  });
+  await checkFrame('smoke-restored.png');
+  console.log(JSON.stringify({ errors }, null, 2));
+  if (errors.length) process.exitCode = 1;
+} catch (error) {
+  console.error(errors); // include the original page error even on a wait timeout
+  throw error;
+} finally {
+  await browser.close();
+}
 ```
 
-Expect `drawCalls` above 0, a canvas size other than 0 × 0, and no errors. Open both
-screenshots: the second must still show the scene, or something holds GPU objects that the
-restore did not rebuild.
+Inspect both screenshots. The second should still show the scene. An advancing frame
+counter and nonzero draw calls do not prove that textures and effects survived.
+This test expects continuous WebGL animation. For render-on-demand scenes, explicitly
+request a frame after restoration. WebGPU needs a separate device-loss check.
 
 ## Gotchas
 
@@ -214,7 +239,7 @@ restore did not rebuild.
 - **Canvas goes black after a GPU reset or many tabs** → the WebGL context was lost.
   `WebGLRenderer` handles `webglcontextlost` and rebuilds its own state on restore; code that
   keeps raw GL objects or skips the loop while lost does not recover. Test with
-  `forceContextLoss()` / `forceContextRestore()` as in Verify.
+  the `WEBGL_lose_context` extension as in Verify.
 - **`.render() called before the backend is initialized`** (WebGPURenderer) → `await
   renderer.init()` before a direct `render()`/`compute()`, or render only from
   `setAnimationLoop`, which initialises first.
@@ -230,6 +255,7 @@ restore did not rebuild.
 
 ## Related skills
 
+- `web-game-playtest`: exercise controls and inspect screenshots of local builds.
 - `threejs-materials-lighting`: lights, shadows, PBR and environment maps.
 - `threejs-gltf-loading`: loading models and playing their animations.
 - `camera-systems`: follow, orbit and first-person camera design.
@@ -237,7 +263,7 @@ restore did not rebuild.
 
 ## Version notes
 
-Last verified: 2026-11-30 against three r187 (npm `three@0.187.0`, published 2026-10-30;
+Last verified: 2026-12-14 against three r187 (npm `three@0.187.0`, published 2026-10-30;
 `@types/three@0.187.0`).
 
 - `Timer.update()` is unchanged between r186 and r187, so the negative-delta note holds.

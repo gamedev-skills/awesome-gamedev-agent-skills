@@ -1,11 +1,63 @@
 # Installation
 
-How to install these skills into any supported agent. The compatibility details (per-agent paths,
-triggers, and optional fields) live in [`COMPATIBILITY.md`](COMPATIBILITY.md); this page is the
-practical how-to. The fastest route for every agent is the
-[universal `skills` CLI](#universal-installer-any-agent).
+## Make a game
 
-## The one rule
+Run this in the folder where you want to work. You can also give the command to
+your coding agent. The [skills CLI](https://github.com/vercel-labs/skills) needs
+Node.js 22.20 or later.
+
+```bash
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+```
+
+The installer detects your coding agents and adds **83 skills and the router** to
+this project. Omit `-y` to choose individual skills or review updates before
+replacing matching files.
+
+Open the folder in your agent. Describe a game you’d like to play, or ask for a
+change to an existing project. [Game Loop](../README.md#game-loop) can take an
+idea through playable builds and playtests. To try the controls, your agent
+needs access to a browser, an editor or another way to run the game.
+
+### New project, no terminal
+
+[Download the project folder](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/downloads/gamedev-skills.zip).
+Unzip it and open **My Game** in your coding agent. Keep the hidden folders inside.
+The download contains the same library and router as the command above.
+
+The folder works in apps that read `.agents/skills/` or `.claude/skills/`.
+For a different location, [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills)
+and copy the contents of one skills folder there.
+
+### Other ways to start
+
+- [Choose individual skills](#universal-installer-any-agent) for an existing project.
+- [Install manually](#install-folders-by-hand) or use your agent’s native plugin support below.
+- [Upload a skill to Claude](#claudeai) if you use it on the web. Each upload contains one skill folder.
+- In a chat without project access, you can still [use the example as a brief](../README.md#game-loop).
+  The chat can use the tools available in that session.
+
+## Long sessions
+
+**Arcade** is the default. **Ultra** removes the improvement count limit. You can say
+“Work for up to two days, keep a playable build, and stop early if you're done.”
+Each host controls how long it can run and what the run costs. Start with a small
+limit if you're unsure. An art request like “ultra HD” only changes the look.
+
+- **GPT-6.3 Astra.** Where available, turn on **Settings → General → Persistent mode**
+  in the ChatGPT desktop app. Choose **GPT-6.3 Astra**, select **∞**, then describe the
+  game and the budget. OpenAI warns this can use substantially more tokens.
+  [Long-running work](https://learn.chatgpt.com/docs/long-running-work)
+- **Claude Opus 5.5 and other coding models.** Choose the model in the host. Give it a
+  project, a limit and tools for testing. The same workflow works across models.
+  [Opus 5.5 overview](https://platform.claude.com/docs/en/models/opus-5-5/overview)
+- **After an interruption.** Open the same folder and say “Resume Game Loop. Check the
+  last good build, honor the original budget and keep going.” If the agent used the
+  [optional journal](../skills/workflows/game-loop/references/checkpoints.md), give it
+  the journal location. Keep the game files, too. If you enabled snapshots for a
+  single-file game, the agent can recover its best build to a new file.
+
+## Install folders by hand
 
 Skills are stored here as:
 
@@ -18,66 +70,68 @@ the skill's `name`. To install a skill, copy that `<name>/` folder (with its `re
 `scripts/`, `assets/` if present) into the agent's skills directory. Skill names are unique
 across this repository, so installing every skill into one flat directory is safe.
 
-**Install the router too.** The [`router/`](../router) folder is itself a skill (its `SKILL.md`
-is the dispatcher). Copy it in alongside the others so the agent can route requests:
-`cp -R router <agent-skills-dir>/router`. The bulk-install snippets below copy everything under
-`skills/`; add the router with the extra line shown for Claude Code.
+**For the full catalog, include the [router](../router).** Copy the `router` folder
+into the same skills directory as the other folders. For example, use
+`cp -R router .claude/skills/` after creating `.claude/skills/`. Individual skills also work on their own.
 
-> The examples below use one skill (`godot-tilemap`) and POSIX shell. On Windows PowerShell,
-> replace `cp -R src dest` with `Copy-Item -Recurse src dest` and `mkdir -p` with `mkdir`.
+The examples below use POSIX shell from the repository root. On Windows, this
+PowerShell example copies a Godot skill and the router into the current project.
+Change the destination in both lines to target a different project. Repeating a
+manual copy replaces files of the same name, so preserve any local edits first.
+
+```powershell
+New-Item -ItemType Directory -Path .claude/skills -Force | Out-Null
+Copy-Item -LiteralPath skills/godot/godot-tilemap,router -Destination .claude/skills -Recurse -Force
+```
 
 ## Universal installer (any agent)
 
-The [`skills` CLI](https://www.npmjs.com/package/skills) is the package manager for the Agent
-Skills ecosystem. It detects the agents installed on your machine and installs the skills (the
-router plus all 80) into each one's skills directory — no clone required. It needs Node.js 22.20
-or later. Interactive runs ask which skills and agents to use; by default each skill is stored
-once in `.agents/skills/` and symlinked into each other agent's directory (add `--copy` for
-independent copies, `-y` to skip the prompts):
+The [installer](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add)
+can also show the catalog, target an agent or install just one skill.
 
 ```bash
-# install into whatever agent(s) you have
-npx skills add gamedev-skills/awesome-gamedev-agent-skills
-
-# preview the skill list without installing anything
+# Preview the catalog
 npx skills add gamedev-skills/awesome-gamedev-agent-skills --list
 
-# target one agent · install globally for all projects · grab a subset
+# Choose a skill
+npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill game-feel
+
+# Target one agent
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -g
-npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill godot-tilemap --skill platformer
 ```
 
-Companions: `npx skills list` (what's installed), `npx skills check` (look for updates),
-`npx skills update` (pull latest), and `npx skills remove` (uninstall). This is the recommended
-path for Cursor, Windsurf, Codex, Gemini CLI, GitHub Copilot, Kiro, and most other agents. For
-Cline, check that the skills appear afterwards: the CLI writes Cline installs to `.agents/skills/`,
-which Cline's own docs do not list (see [Cline](#cursor--windsurf--cline-native-skills) below).
-The sections below cover each agent's native or manual route if you'd rather not use the CLI.
+By default, the CLI uses a shared project folder and links it to agent-specific
+directories where needed. Use `--copy` for independent copies or `-g` to install
+across projects. Check the result with `npx skills list`. If a skill is missing,
+reopen the project and [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills).
 
-## Claude Code (plugin — recommended)
+## Claude Code plugin
 
-This repo is a Claude Code plugin marketplace (see [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json)),
-so you can install it without cloning or copying files. Add the marketplace once:
+This repository also works as a [Claude Code marketplace](../.claude-plugin/marketplace.json).
+To install the full library and router with the native plugin on Claude Code 2.1.275 or later, run
+
+```bash
+claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+```
+
+If you already installed the library with the skills CLI, you can skip this.
+Installing both can cause duplicate entries.
+
+For earlier versions, add the marketplace first.
 
 ```bash
 claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
-```
-
-Easiest — install the router and all 80 skills in one command:
-
-```bash
 claude plugin install gamedev@awesome-gamedev-agent-skills
 ```
 
-Or install just what you use (each engine and category is its own plugin):
+For a smaller install, choose a bundle. Each engine and category has its own plugin.
 
 ```bash
-claude plugin install router@awesome-gamedev-agent-skills        # always install this
+claude plugin install router@awesome-gamedev-agent-skills        # routes among installed skills
 claude plugin install godot@awesome-gamedev-agent-skills         # engine: godot | unity | unreal | ebitengine | web-engines | other-engines
 claude plugin install disciplines@awesome-gamedev-agent-skills   # cross-engine concepts
 claude plugin install genres@awesome-gamedev-agent-skills        # genre templates
-claude plugin install workflows@awesome-gamedev-agent-skills     # jam / prototype / shipping
+claude plugin install workflows@awesome-gamedev-agent-skills     # Game Loop / jam / prototype / shipping
 ```
 
 Verify with `/plugin` or `/skills` inside Claude Code, or `claude plugin list` in your shell. Plugin
@@ -89,12 +143,12 @@ them in the project's settings and share them with your team. To pick up a new r
 `claude plugin marketplace update awesome-gamedev-agent-skills`, then
 `claude plugin update gamedev@awesome-gamedev-agent-skills` (or the plugin you installed).
 
-**Many skills installed?** Claude Code lists skill descriptions within a budget of 1% of the
-context window and cuts some descriptions when the list is longer. Install `router` plus your
-engine's bundle instead of `gamedev`, or raise the budget with the `skillListingBudgetFraction`
-setting (for example `0.02`) or the `SLASH_COMMAND_TOOL_CHAR_BUDGET` environment variable (a
-character count). See [Claude Code skills](https://code.claude.com/docs/en/skills). Other agents
-have similar limits, so the smaller install helps there too.
+**Many skills installed?** Claude Code fits the list of skill descriptions into 1% of
+the context window by default. If space runs out it can drop descriptions for less
+frequently used skills. Where available, run `/skill-doctor` to see usage and context
+cost. For a smaller install, use `router` and your engine bundle.
+For a larger list, see [Claude Code's skill budget](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
+and the `skillListingBudgetFraction` setting.
 
 ## Claude Code (manual copy)
 
@@ -109,7 +163,7 @@ cp -R skills/godot/godot-tilemap .claude/skills/
 find skills -name SKILL.md -type f -exec dirname {} \; | while read -r d; do
   cp -R "$d" .claude/skills/
 done
-cp -R router .claude/skills/router   # the dispatcher — install it too
+cp -R router .claude/skills/
 ```
 
 For all projects, copy into `~/.claude/skills/` instead. Claude Code auto-triggers a skill from
@@ -141,7 +195,7 @@ omp discovers skills natively — no conversion. Copy each skill's `<name>/` fol
 # project-local (committed; omp walks up to find .omp/skills/)
 mkdir -p .omp/skills
 cp -R skills/godot/godot-tilemap .omp/skills/
-cp -R router .omp/skills/router   # the dispatcher — install it too
+cp -R router .omp/skills/
 
 # …or every skill (names are globally unique, so flattening is safe)
 find skills -name SKILL.md -type f -exec dirname {} \; | while read -r d; do

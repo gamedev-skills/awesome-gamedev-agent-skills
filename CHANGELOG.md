@@ -9,15 +9,55 @@ and releases use [semantic versioning](https://semver.org/).
 
 - `roblox-teleport-servers`: Roblox teleports, reserved servers, teleport failure handling,
   cross-server messaging, memory store matchmaking, and the platform limits on ping and region.
-  80 skills in total.
+  83 skills in total.
+
+## [3.0.1] — One project download
 
 ### Changed
 
-- **Versions re-checked 2026-11-30:** PixiJS 8.23.0, Unity 6.3 LTS 6000.3.29f1, Luau 0.748,
-  Ren'Py 8.6.2, Yarn Spinner 3.3, Cinemachine 3.1.8, PhantomCamera v0.12, python-tcod 21.2.5.
-  Unity CLI 1.0 and `com.unity.pipeline` 1.0 are now stable. Godot skills say 4.8 is at release
-  candidate, and Godot C# recommends the .NET 10 LTS SDK (.NET 8 and 9 are out of support). The
-  other baselines in `docs/VERSION-SUPPORT.md` still hold.
+- The [quick start](README.md#quick-start) installs the full library and router for
+  the current project. A single [project download](docs/INSTALLATION.md#new-project-no-terminal)
+  includes the same skills for apps that read project folders.
+
+## [3.0.0] — Game Loop
+
+**Make a game from a prompt.** Tell your coding agent what you want to play.
+[Game Loop](README.md#game-loop) can choose an engine, build the game, try the controls
+and use each playtest to decide what to improve next.
+
+### Added
+
+- **[Game Loop](skills/workflows/game-loop/SKILL.md)** builds a playable game from a
+  short idea and improves it through playtests. Five effort settings range from Quick
+  Play to Ultra. Longer runs can resume with an optional local journal that tracks the
+  best build, remaining budget, rejected experiments and file fingerprints. Optional
+  snapshots recover the baseline or any kept version of a single-file game without
+  overwriting changes.
+- **[Game Visuals](skills/disciplines/game-visuals/SKILL.md)** translates plain-language
+  art direction into lighting, material and effect choices for the target device.
+- **[Web Game Playtest](skills/web-engines/web-game-playtest/SKILL.md)** replays keys,
+  clicks, timed holds, taps, continuous drags and reloads on a local site or offline
+  HTML file. Save plans, screenshots, optional video, errors and a report for Game Loop.
+- **[Starter downloads](docs/INSTALLATION.md#make-a-game)** include project folders
+  for Codex and Claude Code, individual skill ZIPs and a portable plugin. The
+  `game-starter` Claude Code plugin offers the same three skills.
+- **Search and routing.** The catalog now has 82 skills plus the router. Search
+  recognizes everyday questions and visual descriptions. A text index links to
+  the skill guides. We [checked routing](evals/GAME-LOOP.md) across 410 requests.
+
+### Changed
+
+- The router distinguishes whole games, prototypes, questions, single fixes and
+  playtests. Specialist guides use available tests and preserve creative choices.
+- Game feel examples preserve camera offsets, sprite scale and the speed in effect
+  before an impact. The Godot UI examples handle empty screen measurements during
+  rotation and a missing focus target when a dialog closes.
+- [Version support](docs/VERSION-SUPPORT.md) reviewed 2026-12-14. New projects target
+  Godot 4.8 with .NET 10 for C#, Unreal Engine 5.9, Unity 6.3 LTS 6000.3.30f1, Phaser
+  4.3.0, Ebitengine v2.10.7 and Defold 1.14.2. Roblox tools include Luau 0.750,
+  luau-lsp 1.71.0, selene 0.33.0 and Lune 0.11.2. Existing projects keep their versions.
+- The November review covered PixiJS 8.23.0, Ren'Py 8.6.2, Yarn Spinner 3.3,
+  Cinemachine 3.1.8, PhantomCamera v0.12 and python-tcod 21.2.5.
 - **Install docs:** current Claude.ai plans and admin settings, Devin Desktop's Devin Local agent
   (`/skill-name`, `.devin/skills/`), how the `skills` CLI shares one copy from `.agents/skills/`,
   and the Codex skill-listing budget. The site's install pages name each agent's skills directory.
@@ -26,6 +66,11 @@ and releases use [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- Phaser HUD initialization and repeat jump input, Godot audio bus and disconnected
+  animation checks, Roblox tag cleanup, and runtime errors hidden by successful Defold exits.
+- PixiJS drags now track one pointer in a scaled world. The three.js recovery example waits
+  for a restored WebGL context and checks that rendering resumes.
+- Site checks now measure decoded metadata and report missing canonical links cleanly.
 - **Godot:** the check runner no longer flags valid `@abstract` scripts on 4.8; corrected
   `@onready` timing, `CharacterBody` floating mode, lightmap and camera-attribute settings,
   multiplayer authority and RPC checksums, `LIGHT_COLOR`, export filters and exported `.tres`
@@ -174,7 +219,8 @@ First stable release: 62 skills and a master router.
 - `router/SKILL.md`, which detects the engine and task and loads only the skills needed.
 - The authoring standard, the skill template and `scripts/validate-skills.py`.
 
-[Unreleased]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v2.0.0...HEAD
+[3.0.1]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.0...v3.0.1
+[3.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/tag/v1.0.0

@@ -35,9 +35,9 @@ the same key.
    load data** scopes enabled for that game (`universe-datastores.objects:read`, plus `:update` for
    writes; the agent cannot turn these on), play, change a value, stop, play again, and read it
    back with an uncached read from `execute_luau` on the `Server` datamodel. A `502 … Access
-   forbidden` error means the scope is off. Without
-   MCP, ask the user to do join, change, leave, rejoin in the test place and report the value seen
-   after rejoining and any Output warnings. Rate-limit behavior needs Team Create, not Run mode.
+   forbidden` error may mean the scope is off. Without access, check save and rejoin
+   behavior with an isolated store double. Make the distinction between a simulated round
+   trip and a verified test place clear. Check rate limiting in Team Create.
 
 ```bash
 # Every DataStore call should sit inside pcall; this lists the lines to inspect by hand.
