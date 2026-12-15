@@ -7,10 +7,13 @@
   </picture>
 </a>
 
-# Make games with your AI coding agent
+# awesome-gamedev-agent-skills
 
-Describe a whole game or just how a jump should feel. The [router](#how-the-router-picks-skills)
-picks what your project needs from [82 skills across 12 engines](#catalog).
+**Make games with your AI coding agent.** Describe a whole game or just how a jump should
+feel. The [router](#how-the-router-picks-skills) picks what your project needs from
+[82 skills across 12 engines](#catalog): Godot, Unity, Unreal, Bevy, Phaser, three.js,
+Roblox and more. The skills work in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI
+and [other agents](#agent-compatibility).
 
 **[Game Loop](#game-loop) is new in 3.0.** Start with a rough idea. Your agent can
 choose an engine, build a playable game and refine it through playtests. In an
@@ -81,7 +84,7 @@ skills the router picks.
 
 ## Quick start
 
-The [install command](#make-games-with-your-ai-coding-agent) adds the library and
+The [install command](#awesome-gamedev-agent-skills) adds the library and
 router to your project. Open the folder in your agent and describe what you want.
 
 **Starting from scratch?**
