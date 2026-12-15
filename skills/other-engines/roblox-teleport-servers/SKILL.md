@@ -14,20 +14,30 @@ description: >
 Move players between places and servers, and let servers find each other, without trusting the
 client or losing data. All patterns here are for server `Script`s unless marked otherwise.
 
+**The code blocks are illustrative.** They leave out the validation, eligibility checks, data
+saving and session recovery that only the project can supply (marked in comments). Do not paste
+them into production as they are: implement those missing pieces, or tell the user which are still
+open.
+
 ## Workflow
 
-1. **Inventory what exists.**
-   `rg -n "TeleportService|TeleportAsync|MessagingService|MemoryStoreService" src` (or the Studio MCP
-   `script_grep` tool). Extend the project's teleport wrapper and retry handler if it has them; two
-   `TeleportInitFailed` handlers retry the same player twice.
-2. **Confirm the places.** `TeleportAsync` takes a place ID. Ask for real IDs instead of inventing
+1. **Discover the project structure first.** Do not assume a `src` folder. Look for
+   `default.project.json` or another Rojo config, or list the places and folders on disk; in Studio
+   with the MCP server, list `ServerScriptService`, `ReplicatedStorage` and `ServerStorage` before
+   editing. Use what you find as `<project-root>` below.
+2. **Inventory what exists.**
+   `rg -n "TeleportService|TeleportAsync|MessagingService|MemoryStoreService" <project-root>` (or the
+   Studio MCP `script_grep` tool). Extend the project's teleport wrapper and retry handler if it has
+   them; two `TeleportInitFailed` handlers retry the same player twice.
+3. **Confirm the places.** `TeleportAsync` takes a place ID. Ask for real IDs instead of inventing
    them. Group teleports and Studio-test teleports work only inside one experience.
-3. **Pick the destination type** from the table below, and decide on the server who may go there.
-4. **Hand data off safely**: save and release the session first (see "Data safety").
-5. **Handle both failure paths**: the call throwing, and `TeleportInitFailed` later.
-6. **Verify the destination.** The arrival server re-checks access; anyone can reach a public server
+4. **Pick the destination type** from the table below, and decide on the server who may go there.
+5. **Hand data off safely**: save and release the session first (see "Data safety").
+6. **Handle both failure paths**: the call throwing, and `TeleportInitFailed` later. Use one retry
+   budget and one in-progress guard per player (see "Failures and retries").
+7. **Verify the destination.** The arrival server re-checks access; anyone can reach a public server
    through ordinary joins.
-7. **Check** with the commands and Studio steps in "Final check".
+8. **Check** with the commands and Studio steps in "Final check".
 
 ## Destinations
 
@@ -138,7 +148,7 @@ the past 48 hours, and it identifies the source place. The contents can still be
 ## Failures and retries
 
 A teleport fails in two ways: `TeleportAsync` throws, or it returns and `TeleportInitFailed` fires
-later while the player is still in the server. Handle both, with a cap.
+later while the player is still in the server. Handle both, with one shared cap.
 
 | `Enum.TeleportResult` | Retry? | Action |
 |---|---|---|
@@ -154,53 +164,128 @@ later while the player is still in the server. Handle both, with a cap.
 The `Failure` and `Flooded` handling follows Roblox's sample; the other rows are judgment from what
 each result means.
 
+Two rules keep retries bounded and unique:
+
+- **One budget per teleport operation.** The `TeleportAsync` wrapper and the `TeleportInitFailed`
+  handler both spend from the same `attempts` counter, so their limits cannot add up. Every
+  `TeleportAsync` call costs one attempt.
+- **One operation per player.** A per-player guard rejects a second request while one is running,
+  so overlapping requests and duplicate retries cannot start. Every way out goes through `abandon`
+  (give up, with session recovery) or the release in `PlayerRemoving`.
+
 ```lua
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 
-local MAX_ATTEMPTS = 4
-local attempts: {[Player]: number} = {}
+local MAX_ATTEMPTS = 4          -- total TeleportAsync calls per operation, retries included
+local OPERATION_TIMEOUT = 120   -- seconds; safety net so the guard cannot stay held forever
 
-local function teleport(placeId: number, players: {Player}, options: TeleportOptions?)
-    local ok, result
-    for i = 1, MAX_ATTEMPTS do
-        ok, result = pcall(function()
-            return TeleportService:TeleportAsync(placeId, players, options)
-        end)
-        if ok then break end
-        if i < MAX_ATTEMPTS then task.wait(2 ^ (i - 1) + math.random()) end
-    end
-    return ok, result
+type Operation = { attempts: number, retrying: boolean }
+local active: {[Player]: Operation} = {}   -- the guard and the budget, in one table
+
+-- Project-specific: re-claim the player's data session, reload it, re-enable trades and
+-- purchases, and tell the client. Not implemented here; see "Data safety around teleports".
+local function recoverSession(player: Player, reason: string)
+    warn("Teleport abandoned", player.UserId, reason)
 end
 
-local function abandon(player: Player, reason: string)
-    attempts[player] = nil
-    warn("Teleport abandoned", player.UserId, reason)
-    -- Re-claim the player's data session here and tell the client.
+-- The only give-up path. Releases the guard and recovers the session, once per operation.
+local function abandon(player: Player, op: Operation, reason: string)
+    if active[player] ~= op then return end   -- already finished, replaced or released
+    active[player] = nil
+    if player.Parent == Players then
+        recoverSession(player, reason)
+    end
+end
+
+-- Spends attempts from each player's operation. Returns true when TeleportAsync returned.
+local function callWithBudget(ops: {[Player]: Operation}, placeId: number,
+    players: {Player}, options: TeleportOptions?)
+    while true do
+        local used = 0
+        for _, player in players do
+            local op = ops[player]
+            if active[player] ~= op or player.Parent ~= Players then
+                return false, "cancelled"
+            end
+            used = math.max(used, op.attempts)
+        end
+        if used >= MAX_ATTEMPTS then return false, "retry budget exhausted" end
+
+        for _, player in players do ops[player].attempts += 1 end
+        local ok, result = pcall(function()
+            return TeleportService:TeleportAsync(placeId, players, options)
+        end)
+        if ok then return true, result end
+
+        used += 1
+        if used >= MAX_ATTEMPTS then return false, result end
+        task.wait(2 ^ (used - 1) + math.random())
+    end
+end
+
+-- Entry point for every teleport. Call it only after eligibility checks and the data save.
+local function teleport(placeId: number, players: {Player}, options: TeleportOptions?)
+    for _, player in players do
+        if active[player] then return false, "teleport already in progress" end
+    end
+
+    local ops: {[Player]: Operation} = {}
+    for _, player in players do
+        local op: Operation = { attempts = 0, retrying = false }
+        ops[player] = op
+        active[player] = op
+        task.delay(OPERATION_TIMEOUT, function()
+            abandon(player, op, "timed out")
+        end)
+    end
+
+    local ran, success, result = pcall(callWithBudget, ops, placeId, players, options)
+    if not ran then
+        success, result = false, success   -- an error was thrown: success holds the message
+    end
+    if not success then
+        for _, player in players do
+            abandon(player, ops[player], tostring(result))   -- the initial call gave up
+        end
+    end
+    return success, result
 end
 
 TeleportService.TeleportInitFailed:Connect(function(player, result, message, placeId, options)
-    local retryable = result == Enum.TeleportResult.Failure
-        or result == Enum.TeleportResult.Flooded
+    local op = active[player]
+    if not op or op.retrying then return end    -- not ours, or a retry is already waiting
     if result == Enum.TeleportResult.IsTeleporting then return end
 
-    local count = (attempts[player] or 0) + 1
-    attempts[player] = count
-    if not retryable or count >= MAX_ATTEMPTS then
-        abandon(player, `{result.Name}: {message}`)
+    local retryable = result == Enum.TeleportResult.Failure
+        or result == Enum.TeleportResult.Flooded
+    if not retryable or op.attempts >= MAX_ATTEMPTS then
+        abandon(player, op, `{result.Name}: {message}`)
         return
     end
 
+    op.retrying = true
     local base = if result == Enum.TeleportResult.Flooded then 15 else 1
-    task.wait(base * 2 ^ (count - 1) + math.random())
-    if player.Parent ~= Players then return end
-    if not teleport(placeId, { player }, options) then
-        abandon(player, "retry call failed")
+    task.wait(base * 2 ^ (op.attempts - 1) + math.random())
+    local ran, ok, err = pcall(callWithBudget, { [player] = op }, placeId, { player }, options)
+    op.retrying = false
+    if not ran then ok, err = false, ok end   -- an error was thrown: ok holds the message
+    if not ok then
+        abandon(player, op, tostring(err))      -- retry threw or the budget ran out
     end
 end)
 
-Players.PlayerRemoving:Connect(function(player) attempts[player] = nil end)
+-- Success also ends here: the player leaves this server. Release the guard on every exit.
+Players.PlayerRemoving:Connect(function(player)
+    active[player] = nil
+end)
 ```
+
+A group teleport gives each player an operation with the same starting budget; the wrapper spends
+one attempt from each per call. A retry from the handler moves only the failed player, so keep the
+same `ReservedServerId` in the options when the group must stay together. The timeout abandons an
+operation whose call succeeded but whose player never left and never got an event; raise it if
+destinations load slowly.
 
 Pass the event's `teleportOptions` back: it is rebuilt to reach the same destination with the same
 teleport data. For group teleports the event fires once per failed player.
@@ -215,7 +300,9 @@ a teleport needs:
 2. Save and release the session lock in one write. If it fails, cancel the teleport.
 3. Only then call `TeleportAsync`. Stop autosave from re-claiming the released session.
 4. The destination claims the lock before loading, waiting with backoff if it is still held.
-5. If the teleport is abandoned, re-claim the session and reload before re-enabling actions.
+5. If the teleport is abandoned, re-claim the session and reload before re-enabling actions. Run
+   this from the single `abandon` function, so it covers the initial call running out of retries,
+   a non-retryable result, an exhausted budget and the timeout alike.
 
 `PlayerRemoving` still fires when a player teleports away; make that save a no-op once the session
 has been released.
@@ -274,8 +361,12 @@ A `LocalScript` may call it only for `Players.LocalPlayer`.
 
 What the platform allows for regions:
 
-- `TeleportOptions` has no region field. A script cannot choose or move where a server runs,
-  reserved servers included.
+- `game.ServerRegion` is a read-only string holding a three-letter IATA airport code (for example
+  `IAD`, `LAX`, `LHR`, `NRT` or `SYD`) for the datacenter region hosting the current server. It is
+  an empty string in Studio, on the client, and when the server's region is unknown, so read it on
+  the server, handle `""`, and send it through an attribute or remote if the UI needs it.
+- Developers still cannot choose the hosting region. `TeleportOptions` has no region field, and a
+  script cannot choose or move where a server runs, reserved servers included.
 - `LocalizationService:GetCountryRegionForPlayerAsync(player)` returns the **player's** country
   from IP geolocation. It is not the server's location.
 - Grouping players by country into reserved servers is possible, but it does not guarantee the
@@ -284,7 +375,8 @@ What the platform allows for regions:
   Creator Dashboard matchmaking configuration. Prefer that over a hand-built region system.
 - Matchmaking does not place players into reserved servers.
 
-Do not label a server "EU" or promise a region. Show measured ping, and let players leave.
+Do not promise players a region you cannot choose. If you show one, show what `game.ServerRegion`
+reports (when it is not empty), with measured ping, and let players leave.
 
 ## Gotchas
 
@@ -302,7 +394,12 @@ Do not label a server "EU" or promise a region. Show measured ping, and let play
   is not a reserved server ID.
 - **Player returns from a match into a VIP server** → single-player teleports can infer it; set
   `ForcePublicServer = true` if that is not wanted.
-- **Endless teleport loop** → retry handler without an attempt cap, or two handlers.
+- **Endless teleport loop** → retry handler without an attempt cap, two handlers, or wrapper and
+  handler each with their own cap; share one budget per operation.
+- **Player can never teleport again** → the in-progress guard was never released; every exit must
+  reach `abandon` or `PlayerRemoving`, and keep the timeout.
+- **Data not recovered after a failed teleport** → only the failure event recovered the session;
+  the initial call giving up must call the same `abandon`.
 - **Private-server logic wrong only in Studio** → `PrivateServerId` and `JobId` are empty in Test
   mode, and every Team Test server is private.
 - **Cross-server message sometimes missing** → delivery is not guaranteed; keep the truth in a
@@ -315,12 +412,12 @@ Do not label a server "EU" or promise a region. Show measured ping, and let play
 ## Final check
 
 ```bash
-# Expect no hits in new code: deprecated or client-side teleport APIs.
-rg -n "ShouldReserveServer|ReservedServerAccessCode|ReserveServer(Async)?\(|TeleportToPlaceInstance|TeleportToPrivateServer|TeleportPartyAsync|TeleportService:Teleport\(" src
-rg -n "TeleportAsync" src        # each call inside pcall, server scripts only
-rg -n "TeleportInitFailed" src   # at least one capped handler if TeleportAsync is used
-rg -n "TeleportData" src         # no hit may grant currency, items, stats or access
-rg -n "(PublishAsync|SubscribeAsync|GetRangeAsync|ReadAsync|AddAsync)\(" src  # each inside pcall
+# <project-root> is the folder found in step 1. Expect no hits in new code: deprecated or client-side teleport APIs.
+rg -n "ShouldReserveServer|ReservedServerAccessCode|ReserveServer(Async)?\(|TeleportToPlaceInstance|TeleportToPrivateServer|TeleportPartyAsync|TeleportService:Teleport\(" <project-root>
+rg -n "TeleportAsync" <project-root>        # each call inside pcall, server scripts only
+rg -n "TeleportInitFailed" <project-root>   # at least one capped handler if TeleportAsync is used
+rg -n "TeleportData" <project-root>         # no hit may grant currency, items, stats or access
+rg -n "(PublishAsync|SubscribeAsync|GetRangeAsync|ReadAsync|AddAsync)\(" <project-root>  # each inside pcall
 ```
 
 Then playtest. Studio's **Test** and **Team Test** modes run `TeleportAsync` between places of the
@@ -346,7 +443,7 @@ from both servers. Say which cases were run and which were not.
 
 ## Version notes
 
-Last verified 2026-12-06.
+Last verified 2026-12-15.
 
 - `ReservedServerId` and `VipServerId` were announced in late October 2026; the access-code fields
   and `ReserveServerAsync` are deprecated.
@@ -354,6 +451,9 @@ Last verified 2026-12-06.
   teleports only work in the published game applies to earlier Studio versions and to the
   deprecated methods.
 - `TeleportAsync`: at most 50 players per call.
+- `DataModel.ServerRegion` (`game.ServerRegion`): read-only string, a three-letter IATA airport
+  code of the datacenter region hosting the server; empty in Studio, on the client, or when the
+  region is unknown. Developers still cannot choose the hosting region.
 
 Sources: `https://create.roblox.com/docs/projects/teleport`,
 `https://create.roblox.com/docs/projects/teleport-private-servers`,
@@ -361,6 +461,7 @@ Sources: `https://create.roblox.com/docs/projects/teleport`,
 `https://create.roblox.com/docs/reference/engine/classes/TeleportOptions`,
 `https://create.roblox.com/docs/reference/engine/enums/TeleportResult`,
 `https://create.roblox.com/docs/reference/engine/classes/Player`,
+`https://create.roblox.com/docs/reference/engine/classes/DataModel`,
 `https://create.roblox.com/docs/reference/engine/classes/SocialService`,
 `https://create.roblox.com/docs/reference/engine/classes/LocalizationService`,
 `https://create.roblox.com/docs/reference/engine/classes/MessagingService`,
