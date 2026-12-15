@@ -34,12 +34,12 @@ OPENING_WAVES = 3
 TRIVIAL_STREAK = 3
 
 EXAMPLE = """{
-  "start_gold": 250,
+  "start_gold": 300,
   "tower": {"cost": 100, "dps": 20},
   "kill_zone": 12,
   "efficiency": 0.6,
-  "wave_gen": {"waves": 30, "hp": 40, "hp_growth": 1.12, "count": 8, "count_step": 1,
-               "speed": 2.0, "spacing": 0.8, "bounty": 6, "bounty_growth": 1.06,
+  "wave_gen": {"waves": 30, "hp": 40, "hp_growth": 1.15, "count": 8, "count_step": 1,
+               "speed": 2.0, "spacing": 0.8, "bounty": 6, "bounty_growth": 1.1,
                "clear_bonus": 30, "clear_bonus_step": 5}
 }
 Instead of wave_gen, list waves: "waves": [{"groups": [{"hp": 40, "count": 8, "speed": 2,

@@ -148,7 +148,7 @@ Run these yourself and report the result:
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - **butler:** latest release v15.32.0 (2026-10-06). Every flag on this page was checked against
   its `--help`; `push --dry-run` was run without credentials.
@@ -157,8 +157,9 @@ Last verified: 2026-11-11.
   request.
 - **Build size:** the backend rejects builds over 30 GB uncompressed.
 - **AI disclosure:** projects with generative-AI content must say so in the AI Disclosure
-  section; asset pages without it may be delisted. Traditional game AI (pathfinding,
-  procedural generation, dynamic difficulty) needs no tag.
+  section; game asset, soundtrack, physical game, comic and book pages without it may be
+  delisted. Traditional game AI (pathfinding, procedural generation, dynamic difficulty) needs
+  no tag.
 - **Most Recent:** a page enters Most Recent only on its first public publish; Draft and
   Restricted pages are not listed.
 - Sources: [butler releases](https://github.com/itchio/butler/releases/tag/v15.32.0),

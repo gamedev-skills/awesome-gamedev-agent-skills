@@ -178,6 +178,29 @@ func (g *Game) Update() error {
         self.write("main.go", 'package main\nimport "github.com/hajimehoshi/ebiten/v2"\n' + body)
         self.assertEqual(json.loads(self.run_check("--json").stdout)["warning_count"], 0)
 
+    def test_recent_deprecations_are_reported_without_vector_false_positives(self):
+        self.write("main.go", '''package main
+import (
+    e "github.com/hajimehoshi/ebiten/v2"
+    "github.com/hajimehoshi/ebiten/v2/exp/textinput"
+    "github.com/hajimehoshi/ebiten/v2/text/v2"
+    "github.com/hajimehoshi/ebiten/v2/vector"
+)
+var f textinput.Field
+func g(s *text.GoTextFaceSource) {
+    _ = &text.GoTextFace{Source: s,
+        Script: sc}
+    _ = e.FillRuleEvenOdd; _ = e.KeyUp
+    _ = &vector.FillOptions{FillRule: vector.FillRuleEvenOdd}
+    _ = &vector.DrawPathOptions{AntiAlias: true}
+    _ = e.KeyArrowUp; n.Script = "intro"
+}
+''')
+        report = json.loads(self.run_check("--json").stdout)
+        self.assertEqual([(i["line"], i["message"].split(" ")[1]) for i in report["warnings"]],
+                         [(8, "textinput.Field"), (10, "GoTextFace.Script"),
+                          (12, "ebiten.FillRule*"), (12, "legacy")])
+
 
 if __name__ == "__main__":
     unittest.main()

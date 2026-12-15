@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,10 +18,16 @@ except ModuleNotFoundError:  # pragma: no cover - exercised on machines without 
     Image = ImageDraw = None
     PILLOW_AVAILABLE = False
 
+try:  # tomllib is Python 3.11+; the asset helpers support 3.10.
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10
+    tomllib = None
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "skills" / "disciplines" / "create-game-assets" / "scripts" / "asset_report.py"
 PREVIEW = ROOT / "skills" / "disciplines" / "create-game-assets" / "scripts" / "build_preview_sheet.py"
+REQUIREMENTS = REPORT.parent / "requirements.txt"
 
 
 @unittest.skipUnless(
@@ -105,6 +112,23 @@ class AssetToolTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         with Image.open(output) as image:
             self.assertEqual(image.size, (88, 112))
+
+
+@unittest.skipUnless(tomllib, "tomllib needs Python 3.11+")
+class InlineMetadataTests(unittest.TestCase):
+    def test_inline_dependencies_match_requirements(self) -> None:
+        # `uv run` reads the PEP 723 block; CI installs requirements.txt. Keep them equal.
+        requirements = REQUIREMENTS.read_text(encoding="utf-8").split()
+        for script in (REPORT, PREVIEW):
+            with self.subTest(script=script.name):
+                source = script.read_text(encoding="utf-8")
+                match = re.search(r"(?m)^# /// script\n((?:#.*\n)+?)# ///$", source)
+                self.assertIsNotNone(match, "missing '# /// script' block")
+                block = tomllib.loads(
+                    "".join(line[2:] for line in match.group(1).splitlines(keepends=True))
+                )
+                self.assertEqual(block["dependencies"], requirements)
+                self.assertEqual(block["requires-python"], ">=3.10")
 
 
 if __name__ == "__main__":

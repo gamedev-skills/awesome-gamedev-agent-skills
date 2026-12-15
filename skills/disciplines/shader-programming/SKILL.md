@@ -40,7 +40,8 @@ per-pixel cost in a profiler (`performance-optimization`).
    uniform is cheap.
 5. **Keep texture samples few**; they are usually the main cost.
 6. **Compile before looking** (see "Check it").
-7. **Ask for a visual check on the target device** with specific questions.
+7. **Inspect it in motion.** Compare the effect in a rendered scene on an available
+   target. Check edges against light and dark backgrounds. Name any untested device.
 
 ## Patterns
 
@@ -130,9 +131,10 @@ void main() {
    shows no edge colour and at 1 discards everything; a vignette at `strength` 0 leaves the image
    unchanged. Read the maths off the code, or render a test quad in the engine and read pixels
    back.
-3. **Ask the user to look on the target hardware** and report specific things: "Does the dissolve
-   show specks at 0? Is the outline cut off at the sprite edge? Does the effect shimmer or band on
-   your phone? Is the texture upside down?" Desktop drivers forgive things mobile GPUs do not.
+3. **Compare frames on the target hardware** where available. Check dissolve at 0
+   and 1, sprite-edge clipping, texture orientation and shimmer during motion. Report
+   desktop and phone results separately. A desktop capture cannot establish mobile GPU
+   compatibility.
 
 ## Gotchas
 
@@ -169,6 +171,7 @@ void main() {
 
 ## Related skills
 
+- `game-visuals` can help translate a desired look into an effect and compare it in motion.
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
 - `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
@@ -176,16 +179,16 @@ void main() {
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - All seven GLSL blocks in this skill and its reference compile with glslangValidator 16.6.0
   under `#version 330`, and under `#version 300 es` once uniform initializers are removed; with
   initializers the ES compile fails with "cannot initialize this type of qualifier"
   (https://github.com/KhronosGroup/glslang/releases/tag/16.6.0).
 - three.js r187 (npm 0.187.0): `WebGPURenderer` runs node materials only.
-- PixiJS 8.22.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
+- PixiJS 8.23.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
   `vertex` and `fragment`; `defaultFilterVert` is exported from `src/filters/index.ts`
-  (https://github.com/pixijs/pixijs/tree/v8.22.0/src/filters).
+  (https://github.com/pixijs/pixijs/tree/v8.23.0/src/filters).
 - WebGPU in browsers (gpuweb implementation status): Chrome and Edge 113+ on Windows x64, macOS
   and ChromeOS; Chrome 121+ on Android 12+ (ARM, Qualcomm, Intel) and 139+ for Imagination on
   Android 16+; Chrome on Linux 144+ for Intel Gen12+ and 147+ for NVIDIA on Wayland, others

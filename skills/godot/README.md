@@ -1,6 +1,6 @@
 # Godot skills
 
-Sixteen Agent Skills targeting Godot 4.7—GDScript and C#, scenes, movement,
+Sixteen Agent Skills targeting Godot 4.8 — GDScript and C#, scenes, movement,
 tilemaps, physics, UI, animation, shaders, 3D, resources, audio, multiplayer, export, and
 headless tests.
 

@@ -25,18 +25,27 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # Only the bundled create-game-assets helpers need a third-party package;
-      # installing it here lets their tests run instead of being skipped.
-      - name: Install asset-helper test dependency
-        run: python -m pip install -r skills/disciplines/create-game-assets/scripts/requirements.txt
+      - name: Install asset-helper and pygame example dependencies
+        run: python -m pip install -r skills/disciplines/create-game-assets/scripts/requirements.txt pygame-ce==2.5.8
+
+      - name: Verify LÖVE 11.5 for offscreen example tests
+        run: |
+          # SDL still needs EGL and a software graphics driver with no display attached.
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libgles2
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/love2d/love/releases/download/11.5/love-11.5-x86_64.AppImage -o love.AppImage
+          echo "65a673406431eff7167a15a032bf7a2e4ba50108e091eb7b176465831f9b5e00  love.AppImage" | sha256sum --check
+          chmod +x love.AppImage
+          ./love.AppImage --appimage-extract > /dev/null
+          echo "LOVE_BIN=$RUNNER_TEMP/squashfs-root/AppRun" >> "$GITHUB_ENV"
 
       - name: Validate SKILL.md frontmatter and links
-        run: python scripts/validate-skills.py
+        run: python scripts/validate-skills.py --strict
 
-      # Offline only: checks evals/triggers.json (format, skill names, 3 should + 1
-      # near-miss per skill). Passes while the file does not exist yet.
+      # Offline validation. Never send contributor prompts to a paid judge in CI.
       - name: Check trigger evals
-        run: python scripts/run-trigger-evals.py --check --allow-missing
+        run: python scripts/run-trigger-evals.py --check
 
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
@@ -64,4 +73,68 @@ jobs:
           python-version: '3.10'
 
       - name: Run check-script tests
-        run: python -m unittest tests.test_check_godot_project tests.test_check_unity_project tests.test_check_steam_build tests.test_check_ebitengine tests.test_check_defold_project tests.test_check_unity_build_size tests.test_build_report -v
+        run: >-
+          python -m unittest tests.test_check_godot_project tests.test_check_unity_project
+          tests.test_check_steam_build tests.test_check_ebitengine tests.test_check_defold_project
+          tests.test_check_unity_build_size tests.test_build_report tests.test_game_loop
+          tests.test_unity_results -v
+
+  browser:
+    name: Game Loop and browser engines
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: tests/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tests/web/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm test
+
+  godot:
+    name: Godot ${{ matrix.version }} examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '4.8'
+            build: mono_linux_x86_64
+            sha256: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
+          - version: '4.7.2'
+            build: linux.x86_64
+            sha256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        if: matrix.version == '4.8'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify and unpack the official Linux editor
+        env:
+          VERSION: ${{ matrix.version }}
+          BUILD: ${{ matrix.build }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          cd "$RUNNER_TEMP"
+          binary="Godot_v${VERSION}-stable_$BUILD"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/$binary.zip" -o editor.zip
+          echo "$SHA256  editor.zip" | sha256sum --check
+          unzip -q editor.zip
+          if [[ "$BUILD" == mono_* ]]; then
+            binary="$binary/Godot_v${VERSION}-stable_mono_linux.x86_64"
+            echo "GODOT_MONO_BIN=$RUNNER_TEMP/$binary" >> "$GITHUB_ENV"
+          fi
+          chmod +x "$binary"
+          echo "GODOT_BIN=$RUNNER_TEMP/$binary" >> "$GITHUB_ENV"
+      - run: python -m unittest tests.test_godot_examples -v

@@ -164,10 +164,9 @@ rate — apply sparingly and remove (`obj.filters = null`) when not needed.
 - `removeChild(child)` detaches but does **not** free GPU memory.
 - `child.destroy()` frees the display object; pass options to also destroy its
   texture: `sprite.destroy({ texture: true, textureSource: true })`.
-- Destroy a whole subtree with `container.destroy({ children: true })`. If a
-  container has `cacheAsTexture(true)` on it, turn it off with
-  `cacheAsTexture(false)` before destroying. (`cacheAsBitmap` from v7 is renamed to
-  the `cacheAsTexture()` method.)
+- Destroy a whole subtree with `container.destroy({ children: true })`; a container
+  with `cacheAsTexture()` on releases its cached texture as part of `destroy()`.
+  (`cacheAsBitmap` from v7 is renamed to the `cacheAsTexture()` method.)
 - `Assets.unload(urlOrAlias)` frees a loaded asset's GPU/CPU memory.
 - Tearing down the whole app to re-create it in the same tab: use
   `app.destroy({ removeView: true, releaseGlobalResources: true })`. Without

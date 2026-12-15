@@ -1,11 +1,10 @@
 ---
 name: platformer
 description: >
-  Designs 2D platformers in any engine: jump feel (coyote time, jump buffering, variable height,
-  fall gravity, corner correction), wall jumps, hazards, checkpoints and one-way platforms. Use
-  for a Mario- or Celeste-like, or a jump that feels floaty or laggy. Pair with the engine skill
-  (`godot-2d-movement`, `phaser-arcade-physics`). Not for generic input buffering
-  (`input-systems`) or juice (`game-feel`).
+  Designs 2D platformer movement and levels. Use for jump or dash tutorials, gap
+  sizing, checkpoints, wall jumps, one-way platforms, floaty controls, coyote time,
+  jump buffering and variable height. Pair with the project's movement skill.
+  Not for generic input buffering (`input-systems`) or juice (`game-feel`).
 ---
 
 # Platformer
@@ -28,16 +27,16 @@ supplies the body API (`godot-2d-movement`, `unity-physics`, `phaser-arcade-phys
 1. **Read the controller first.** Find where velocity is integrated and at what rate: Godot
    `_physics_process` (60 Hz default), Unity `FixedUpdate` (0.02 s = 50 Hz default), Phaser
    Arcade (`fixedStep` on by default). Note the tile size, the y direction and the current
-   constants. Ask which game the feel should resemble if the user has not said; "Mario-like"
-   (momentum, heavy fall) and "Celeste-like" (instant, precise) need different targets.
+   constants. Infer a target from the game or a reference the user offers. Momentum and
+   precise air control call for different targets.
 2. **Pick targets** from the table below, in tiles and seconds.
 3. **Derive the constants** with the calculator (path relative to this skill folder):
    `python3 scripts/jump_tuner.py --height 3.5 --apex-time 0.35 --tile 16 --tick 60
    --run-speed 8`. It prints rise and fall gravity and launch velocity, simulates the jump at
    the project's tick, and warns about apex error from the integrator, grace windows that lose
    a tick, tap-hop ratio and tunnelling. Add `--json` for machine-readable output.
-4. **Implement the feel core** (Pattern 1) in this order: buffer, coyote, variable height,
-   apex hang, fall cap, then corner correction. Run it on the fixed tick.
+4. **Try the assist that fits** (Pattern 1). A dropped jump may need a buffer. A hard
+   ceiling corner may need correction. Compare on the fixed tick before adding more.
 5. **Size the level to the measured reach.** Critical-path platforms sit at least half a
    tile below the reached apex and gaps at least one tile shorter than the gap reach the tool
    prints. Optional routes may use the full reach.
@@ -46,8 +45,18 @@ supplies the body API (`godot-2d-movement`, `unity-physics`, `phaser-arcade-phys
    allows: `godot --headless`), then run `python3 scripts/jump_tuner.py <same targets> --log
    jump.csv`. Exit 1 means the measured apex height or time to apex is off by more than 5%.
    Then script these edge cases as tests and report what each one did: press 1 tick before
-   landing, press N ticks after walking off a ledge (N = coyote ticks, then N + 1), tap versus
-   hold, and jump into a ceiling corner 2 px off the edge.
+   landing, press before landing and release on the landing tick (must match an earlier release),
+   press N ticks after walking off a ledge (N = coyote ticks, then N + 1), tap versus hold, and
+   jump into a ceiling corner 2 px off the edge.
+
+### A first level that teaches through play
+
+Start with a reachable landing in view and a safe way back up. Give a new move its own
+space. A dash over a shallow dip can save time before it ever saves a run. Then combine
+jump and dash across a wider gap with an obvious landing. Measure the actual reach from
+a standing start and a run-up. Try a late dash, a short jump and a missed input. If a
+new player can get stranded below the tutorial, fix the recovery route before adding a
+sign. Keep the risky shortcut optional.
 
 ## Feel targets
 
@@ -59,7 +68,7 @@ use it as a "precise and snappy" reference, not as the only right answer.
 | Full jump height | 3.5 tiles | 2-5 | about 3.5 tiles (28 px) |
 | Time to apex | 0.35 s | 0.25-0.45 | about 0.37 s |
 | Full airtime on flat ground | 0.6-0.7 s | 0.5-0.9 | about 0.68 s |
-| Tap hop | 30% of full | 15-60% | about 20% |
+| Tap hop | 30% of full | 15-60% | about 25% (one-frame tap) |
 | Fall gravity | 1.8 x rise | 1.3-2.5 | same as rise, but terminal speed capped low |
 | Terminal fall speed | 18-25 tiles/s | keep under half a tile per tick | 20 tiles/s, 30 with fast-fall |
 | Apex hang | half gravity while held and vertical speed under ~40% of launch speed | 0.4-0.6 x | half gravity under 40 of 105 px/s |
@@ -97,8 +106,7 @@ if tick - last_press_tick <= BUFFER_TICKS and tick - last_ground_tick <= COYOTE_
     last_press_tick = last_ground_tick = NEVER     # consume both: no second jump from coyote
     if not jump_held:                              # buffered press already released: short hop
         velocity.y *= JUMP_CUT
-
-if jump_released_this_tick and velocity.y < 0:
+elif jump_released_this_tick and velocity.y < 0:   # not on the jump tick: cut already applied
     velocity.y *= JUMP_CUT                         # 0.4-0.6; only while rising
 
 g = FALL_GRAVITY if velocity.y > 0 else RISE_GRAVITY
@@ -163,7 +171,7 @@ deadzone and look-ahead), `game-feel` (landing dust, squash, hit-stop), `input-s
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Celeste numbers: `Source/Player/Player.cs` in https://github.com/NoelFB/Celeste (MIT, file
   released 2018): `JumpGraceTime` 0.1, `JumpSpeed` -105, `VarJumpTime` 0.2, `Gravity` 900,
@@ -173,8 +181,8 @@ Last verified: 2026-11-11.
 - Godot 4.7.2: `Input.is_action_just_pressed` documents per-physics-tick behaviour
   (doc/classes/Input.xml).
 - Unity 6.3 LTS: `Rigidbody2D.linearVelocity`; default fixed timestep 0.02 s
-  (https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/physics-optimization/cpu/frequency).
-- Phaser 4.2.1: Arcade `fixedStep` defaults to true; `Keyboard.JustDown` and `body.onFloor()`
+  (https://docs.unity.com/en-us/engine/6000.3/manual/physics-section/physics-overview/physics-optimization/cpu/frequency).
+- Phaser 4.3.0 (checked 2026-12-14): Arcade `fixedStep` defaults to true; `Keyboard.JustDown` and `body.onFloor()`
   exist in the shipped typings.
 - Jump-from-height-and-time method: Kyle Pittman, "Math for Game Programmers: Building a Better
   Jump", GDC 2016.

@@ -137,8 +137,9 @@ public static class BuildLocomotionController
 - **No CLI:** a PlayMode test can instantiate the character prefab, set a parameter, wait a
   few frames and assert `GetCurrentAnimatorStateInfo(0).IsName(...)`; see
   `unity-csharp-scripting` for the test setup.
-- **Visual quality** (foot sliding, pops): ask the user to watch the Animator window in Play
-  mode and report which transition fired and whether the feet slide.
+- **Visual quality.** Capture the transition at ordinary speed and frame by frame.
+  Record which transition fired. For sliding, measure a planted foot's world displacement
+  between contact and lift. Separate state entry from any remaining visual check.
 
 ## Gotchas
 
@@ -183,6 +184,6 @@ Last verified: 2026-11-11, against Unity 6000.3.28f1.
   `animationType` values (Human is 3) and `Animator.keepAnimatorStateOnDisable` were checked in the
   Unity C# reference source at tag 6000.3.28f1 (`Modules/Animation/ScriptBindings/`,
   `Editor/Mono/Animation/`, `Editor/Mono/StateMachine.bindings.cs`).
-- `animation.animator get_controller` is a `com.unity.pipeline` 1.0.0-pre.1 command
-  (pre-release): https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
+- `animation.animator get_controller` is a `com.unity.pipeline` command, checked against
+  1.0.1: https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
 - Manual: https://docs.unity.com/en-us/engine/6000.3/manual and Scripting API `Animator`.

@@ -20,7 +20,7 @@ func _initialize() -> void:
 			continue  # this runner, if it was copied into the project
 		total += 1
 		var script := load(path) as Script
-		if script == null or not script.can_instantiate():
+		if script == null or not (script.can_instantiate() or script.is_abstract()):
 			broken += 1
 			printerr("BROKEN ", path)
 	print("scripts checked: %d, broken: %d" % [total, broken])

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "game-starter",
+  "version": "1.0.0",
+  "description": "Turn an idea into a playable game, shape its look in your own words and refine it through playtests.",
+  "author": {
+    "name": "Abhishek Barali",
+    "url": "https://github.com/AbhishekBarali"
+  },
+  "homepage": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills#game-loop",
+  "repository": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "game development",
+    "playtesting",
+    "game design",
+    "game graphics",
+    "browser games"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Game Loop",
+        "shortDescription": "Build and playtest a game",
+        "longDescription": "Ask for a game in your own words or let Game Loop surprise you. It can choose a suitable engine, build a playable version, try the controls, improve the experience and check the final build. Describe a look like wet streets or floating sparks and it can choose suitable lighting and effects. It can also refine a game you already have. The included browser tester can use a local installation of Playwright. Verification and long sessions depend on the tools, time and usage available in your workspace.",
+        "developerName": "Abhishek Barali",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills#game-loop",
+        "supportURL": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues",
+        "defaultPrompt": [
+          "Make me a game. Surprise me and give me a file I can open.",
+          "Build a downhill racer. Let me chase my best run. Pick the engine and tune the drifting with a controller.",
+          "Play my current game and improve the first minute without changing the controls."
+        ],
+        "brandColor": "#B33160",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

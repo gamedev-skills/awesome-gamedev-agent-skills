@@ -1,11 +1,11 @@
 ---
 name: roblox-physics
 description: >
-  Roblox physics and spatial queries: assemblies, constraints, collision groups, Raycast and
-  Shapecast, and network ownership. Use when parts fall through or jitter, Touched is unreliable,
-  a ray hits the shooter, or BodyMovers need replacing. Not for hit legitimacy
-  (`roblox-networking`), Humanoid movement (`roblox-characters`) or engine-neutral tuning
-  (`physics-tuning`).
+  Handles Roblox physics, assemblies, constraints, collision groups, raycasts,
+  shapecasts and network ownership. Use for jitter, tunnelling, unreliable Touched
+  events, migrating BodyMovers or slowdowns with many moving parts. Not for hit
+  legitimacy (`roblox-networking`), Humanoid movement (`roblox-characters`) or
+  engine-neutral tuning (`physics-tuning`).
 ---
 
 # Roblox physics
@@ -47,9 +47,17 @@ mechanism first, then the API. Whether a hit counts is a server validation decis
 7. **Check from code.** With the Studio MCP server connected, start play and use `execute_luau` on
    the `Server` datamodel to print the facts the change depends on: `AssemblyRootPart`,
    `AssemblyMass`, `GetNetworkOwner()`, `workspace:CollisionGroupsAreCollidable(a, b)`, and the
-   result of one test query; then read `get_console_output`. Without MCP, ask the user to run the
-   same snippet from the Command Bar during play and paste the Output. Fast movers, ownership
-   hand-off and two-client interaction need a Server & Clients run.
+   result of one test query; then read `get_console_output`. If runtime access is missing, specify
+   which checks still need Studio. Fast movers, ownership hand-off and two-client interaction
+   need a Server & Clients run.
+
+### When lots of parts slow down a phone
+
+Compare the same scene at rest and in motion with the MicroProfiler. On a test copy, disable
+one group of movers and compare physics, rendering and script time. Count active assemblies
+as well as visible parts. Weld pieces that always move together, anchor static sets, and use
+local visual effects for decorative motion. Preserve collisions and server authority where
+gameplay depends on them. Repeat on target hardware and check interaction with two clients.
 
 ## Pattern: filtered server raycast
 
@@ -144,11 +152,13 @@ policy.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
-- Collision groups are registered on `Workspace` or a `WorldModel` (`WorldRoot` methods); the
-  `PhysicsService` collision-group methods are deprecated. A `WorldModel` keeps its own matrix
-  unless `UseWorkspaceCollisionGroups` is on.
+- Collision groups are registered on `Workspace` or a `WorldModel` (`WorldRoot` methods), as the
+  Collisions guide does. The older `PhysicsService` methods (`CreateCollisionGroup`,
+  `SetPartCollisionGroup`, `GetCollisionGroupId` and similar) are deprecated; its name-based
+  `RegisterCollisionGroup()` family is not. A `WorldModel` keeps its own matrix unless
+  `UseWorkspaceCollisionGroups` is on.
 - BodyMovers (`BodyPosition`, `BodyVelocity`, `BodyGyro` and others) are deprecated in favour of
   the constraint-based movers.
 - Server Authority reached full release in July 2026; see `roblox-networking` for its rules.
@@ -159,4 +169,6 @@ Sources: `https://create.roblox.com/docs/physics/assemblies`,
 `https://create.roblox.com/docs/physics/network-ownership`,
 `https://create.roblox.com/docs/workspace/raycasting`,
 `https://create.roblox.com/docs/workspace/collisions`,
-`https://create.roblox.com/docs/projects/server-authority`.
+`https://create.roblox.com/docs/projects/server-authority`,
+`https://create.roblox.com/docs/reference/engine/deprecated`,
+`https://create.roblox.com/docs/physics/mover-constraints`.

@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version: stable # go.mod's go line is only the minimum
       - name: Runtime libraries for the smoke run
         run: |
           sudo apt-get update
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version: stable # go.mod's go line is only the minimum
       - name: Build
         run: |
           set -eu

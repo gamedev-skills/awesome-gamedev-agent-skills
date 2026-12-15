@@ -54,7 +54,7 @@ velocity.y += 0.5 * g * dt
 The release cut in `SKILL.md` is the default. Precision platformers (Celeste is the usual
 reference) instead hold the launch speed while the button is held, for a capped time, and end
 the hold on release or on a ceiling hit. Tap height then comes from gravity alone, so it stays
-small (about 20% of a full jump with Celeste's numbers) and the full height depends on the hold
+small (about 25% of a full jump with Celeste's numbers) and the full height depends on the hold
 time as much as on gravity.
 
 ```python
@@ -118,7 +118,8 @@ The same idea on landing edges (a few px of "ledge grab"/snap) makes platforms f
 - Mark the platform's collision as one-directional (solid only when the player is above and
   moving down). Engines expose this directly — do not hand-roll it (Godot
   `CollisionShape2D.one_way_collision`, Unity `PlatformEffector2D` **Use One Way**, Phaser Arcade
-  `body.checkCollision.down = false` on the platform).
+  `body.checkCollision.down`, `.left` and `.right` set to false on the platform, or its sides still
+  block).
 - **Drop-through:** when the player holds Down + Jump on a one-way platform, disable that
   collision for ~0.1–0.2 s (or until the player's top passes below the platform), then re-enable.
   In Godot, clear the platform's layer from the player's `collision_mask` for that window rather
@@ -184,46 +185,43 @@ In this example a wall jump itself does **not** spend an air jump.
 
 ```python
 # At each fixed tick, before moving. side is current contact; 0 means no wall.
-# All timers and air_jumps_left persist between ticks; initialize them on spawn.
-coyote_timer = max(0, coyote_timer - dt)
-wall_timer = max(0, wall_timer - dt)
-buffer_timer = max(0, buffer_timer - dt)
-steer_lock = max(0, steer_lock - dt)
+# Grace windows are tick stamps as in SKILL.md Pattern 1 (X_TICKS = round(X * TICK_RATE));
+# stamps start at NEVER and, with air_jumps_left, persist between ticks.
+tick += 1
+steering = tick > steer_lock_until
 if jump_pressed_this_tick:
-    buffer_timer = JUMP_BUFFER
+    last_press_tick = tick
 if on_floor:
-    coyote_timer = COYOTE_TIME
+    last_ground_tick = tick
     air_jumps_left = MAX_AIR_JUMPS
-    wall_timer = 0
-elif side != 0 and steer_lock == 0:
+    last_wall_tick = NEVER
+elif side != 0 and steering:
     wall_side = side
-    wall_timer = WALL_COYOTE
+    last_wall_tick = tick
     if REFRESH_AIR_JUMPS_ON_WALL:
         air_jumps_left = MAX_AIR_JUMPS
 
-# Run normal horizontal steering only when steer_lock == 0.
+# Run normal horizontal steering only when steering is true.
 # After steering, remove only velocity INTO a current wall; retain velocity away.
 if side != 0 and velocity.x * side > 0:
     velocity.x = 0
 
 jumped = False
-if buffer_timer > 0:
-    if on_floor or coyote_timer > 0:           # ground/coyote wins
+if tick - last_press_tick <= BUFFER_TICKS:
+    if on_floor or tick - last_ground_tick <= COYOTE_TICKS:        # ground/coyote wins
         velocity.y = jump_velocity
         jumped = True
-    elif wall_timer > 0 and steer_lock == 0:  # then wall, using remembered side
+    elif tick - last_wall_tick <= WALL_COYOTE_TICKS and steering:  # then wall, remembered side
         velocity.x = -wall_side * WALL_KICK_SPEED
         velocity.y = -sqrt(2 * rise_gravity * WALL_JUMP_HEIGHT)
-        steer_lock = WALL_STEER_LOCK
+        steer_lock_until = tick + WALL_STEER_LOCK_TICKS
         jumped = True
     elif air_jumps_left > 0:                  # finally air jump
         velocity.y = air_jump_velocity
         air_jumps_left -= 1
         jumped = True
 if jumped:
-    buffer_timer = 0                          # consume the press exactly once
-    coyote_timer = 0
-    wall_timer = 0
+    last_press_tick = last_ground_tick = last_wall_tick = NEVER    # consume the press once
 
 # Apply the existing variable-height/gravity rules once, then cap wall descent.
 # Keep the cap after gravity so gravity does not immediately exceed it.

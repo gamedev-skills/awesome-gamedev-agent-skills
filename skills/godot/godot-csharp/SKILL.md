@@ -1,7 +1,7 @@
 ---
 name: godot-csharp
 description: >
-  C# and .NET in Godot 4.7: partial node classes, the PascalCase lifecycle, [Export] and [Signal],
+  C# and .NET in Godot 4: partial node classes, the PascalCase lifecycle, [Export] and [Signal],
   signals as C# events, the .csproj and calling GDScript. Use for .cs scripts in Godot, porting
   GDScript to C#, a failed build, or a failed web or Android export. Not for GDScript
   (`godot-gdscript`), Unity C# (`unity-csharp-scripting`) or export presets (`godot-export`).
@@ -9,15 +9,19 @@ description: >
 
 # Godot C# / .NET (4.x)
 
-Write Godot game code in C# that the source generators accept, build it from the command
-line, and check it runs. Targets **Godot 4.7 .NET** with the **.NET 8** SDK (9 for
-Android). Read the `.csproj` first: its `Sdk="Godot.NET.Sdk/x.y.z"` is the engine version.
+Write Godot game code in C# that the source generators accept, then build and run it.
+Targets **Godot 4.8 .NET** and **.NET 10**. Read the `.csproj` and any `global.json`
+first. `Godot.NET.Sdk/x.y.z` identifies the engine SDK, while `TargetFramework` names
+the .NET framework. Keep an older project's toolchain unless migration is requested.
 
 ## Workflow
 
-1. **Confirm the toolchain.** The project needs the Godot **.NET** editor build (the
-   standard build cannot load C#) and a .NET SDK: `dotnet --list-sdks` should show 8.0 or
-   later, and 9.0 or later if the project exports to Android.
+1. **Confirm the toolchain.** Use the Godot .NET editor build and check `dotnet --list-sdks`.
+   For 4.8, use the .NET 10 SDK. If using Visual Studio, use VS 2026 or later.
+   If startup hangs after a `hostfxr` error on a build worker, confirm `dotnet` is on
+   `PATH` and `DOTNET_ROOT` points to its installation. The editor's `--version`
+   alone does not start the .NET runtime.
+
 2. **Every script is a `public partial class`** whose name matches its `.cs` file name and
    that extends a Godot type. The generators that wire `[Export]`, `[Signal]` and method
    bindings only work on `partial` classes.
@@ -85,7 +89,7 @@ public partial class Health : Node
 
     private int _hp = 100;
 
-    public override void _Ready() => HealthChanged += OnHealthChanged;
+    public override void _EnterTree() => HealthChanged += OnHealthChanged;
 
     public override void _ExitTree() => HealthChanged -= OnHealthChanged;
 
@@ -99,18 +103,23 @@ public partial class Health : Node
 }
 ```
 
+Pair `_EnterTree` with `_ExitTree`. A pooled node can leave and rejoin the tree without
+running `_Ready` again. Check that it reports each change exactly once after reuse.
+
 ### 3. Instancing a scene
 
 ```csharp
+using Godot;
+
 public partial class Spawner : Node2D
 {
-    private static readonly PackedScene Bullet = GD.Load<PackedScene>("res://bullet.tscn");
+    private static readonly PackedScene Spark = GD.Load<PackedScene>("res://spark.tscn");
 
-    public void Shoot(Vector2 at)
+    public void Spawn(Vector2 at)
     {
-        var b = Bullet.Instantiate<Node2D>();
-        b.Position = ToLocal(at);   // world -> this parent's space, before _Ready runs
-        AddChild(b);
+        var spark = Spark.Instantiate<Node2D>();
+        spark.Position = ToLocal(at);   // world -> this parent's space, before _Ready runs
+        AddChild(spark);
     }
 }
 ```
@@ -126,7 +135,8 @@ gd.Connect("died", Callable.From(OnDied));
 
 ## Gotchas
 
-- **`Cannot find class X for script res://X.cs`** → the class name differs from the file name.
+- **`Cannot instantiate C# script because the associated class could not be found`** → the
+  class name differs from the file name (case-sensitive), or the project was not rebuilt.
 - **Build errors from generated code, or `[Export]` missing in the Inspector** → the class is
   not `partial`, or the project was not rebuilt. The Inspector only shows members from the
   last successful build.
@@ -135,8 +145,8 @@ gd.Connect("died", Callable.From(OnDied));
   `MethodName.AddChild` (or `"add_child"`) instead.
 - **An override never runs** → wrong case or signature (`_process`, or `float delta`).
   C# uses PascalCase and `double`.
-- **`[Signal]` not found** → the delegate name must end in `EventHandler`; the signal is the
-  name without it.
+- **`error GD0201: The name of the delegate ... must end with 'EventHandler'`** → rename it
+  `XxxEventHandler`; the signal is the name without the suffix.
 - **`ObjectDisposedException` inside a signal handler** → the receiver was freed while the
   emitter lived on, and Godot could not disconnect it because the signal is a custom
   `[Signal]` or the handler is a lambda that captures variables. Unsubscribe with `-=` in
@@ -146,15 +156,16 @@ gd.Connect("died", Callable.From(OnDied));
   structs. Copy, change, assign back.
 - **A cross-language call does nothing** → names are not translated: GDScript calls a C#
   node by its C# names (`node.TakeDamage(10)`), C# calls GDScript by its snake_case names
-  (`Call("take_damage", 10)`). A `Call()` with the wrong number of arguments fails without
-  an error, so assert on the effect in a test.
+  (`Call("take_damage", 10)`). A `Call()` with the wrong number of arguments or a misspelt
+  name logs `ERROR: Invalid call ...` when run with the .NET editor binary (as in the smoke
+  run), but the check is debug-only, so also assert on the effect in a test.
 - **`Console.WriteLine` output is missing** → use `GD.Print`/`GD.PrintErr`/`GD.PushError` so
   it reaches the Output panel and log file.
 - **Web export fails** → C# projects cannot export to the web in Godot 4. Android and iOS
   work but are experimental, and iOS exports need macOS.
-- **Android export fails but desktop works** → the generated `.csproj` switches to
-  `net9.0` for Android, so the .NET 9 SDK is required. Keep that condition when editing the
-  file.
+- **Android export fails after upgrading** → find any conditional `TargetFramework` in
+  the `.csproj`. Godot 4.8 generates `net10.0` for Android too. A stale `net9.0` override
+  can still win over the first target framework in a migrated project.
 
 ## References
 
@@ -172,16 +183,19 @@ gd.Connect("died", Callable.From(OnDied));
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 docs and engine source (C# was not built or
-run for this check).
+Last verified 2026-12-14. Built the player, health and spawner patterns with .NET 10 and
+Godot.NET.Sdk 4.8.0. Tested scene placement and signal re-entry in the 4.8 .NET editor
+headlessly. Platform exports and the interop fragment were not exercised.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
-- SDK minimums: .NET 8 or later, .NET 9 or later for Android exports. The generated
-  `.csproj` targets `net8.0` and `net9.0` when `GodotTargetPlatform` is `android`.
+Godot 4.8 requires .NET 10. Godot 4.7 generated `net8.0` by default and `net9.0` on
+Android. Both older runtimes reached end of support on 2026-11-10. For an upgrade, review
+[Godot’s 4.8 migration guide](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html).
+
 - Web export: not supported for C# in Godot 4. Android and iOS: experimental since 4.2.
 - Sources: [C# basics](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_basics.html),
+  [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core),
   [C# signals](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html),
   [Cross-language scripting](https://docs.godotengine.org/en/stable/tutorials/scripting/cross_language_scripting.html),
-  [ProjectGenerator.cs @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/mono/editor/GodotTools/GodotTools.ProjectEditor/ProjectGenerator.cs),
+  [ProjectGenerator.cs @ 4.8](https://github.com/godotengine/godot/blob/4.8-stable/modules/mono/editor/GodotTools/GodotTools.ProjectEditor/ProjectGenerator.cs),
   [ExceptionUtils.cs @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs),
   [Godot releases](https://github.com/godotengine/godot/releases).

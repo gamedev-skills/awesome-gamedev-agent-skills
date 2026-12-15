@@ -40,8 +40,9 @@ or Web build that is too large (assets, compression, per-platform size settings)
    **CoreCLR** backend as a modern .NET runtime successor to Mono, but in the Unity 6.7 beta
    it is still *experimental*, desktop-only, and documented as not suitable for production —
    so for 6.3 LTS the choice stays Mono vs IL2CPP.)
-4. **Tune size/perf:** set Managed Stripping Level (Disabled → Minimal → Low → Medium → High)
-   and protect reflection-only code with a `link.xml`. Set Quality Settings per platform.
+4. **Tune size/perf:** set Managed Stripping Level (Disabled, Mono only → Minimal, the IL2CPP
+   default → Medium → High; Unity 6.3 marks Low for future deprecation, so skip it) and
+   protect reflection-only code with a `link.xml`. Set Quality Settings per platform.
 5. **Script the build** with `BuildPipeline.BuildPlayer(BuildPlayerOptions)` and **inspect the
    returned `BuildReport`** — a non-`Succeeded` result must fail your pipeline.
 6. **Run headless** for CI with `-batchmode -quit -executeMethod`, and check the exit code.
@@ -148,6 +149,9 @@ public static class ProfileBuild
   other than the active one keeps the active platform's `UNITY_*` defines, and define changes
   only apply after a domain reload. Switch platform first (in the Editor) or launch with
   `-buildTarget` (batch mode).
+- **Google Play rejects the upload** — since 2026-08-31 new apps and updates must target API
+  level 36 or higher. Check Player Settings → Other Settings → Target API Level if a project
+  pinned an older level.
 - **Build ignores scenes you added to the global list** — the Build Profile you build has its
   own Scene List. Edit that list; a profile without a Scene List uses the global one.
 - **Shipping a Development build** — `BuildOptions.Development` enables the profiler/debugging

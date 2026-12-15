@@ -1,7 +1,7 @@
 ---
 name: godot-resources
 description: >
-  Godot 4.7 data-driven design with custom Resources: class_name and @export fields, .tres files,
+  Godot 4 data-driven design with custom Resources: class_name and @export fields, .tres files,
   shared references vs duplicate_deep(), uids and threaded loading. Use for items, stats or enemy
   configs as data, or when editing one enemy changes every enemy or a .tres stops loading. Not for
   save slots (`save-systems`) or the C# version (`godot-csharp`).
@@ -10,7 +10,7 @@ description: >
 # Godot Resources (4.x)
 
 Model game data as `Resource` objects saved as `.tres`/`.res`, share them safely, and
-load them without hitches. Targets **Godot 4.7** (see Version notes).
+load them without hitches. Targets **Godot 4.8** (see Version notes).
 
 ## When to use
 
@@ -137,7 +137,9 @@ func _initialize() -> void:
   graphs acyclic or link by id.
 - **`preload` vs `load`.** `preload` needs a constant path and loads with the script;
   `load` takes a runtime path. Check `ResourceLoader.exists()` first for optional files.
-- **`.tres` files ship as readable text** inside the export, so keep secrets out of them.
+- **Exported resources are readable.** `.tres` files are converted to binary on export by
+  default (`editor/export/convert_text_resources_to_binary`), but anything in the `.pck` can
+  be extracted, so keep secrets out of them.
 
 ## References
 
@@ -155,7 +157,12 @@ func _initialize() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+`ClassDB.can_instantiate` ignores global script classes. To discover registered
+`class_name` resources, use `ProjectSettings.get_global_class_list()` and check the script path.
+
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 
 - `Resource.duplicate_deep()` and `DEEP_DUPLICATE_ALL` exist since 4.5.
 - `.uid` sidecar files for scripts and shaders exist since 4.4; commit them.

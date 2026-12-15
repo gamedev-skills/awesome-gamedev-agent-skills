@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser Game Playtest"
+  short_description: "Verify game input, visible outcomes and replay in a browser"
+  default_prompt: "Use $web-game-playtest to play my browser game, check the result and retry, and show me any problems."

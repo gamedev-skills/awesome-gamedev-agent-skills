@@ -80,6 +80,7 @@ REQUIRE_RE = re.compile(r"""(?<![\w.:])require\s*\(?\s*["']""")
 RESOURCE_CALL_RE = re.compile(r"""\bresource\.[a-z_]+\s*\(\s*["']""")
 LOAD_RESOURCE_RE = re.compile(r"""\bsys\.load_resource\s*\(\s*["']""")
 EXT_RE = re.compile(r"\.[A-Za-z0-9_]+$")
+INCLUDE_DIRS_SPLIT_RE = re.compile(r"[,\s]+")  # Bob splits include_dirs on commas or whitespace
 
 
 @dataclass
@@ -324,7 +325,7 @@ class Project:
         except (OSError, zipfile.BadZipFile, KeyError):
             return False
         include = parse_ini(text.replace("\r\n", "\n")).get("library.include_dirs", ("", 0))[0]
-        dirs = [d.strip("/") for d in include.split() if d.strip("/")]
+        dirs = [d.strip("/") for d in INCLUDE_DIRS_SPLIT_RE.split(include) if d.strip("/")]
         for name in names:
             if not name.startswith(base) or name.endswith("/"):
                 continue
@@ -450,8 +451,8 @@ class Project:
                                  "Fix the path (relative to the project root) or remove it from the list.")
                 continue
             if key == "library.include_dirs":
-                for item in value.split():
-                    if item.strip("/") not in self.dir_set:
+                for item in INCLUDE_DIRS_SPLIT_RE.split(value):
+                    if item.strip("/") and item.strip("/") not in self.dir_set:
                         self.add("warning", "setting-missing", "game.project", line,
                                  f"library.include_dirs lists '{item}', which is not a folder in the project.",
                                  "Name a top-level folder that this library shares, or remove it.")

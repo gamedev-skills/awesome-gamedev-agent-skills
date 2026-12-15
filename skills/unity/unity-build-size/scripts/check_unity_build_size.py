@@ -73,8 +73,10 @@ UNCOMPRESSED = 0
 PCM = 0
 
 # TextureImporterFormat.Automatic. Any value of 0 or more is an explicit format, and Unity then
-# ignores textureCompression for that platform. The other negative values are obsolete automatic
-# modes from old .meta files; they are treated like Automatic.
+# ignores textureCompression for that platform. -2 to -7 are obsolete automatic modes from old
+# .meta files; they are treated like Automatic. (-48 to -61 are obsolete ASTC and 3DS ETC enum
+# members that Unity 2023.2 renumbered in C#; .meta files from older versions store those
+# formats as 48 to 61, which count as explicit here.)
 AUTOMATIC_FORMAT = -1
 
 # Explicit TextureImporterFormat values that store pixels uncompressed: value -> (name, bytes per pixel).

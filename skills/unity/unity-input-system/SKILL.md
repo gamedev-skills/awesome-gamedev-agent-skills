@@ -144,8 +144,9 @@ children; Invoke Unity Events and Invoke C# Events need no naming convention.
   press (for example `Space`) through the Input System into the running app, if
   `unity command --query simulate` lists it for your target. Read the effect back with
   `unity command script eval`, and check the flags with `--help`.
-- **Hardware:** ask the user to press the control and report what the Input Debugger
-  (Window > Analysis > Input Debugger) shows for the device and action.
+- **Hardware.** Use Window > Analysis > Input Debugger on a connected device to check
+  that the physical control reaches the expected action. Exercise a press, hold, release
+  and reconnect where relevant. Identify bindings verified only by simulation.
 
 ## Gotchas
 
@@ -182,7 +183,7 @@ children; Invoke Unity Events and Invoke C# Events need no naming convention.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - `com.unity.inputsystem` 1.20.1 (released 2026-10-05, minimum Unity 6000.0) is the latest
   version in the Unity package registry (https://packages.unity.com/com.unity.inputsystem).
@@ -190,5 +191,5 @@ Last verified: 2026-11-11.
   were checked in the 1.20.1 package source and its `Documentation~` pages (Testing,
   set-up-test-assemblies, write-tests).
 - Manual: https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/manual/index.html
-- `runtime simulate_key` is a `com.unity.pipeline` 1.0.0-pre.1 command (pre-release):
+- `runtime simulate_key` is a `com.unity.pipeline` command, checked against 1.0.1:
   https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html

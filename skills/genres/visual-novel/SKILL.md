@@ -42,9 +42,11 @@ widgets (`godot-ui-control`, `game-ui-ux`).
    store shared by all saves (refs §4).
 6. **Check it.** Run what applies and report the output:
    - Ren'Py: `./renpy.sh <project> lint --error-code` (exit 1 on lint errors), and
-     `./renpy.sh <project> test` for scripted test cases;
-   - Ink: `inklecate -o story.json story.ink` (exit 1 on compile errors; `-s` prints word
-     counts), then a breadth-first walk with inkjs: `Continue()` while `canContinue`, save
+     `./renpy.sh <project> test` for scripted test cases (8.6.2 and later quit when they finish,
+     exit 1 on a failure; older versions wait for input unless a `teardown` runs `exit`);
+   - Ink: `inklecate -o story.json story.ink` (exit 1 on compile errors; for word counts run
+     `inklecate -s story.ink` separately: it writes no JSON and exits 0 even on a broken story),
+     then a breadth-first walk with inkjs: `Continue()` while `canContinue`, save
      `state.ToJson()` at each choice, `LoadJson()` and `ChooseChoiceIndex(i)` for each branch,
      and collect `currentTags` at each end. Tag ending lines (for example `# ending:
      alice_good`) and assert every planned ending appears. Cap the depth and dedupe states
@@ -59,7 +61,7 @@ widgets (`godot-ui-control`, `game-ui-ux`).
 | Text speed | instant or fast by default, with a slider | Ren'Py's own default is instant (`preferences.text_cps = 0`) |
 | Skip | read text only; stops at choices and unseen lines | Ren'Py: `preferences.skip_unseen = False` |
 | Auto-forward | delay scaled by line length; pauses at choices | Ren'Py: `preferences.afm_time = 15` |
-| Backlog | 100-200 lines, with voice replay | rollback in Ren'Py doubles as backlog |
+| Backlog | 100-200 lines, with voice replay | Ren'Py: the stock `history` screen (`_history_list`, `config.history_length = 250` in the default `gui.rpy`) |
 | Saves | many slots with thumbnail, date and chapter, plus quick save | autosave at chapter starts and before choices |
 | Galleries | CG, music and ending lists unlocked across all saves | Ren'Py `persistent` data |
 
@@ -117,15 +119,19 @@ Related: `dialogue-systems` (Ink and Yarn runtimes), `save-systems` (slots, vers
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
-- Ren'Py 8.5.3 is the current stable release (8.6.0 is a prerelease, updated 2026-11-01):
-  https://www.renpy.org/latest.html. Preference defaults (`text_cps = 0`, `afm_time = 15`,
-  `skip_unseen = False`): https://www.renpy.org/doc/html/preferences.html. `lint
-  --error-code` and `test`: https://www.renpy.org/doc/html/cli.html.
-- inklecate exits 1 on compile errors and `-s` prints story stats
-  (inklecate/CommandLineTool.cs in https://github.com/inkle/ink, ink 1.2.1).
+- Ren'Py 8.6.2 is the current stable release (2026-11-26; 8.6 moved to SDL3 and raised the iOS,
+  macOS and mobile GPU minimums): https://www.renpy.org/latest.html. Preference defaults
+  (`text_cps = 0`, `afm_time = 15`, `skip_unseen = False`):
+  https://www.renpy.org/doc/html/preferences.html. `lint --error-code` and `test`:
+  https://www.renpy.org/doc/html/cli.html; test exit status:
+  https://www.renpy.org/doc/html/testcases.html.
+- inklecate exits 1 on compile errors; `-s` only prints story stats (no JSON, exit 0 even on
+  errors) (inklecate/CommandLineTool.cs in https://github.com/inkle/ink, ink 1.2.1).
 - inkjs 2.4.0 typings: `Continue()`, `canContinue`, `currentChoices`, `currentTags`,
   `ChooseChoiceIndex()`, `state.ToJson()`, `state.LoadJson()`.
-- Yarn Spinner for Unity 3.2.8 is the latest release (GitHub releases).
+- Yarn Spinner for Unity 3.3.2 is the latest release (2026-11-17,
+  https://github.com/YarnSpinnerTool/YarnSpinner-Unity/releases/tag/v3.3.2);
+  `DialogueRunner.Dialogue.CurrentNode` (refs §4) still exists in it.
 - Reading speed and words-per-hour figures are rough design estimates.

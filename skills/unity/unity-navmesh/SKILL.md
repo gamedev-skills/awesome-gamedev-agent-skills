@@ -45,12 +45,14 @@ agent code and the checks.
    types (radius, height, step, slope) and area names live in
    `ProjectSettings/NavMeshAreas.asset` (`m_Settings`, `areas`).
 3. **Bake the surface.** Pick one path:
-   - Unity CLI with a ready Editor: `unity command navmesh bake_surfaces` (the plain
-     `navmesh bake` command is the old built-in bake, not `NavMeshSurface`).
+   - Unity CLI with a ready Editor: no command bakes a `NavMeshSurface` yet.
+     `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0, and
+     `navmesh bake` is the old built-in bake. Use another path below, then verify with the
+     CLI (step 6).
    - Procedural or streamed levels: call `surface.BuildNavMesh()` after the geometry exists
      (pattern 3). Nothing is saved to disk.
-   - Otherwise ask the user to select the GameObject with the `NavMeshSurface` and press
-     **Bake**, then confirm from the file (step 6).
+   - With editor access, select the GameObject with `NavMeshSurface` and use **Bake**,
+     then verify the saved asset (step 6). Flag a pending bake if the editor is offline.
    Re-bake whenever geometry, `NavMeshModifier`s or agent settings change.
 4. **Add a `NavMeshAgent`** whose agent type matches the baked one, spawned on the mesh.
    Drive it with `SetDestination`; detect arrival with `pathPending` and `remainingDistance`.
@@ -147,13 +149,17 @@ Say which path you used.
   `guid:` means baked data exists (check that asset file is present). Then write a PlayMode
   test that loads the scene, calls `NavMesh.CalculatePath` between two known points and
   asserts `PathComplete`; run it as described in `unity-csharp-scripting`.
-- **Behavior you cannot assert:** ask the user to press Play and report whether each agent
-  reaches the target and roughly how long it takes.
+- **Movement.** In a PlayMode test, wait a bounded time for `pathPending` to clear
+  and `pathStatus` to be `PathComplete`. Verify arrival within stopping distance.
+  Include a blocked route to prove the agent recovers or stops within a timeout.
 
 ## Gotchas
 
 - **Looking for the Bake tab or Navigation Static.** Removed with AI Navigation 2.0. Bake
   from a `NavMeshSurface`.
+- **Routes through a forest vanished after a re-bake.** Since AI Navigation 2.0.16 a bake
+  includes the trees painted on a terrain. Keep a tree out with a `NavMeshModifier` set to
+  Remove Object on its prefab.
 - **Agent does not move or warps to the origin.** It is not on the baked mesh, or no surface
   is baked or enabled (only enabled surfaces on active GameObjects load their data). Snap the
   spawn with `NavMesh.SamplePosition` and move it with `agent.Warp`, not the Transform.
@@ -191,15 +197,15 @@ Say which path you used.
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
-- AI Navigation 2.0.16 (released 2026-10-07) is the latest 2.0 package for Unity 6000.0 and
+- AI Navigation 2.0.17 (released 2026-11-23) is the latest 2.0 package for Unity 6000.0 and
   later, per the Unity package registry (https://packages.unity.com/com.unity.ai.navigation).
   `NavMeshSurface.m_NavMeshData`, `NavMeshLink` properties and `BuildNavMesh` were checked in
-  the 2.0.16 package source.
+  the 2.0.17 package source.
 - `OffMeshLink` deprecation: https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/whats-new.html
-- `navmesh bake_surfaces` is a `com.unity.pipeline` 1.0.0-pre.1 command (pre-release):
-  https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
+- `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0.1:
+  https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/commands/baking.html
 - Runtime API checked in the Unity C# reference source at tag 6000.3.28f1,
   `Modules/AI/` (`NavMesh.CalculateTriangulation`, `CalculatePath`, `SamplePosition`,
   `NavMeshAgent.isOnNavMesh`).

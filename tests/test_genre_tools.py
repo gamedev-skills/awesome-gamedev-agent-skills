@@ -101,6 +101,12 @@ class TdCurveCheckTests(unittest.TestCase):
         self.assertEqual(len(data["waves"]), 30)
         self.assertTrue(all(w["pressure"] <= 1.0 for w in data["waves"]))
 
+    def test_help_example_passes(self):
+        text = run(TD, "--help").stdout
+        example = json.loads(text[text.index("{"):text.index("\n}") + 2])
+        result = self.check(example, "--strict")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_hp_outrunning_income_is_a_wall(self):
         result = self.check(td_spec(1.25))
         self.assertEqual(result.returncode, 1)

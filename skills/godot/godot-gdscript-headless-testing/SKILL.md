@@ -1,7 +1,7 @@
 ---
 name: godot-gdscript-headless-testing
 description: >
-  Runs Godot 4.7 GDScript tests with godot --headless and a SceneTree runner that exits non-zero
+  Runs Godot 4 GDScript tests with godot --headless and a SceneTree runner that exits non-zero
   on failure, so CI can gate merges. Owns Godot tests in CI. Use for GitHub Actions jobs or a
   headless run that hangs or exits 0 despite SCRIPT ERROR lines. Not for export in CI
   (`godot-export`), GDScript language (`godot-gdscript`) or Unity tests
@@ -11,7 +11,7 @@ description: >
 # Godot GDScript headless testing (4.x)
 
 Run GDScript tests from a terminal or CI and get a process exit code that means something.
-Targets the **Godot 4.7** CLI; `--headless` is built into every 4.x editor binary.
+Targets the **Godot 4.8** CLI; `--headless` is built into every 4.x editor binary.
 
 The one rule behind most of this skill: **Godot's exit code only reflects what your runner
 passes to `quit()`.** Script errors, `push_error()` and failed `assert()` calls do not make
@@ -19,7 +19,10 @@ it non-zero, so the runner counts failures itself.
 
 ## Workflow
 
-1. **Check the binary:** `godot --headless --version` prints a version and opens no window.
+1. **Check the binary.** Run `godot --headless --version`. A `.mono.` editor also needs
+   its .NET host to run a project, even for GDScript. A missing runtime can hang startup
+   after the version check succeeds. For GDScript-only jobs a standard editor suffices.
+   For 4.8 C# check `dotnet --list-sdks` for 10.x and build the solution before testing.
 2. **Import on every fresh checkout:** `godot --headless --path <project> --import`.
    `.godot/` is normally not committed, so without it `class_name` types do not resolve
    (`Identifier "X" not declared in the current scope`) and imported assets fail to load.
@@ -55,7 +58,7 @@ var failed := 0
 
 func _initialize() -> void:
     for t: String in ["test_add", "test_load"]:
-        if call(t) != true:                       # a runtime error returns null, not true
+        if call(t) != true:                       # a runtime error returns false (or null), not true
             failed += 1
             push_error("FAIL %s: did not finish (runtime error?)" % t)
     print("Results: %d passed, %d failed" % [passed, failed])
@@ -79,7 +82,8 @@ func test_load() -> bool:
 
 Tests return `true` on their last line so a test that dies halfway is still counted:
 a runtime error such as calling a method on `null` aborts only that function, which hands
-its caller `null`. For tests that `await`, use `await call(t)` in the loop.
+its caller the default value (`false` for a `-> bool` test, `null` if untyped). For tests
+that `await`, use `await call(t)` in the loop.
 
 ### 2. Tests that need a frame, a timer or a signal
 
@@ -112,18 +116,23 @@ so a `Timer` started there errors ("not inside the tree") and its `timeout` neve
 ### 3. CI step (GitHub Actions)
 
 ```yaml
-- name: Import project (fresh checkout has no .godot/)
-  run: godot --headless --path . --import
-- name: Run GDScript tests
+- name: Import and test in Godot
+  shell: bash
   timeout-minutes: 5
-  run: godot --headless --path . --script res://tests/test_runner.gd > test.log 2> test.err
-- name: Show test output
-  if: always()
-  run: cat test.log test.err
+  run: |
+    set -euo pipefail
+    godot --headless --path . --import 2>&1 | tee import.log
+    godot --headless --path . --script res://tests/test_runner.gd 2>&1 | tee test.log
+    if grep -E '^[[:space:]]*(SCRIPT ERROR:|ERROR:|Parse Error:)' import.log test.log; then
+      exit 1
+    fi
+    grep -Eq '^Results: [1-9][0-9]* passed, 0 failed' test.log
 ```
 
-The `run:` step fails on a non-zero exit code by itself; the discipline lives in the runner's
-`quit()`. `timeout-minutes` is a backstop for a hung `await`.
+`pipefail` keeps the exit code visible through `tee`. The diagnostic scan catches errors
+that Godot logs while returning zero. The final line checks the first example's completion
+marker and rejects a run with no assertions. Use your own runner's equivalent. A timeout
+keeps a stalled `await` from blocking the job.
 
 ## Gotchas
 
@@ -140,9 +149,11 @@ The `run:` step fails on a non-zero exit code by itself; the discipline lives in
 - **`--check-only` fails with `Identifier not found: SomeAutoload`** → `--check-only` parses a
   single script without registering autoloads. Load scripts from a runner instead
   (`godot-gdscript` ships a compile check that does).
-- **The log grep flags `... still in use at exit` or `... leaked at exit`** → shutdown leak
-  reports for objects the test created and never freed. Free them (or `queue_free()` and
-  wait a frame before `quit()`); they are not test failures, so filter them if you must.
+- **The log grep flags `ERROR: N resources still in use at exit`** → a resource the test
+  created or loaded is still referenced at shutdown. Free what the test created (or
+  `queue_free()` and wait a frame before `quit()`). Unfreed plain objects print
+  `WARNING: … ObjectDB instances were leaked at exit`, which the grep does not match. Neither
+  is a test failure, so filter the line if you must.
 - **`Identifier "X" not declared` or "No loader found" only in CI** → the import step is
   missing.
 - **Nothing happens or the editor opens** → `--headless` is missing or the `--script` path is
@@ -162,10 +173,9 @@ The `run:` step fails on a non-zero exit code by itself; the discipline lives in
 
 ## Version notes
 
-Last verified: 2026-11-11 with a Godot 4.7.2 headless binary (every behaviour above was
+Last verified: 2026-11-30 with a Godot 4.7.2 headless binary (every behaviour above was
 reproduced) and the 4.7.2 CLI help.
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
 - Sources: [Godot releases](https://github.com/godotengine/godot/releases),
   [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html),
   [main.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp).

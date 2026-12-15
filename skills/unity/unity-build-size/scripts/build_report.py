@@ -8,8 +8,9 @@ last such block, prints the categories and the largest assets, and can fail when
 the build is over a size budget.
 
 Log locations: macOS ~/Library/Logs/Unity/Editor.log, Windows
-%LOCALAPPDATA%\\Unity\\Editor\\Editor.log, Linux ~/.config/unity3d/Editor.log, or
-the file passed to -logFile in batch mode.
+%LOCALAPPDATA%\\Unity\\Editor\\Editor.log, Linux ~/.config/unity3d/Editor.log;
+from Unity 6.5 <project>/Logs/Editor.log unless Use Global Editor Log or
+-useGlobalLog is set; in batch mode, the file passed to -logFile.
 
 Sizes are binary: 1 MB here is 1024 * 1024 bytes, as in the Editor log. Store and
 host limits are often decimal (1 MB = 1,000,000 bytes).

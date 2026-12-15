@@ -1,7 +1,7 @@
 # Audio
 
 Ebitengine v2.10, package `github.com/hajimehoshi/ebiten/v2/audio` with the
-`wav`, `vorbis` and `mp3` decoders. API baseline: v2.10.6. Snippets require the
+`wav`, `vorbis` and `mp3` decoders. API baseline: v2.10.7. Snippets require the
 project's imports and error handling around their callers.
 
 ## Contents
@@ -128,8 +128,9 @@ func playResampled(ctx *audio.Context, wavData []byte) (*audio.Player, error) {
   Looping an entire lossy file is not a guarantee of a seamless musical loop:
   audition its join. The loop API can blend across the seam when source audio
   extends beyond the loop end; provide intentional loop boundaries and a tail.
-- Volume is linear 0–1 (`SetVolume`); a mute toggle sets it to 0. Fades: change
-  the volume a little each tick in `Update`.
+- Volume is a linear factor (`SetVolume`): 1 is the source level, 0 mutes, and
+  since v2.10 values above 1 amplify (watch for clipping). Fades: change the
+  volume a little each tick in `Update`.
 - Use `PauseAndStopReading` before releasing or closing the source (v2.10
   deprecates `Close`). This pauses and stops background reads; it does not
   destroy the player, and `Play` can resume it.
@@ -180,5 +181,5 @@ many contacts, but sustained ambience and soft UI feedback need different
 envelopes. Check clipping, repeated playback, music masking and the loop join
 by ear when playback is available; mark unlistened audio explicitly.
 
-Source contracts: [players and lifecycle](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/audio/audio.go)
-and [loop lengths and seam blending](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/audio/loop.go).
+Source contracts: [players and lifecycle](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/audio/audio.go)
+and [loop lengths and seam blending](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/audio/loop.go).

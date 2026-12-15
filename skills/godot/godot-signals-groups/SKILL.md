@@ -1,7 +1,7 @@
 ---
 name: godot-signals-groups
 description: >
-  Godot 4.7 signals and node groups: typed signals, connect() with Callables, one-shot and
+  Godot 4 signals and node groups: typed signals, connect() with Callables, one-shot and
   deferred connections, event-bus autoloads and call_group broadcasts. Use when nodes must talk
   without hard references, a handler fires twice or never, or the log says "already connected".
   Not for GDScript syntax (`godot-gdscript`) or autoload setup (`godot-nodes-scenes`).
@@ -10,7 +10,7 @@ description: >
 # Godot Signals & Groups (4.x)
 
 Decouple nodes with signals and act on many nodes at once with groups, instead of
-hard-coding references between scenes. Targets **Godot 4.7** (see Version notes).
+hard-coding references between scenes. Targets **Godot 4.8** (see Version notes).
 
 ## When to use
 
@@ -47,7 +47,8 @@ autoload registration → `godot-nodes-scenes`.
 7. **Check before you finish.**
    - If you edited `.tscn` connections, run the `godot-nodes-scenes` skill's
      `scripts/check_godot_project.py <project-dir>`; it reports `[connection]` entries
-     whose `from`/`to` node does not exist. It does not check method names.
+     whose `from`/`to` node does not exist. It does not check method names, and Godot does
+     not report a missing one either (see Gotchas).
    - Prove the wiring at runtime with a headless test (Pattern 4), or smoke-run the scene
      and grep the log:
 
@@ -56,8 +57,8 @@ autoload registration → `godot-nodes-scenes`.
      grep -nE "^ *(SCRIPT ERROR|ERROR):" run.log   # signal errors print as ERROR: lines
      ```
 
-     With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run it and
-     paste `run.log`.
+     Trace a specific emission, receiver and effect. Reload the scene and check the count.
+     Duplicate connections and stale listeners often surface only on the second run.
 
 ## Patterns
 
@@ -150,9 +151,12 @@ state it should change.
   name share membership; namespace names if that matters.
 - **`call_group` silently ignores nodes lacking the method**, so a typo fails quietly.
   Prefer a typed signal when the contract matters.
-- **`[connection]` to a method that doesn't exist** is not caught by the checker; Godot
-  prints a "Cannot connect" error when the scene is instantiated, so the smoke run catches
-  it.
+- **A `[connection]` to a method that doesn't exist fails silently**: the scene loads, the
+  connection is made and emitting prints no error, so neither the checker nor a smoke run
+  sees it. Check each `method=` against a `func` in the `to` node's script, or assert in a
+  headless test that no node in the instanced scene has a dead incoming connection: for
+  each `n` in `[scene] + scene.find_children("*", "", true, false)`, count every `c` in
+  `n.get_incoming_connections()` where `not c.callable.is_valid()`.
 - **Handlers that change the tree during physics** ("flushing queries" errors) → connect
   with `CONNECT_DEFERRED` or `call_deferred` the change.
 
@@ -171,7 +175,7 @@ state it should change.
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
 
 - Variadic rest parameters (`..._args`), used by the reference's timeout helper, exist
   since GDScript 4.5.

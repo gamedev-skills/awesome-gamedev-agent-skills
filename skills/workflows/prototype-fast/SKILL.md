@@ -1,18 +1,16 @@
 ---
 name: prototype-fast
 description: >
-  Builds a throwaway playable prototype in about an hour to answer one question, usually "is this
-  mechanic fun?": a one-question brief, a greybox, a debug HUD, a playtest and a keep, kill or
-  retune call. Use for "prototype this", "just get something playable" or whether to keep
-  prototype code. Not for a timed jam (`game-jam`) or level blockouts (`level-design`).
+  Tests a game mechanic quickly with a playable prototype, or scopes a vertical slice
+  for a pitch. Use for a throwaway greybox, deciding what needs to be real, or whether
+  to keep a prototype. Not for delivering a finished game (game-loop), jam deadlines
+  (game-jam) or level blockouts (level-design).
 ---
 
 # Prototype Fast
 
-Get a mechanic playable fast to learn whether it is worth building. The output is a
-**decision** (keep, kill or retune) written down in the repo, not a product. The agent writes
-the brief, builds the smallest thing that answers it, instruments it, and asks the user to play;
-the user's report decides.
+Get a mechanic playable fast to learn whether it is worth building. Aim for a
+decision grounded in playable evidence. A pitch slice can also demonstrate target quality.
 
 ## When to use
 
@@ -25,25 +23,31 @@ validated feature (engine or genre skill).
 
 ## Workflow
 
-1. **Write the brief first** to `prototypes/<idea>/BRIEF.md` (Pattern 1) and confirm it with the
-   user: one question, the core verb, keep and kill signals, a timebox. Two questions means two
-   prototypes; one that tests everything decides nothing.
-2. **Default to throwaway.** Hard-code values, one file is fine, no architecture. Choose "keep"
-   structure only when the user says the code will grow, because prototypes that pretend to be
-   production code rot into the shipping codebase.
-3. **Contain it.** Build in `prototypes/<idea>/` (a separate project or folder the main game
-   never imports) or on a throwaway branch.
-4. **Greybox everything but the verb.** Boxes, circles, capsules, the engine's default font,
-   no audio or one debug beep. Spend nothing on what the question does not depend on.
-5. **Instrument the question.** Draw a debug HUD with the values being judged (speed, jump
-   height, timing window, time to first success) and expose the tuning values as named
-   constants at the top of the file, so a retune is a one-line change.
-6. **Run it yourself first** (Verify), then **ask the user to play** without explanation and
-   report: did they do the core verb unprompted, how long it took, did they replay, what felt
-   off. If someone else can play, ask the user to watch them and report the same.
-7. **Make the call against the brief** and append it to `BRIEF.md`: keep (schedule a rewrite in
-   the real project), kill (one line on what was learned), or retune (change one constant and
-   play again).
+1. **Pick the question.** Identify the uncertainty that could change the design, the
+   action worth trying and a sign to keep or drop it. Use the user's timebox. A sentence
+   can be enough. For a team, the brief below can live in `prototypes/<idea>/BRIEF.md`.
+2. **Isolate the experiment.** Use a throwaway folder or a project test scene. Keep it
+   out of the shipping build. Preserve existing architecture when the code will be reused.
+3. **Spend effort on what matters.** For a timing test, shapes and a clear input cue may
+   suffice. If the question depends on music or lighting, put that in the prototype.
+4. **Make it observable.** Track the values relevant to this test, such as time to first
+   success or the timing window. Expose a tuning variable. Use a trace or temporary HUD.
+5. **Play, compare, decide.** Try the mechanic, make a deliberate mistake, then retry.
+   Compare with the original question. Keep it, cut it or change one thing and test again.
+   Use uncoached player feedback if available. A self-test can show whether a mechanic
+   works. It cannot establish that other people want to replay it.
+
+### When the goal is a vertical slice
+
+A publisher looking at one minute of play needs to see the game's promise and how well
+the team can deliver it. Choose a representative stretch with a decision, a consequence
+and a payoff. Make the controls, signature mechanic, camera, feedback and intended look
+real. One authored encounter can stand in for procedural levels. Mock a shop preview
+or skip the world map if neither matters. Label any staged content in the pitch notes.
+
+Test the slice from a cold launch through the payoff and a retry. Check performance on the
+presentation machine. A linear demo should still respond to mistakes. If planning is all
+the user requested, explain what to show and what to cut without creating a project.
 
 ## Patterns
 
@@ -93,10 +97,10 @@ Run these yourself before handing the prototype to the user:
    server on `127.0.0.1`) with no errors in the log or console.
 2. The loop completes: start, perform the verb, succeed or fail, restart. Drive it with a
    scripted input or a short automated run where the engine allows; otherwise play it once.
-3. The debug HUD shows the values named in the brief and they change as expected.
+3. The observed gameplay values change as expected, using a trace or HUD as appropriate.
 4. `git status` (or a search for imports) shows nothing outside `prototypes/<idea>/` changed
    and the main game does not import it.
-5. `BRIEF.md` has a RESULT line after the user's playtest.
+5. Record a provisional or final decision and the evidence for it. Name any unknowns.
 
 ## Gotchas
 
@@ -110,9 +114,9 @@ Run these yourself before handing the prototype to the user:
   copy-paste of prototype code and its assumptions.
 - **Prototyping inside the real codebase.** It tangles experiments with shipping systems and
   makes the spike expensive to delete.
-- **Only the author playtests.** The author knows the controls and the intent. One uncoached
-  player reveals more in two minutes than an hour of self-play, so always ask the user for a
-  report rather than judging it yourself.
+- **Only the author playtests.** Familiarity hides friction. If an uncoached player or
+  a recording is available, watch the first attempt. Without one, separate mechanical
+  observations from guesses about what a new player would do.
 
 ## Related skills
 

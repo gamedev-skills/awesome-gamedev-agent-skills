@@ -1,6 +1,6 @@
 # Profiling and budgets
 
-Targets Godot 4.7, Unity 6.3 LTS and Unreal 5.8.
+Targets Godot 4.8, Unity 6.3 LTS and Unreal 5.9.
 
 Contents:
 1. CPU-vs-GPU triage
@@ -31,7 +31,7 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
 
 ## 2. Per-engine profiler quick start
 
-**Godot 4.7**
+**Godot 4.8**
 - Editor: **Debugger ▸ Profiler** (per-function script + physics time, frame time), **Debugger ▸
   Visual Profiler** (CPU and GPU time spent on rendering — the Profiler tab does not show GPU cost),
   and the **Monitors** tab (FPS, draw calls, video/static memory, object/node counts).
@@ -56,7 +56,7 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
 - **Project Auditor** (`com.unity.project-auditor` package) statically flags costly code and
   settings before you profile.
 
-**Unreal 5.8**
+**Unreal 5.9**
 - Console: `stat unit` (Frame / Game / Draw / RHIT / GPU ms — Game is the game thread, Draw the
   render thread, both CPU), `stat fps`, `stat scenerendering` (draw calls, primitives),
   `stat game`, `stat gpu`, `stat hitches` (logs frames over `t.HitchFrameTimeThreshold`).
@@ -92,7 +92,8 @@ decide an overflow policy (grow, or recycle the oldest).
   material — but under URP/HDRP an SRP Batcher-compatible shader is drawn by the SRP Batcher
   instead; for large counts enable the **GPU Resident Drawer**, which needs the Forward+ path and
   a compute-capable graphics API other than OpenGL ES) / Godot `MultiMesh` +
-  `MultiMeshInstance2D/3D` / Unreal Instanced Static Mesh or Hierarchical ISM.
+  `MultiMeshInstance2D/3D` / Unreal Instanced Static Mesh (always, if the project uses only
+  Nanite) or Hierarchical ISM (thousands of instances that don't move).
 - **Static geometry** → static batching (Unity), mark static; bake where possible. Unity's
   dynamic batching is no longer recommended outside low-end devices: its CPU cost can exceed the
   draw calls it saves.
