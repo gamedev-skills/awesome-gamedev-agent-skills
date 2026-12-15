@@ -45,10 +45,8 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 ## Sponsors
 
 <!-- Featured sponsor first: one full-width banner (2:1 PNG, shown at width 820), not side by side
-     with anything. Below it, centred: one open slot (your-product-here.svg, shown at width 640)
-     linking to the sponsor email. When standard sponsors sign, they go in a two-per-row table of
-     960x480 PNGs shown at width 380, and the open slot moves into that table. All banners live in
-     docs/assets/sponsors/. -->
+     with anything. When standard sponsors sign, they go in a two-per-row table of 960x480 PNGs
+     shown at width 380. All banners live in docs/assets/sponsors/. -->
 <p align="center">
   <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">
     <img src="docs/assets/sponsors/mable.png" width="820"
@@ -58,19 +56,7 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
   <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">Mable</a></sub>
 </p>
 
-<p align="center">
-  <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">
-    <img src="docs/assets/sponsors/your-product-here.svg" width="640"
-         alt="Your product here: open monthly sponsor slot">
-  </a>
-  <br>
-  <sub>Open slot · <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">Become a sponsor</a></sub>
-</p>
-
-Want to reach game developers who build with AI coding agents? Email
-[abhishekbarali6969@gmail.com](mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills).
-Sponsor slots are monthly. Sponsored entries are labelled as sponsored and have no effect on which
-skills the router picks.
+Sponsors have no effect on which skills the router picks.
 
 ## Contents
 
