@@ -9,9 +9,9 @@ description: >
 
 # Performance optimization
 
-Reproduce the slow moment, identify where the frame time goes and compare one change
-on the same route. Keep what helps the player. The user can describe the symptom in
-their own words.
+The loop: **set a budget, measure, find the one bottleneck, fix it, measure again, report the
+numbers.** Reproduce the slow moment and find where the frame time goes before changing
+anything. Keep what helps the player. The user can describe the symptom in their own words.
 
 ## When to use
 
@@ -38,16 +38,22 @@ their own words.
    the profiler attached, or an Unreal Development or Test build.
 4. **Separate time spent working from time spent waiting.** Look at CPU and GPU timelines,
    including synchronization, stalls, frame caps and the cost of presenting. Timing one
-   function on the CPU says little about GPU load.
-5. **Test one explanation.** For example, hold the particle count constant and cut the
-   screen area each covers. If GPU time drops, inspect blending and overdraw. Next try
-   fewer particles while keeping coverage similar. Is the simulation itself expensive?
-6. **Compare the same route and conditions.** Repeat enough times to see variability.
+   function on the CPU says little about GPU load. Fixing the side that isn't limiting
+   changes nothing.
+5. **Fix the single biggest cost**, preferring doing less work (cache, partition space,
+   run less often) over polishing a hot line. Test one explanation at a time. For example,
+   hold the particle count constant and cut the screen area each covers. If GPU time drops,
+   inspect blending and overdraw. Next try fewer particles with similar coverage.
+6. **Re-measure the same route on the same machine**, at least three runs each, and keep
+   or revert on the numbers. A change smaller than the spread between runs is noise.
    For “keep the look”, capture before and after at play size. Compare the brightest
    accent, the player's outline and the busy moment in motion. Use `game-visuals` to
    find a cheaper treatment if the effect lost its character.
-7. **Report** the hardware, build, scene, typical frame time and slow frames (p95 or p99),
-   what changed and what still needs verifying. Add a reproducible check when useful.
+7. **Set budgets** per subsystem and per asset (Pattern 1) so the fix stays fixed, and add
+   the frame-time check to CI where the engine allows it (Pattern 3 in Godot).
+8. **Report** the hardware, build, scene, before and after typical frame time and slow
+   frames (p95 or p99), the bottleneck and the fix. Say what was measured headless or in
+   the editor and what still needs the user's device.
 
 ## Patterns
 
@@ -71,7 +77,8 @@ Unity 6.3 LTS : Profiler window + Frame Debugger. ProfilerRecorder on "CPU Main 
 Unreal 5.9    : stat unit (Frame / Game / Draw / RHIT / GPU), stat scenerendering (draw calls),
                 Unreal Insights; `csvprofile frames=600` writes a CSV capture you can read.
 Roblox        : MicroProfiler (Ctrl+F6 in Studio and the desktop client; mobile via its web UI).
-# Game and Draw are CPU threads. Look for wait time before assuming which one is limiting.
+# Game and Draw are CPU threads. Frame near Game or Draw points at that thread. GPU time
+# tracks Frame anyway, so with Game and Draw well under Frame, suspect the GPU.
 ```
 
 **Roblox:** profile on a mid-range phone, because a capped desktop hides the problem. With
@@ -92,14 +99,16 @@ godot --headless --fixed-fps 60 --path . --script res://frame_stats.gd -- res://
 
 `--fixed-fps 60` advances **simulation** by 1/60 s per step. The script still measures
 wall time between process frames. It ignores 60 warm-up frames and takes the requested
-sample count, then prints a `FRAME` summary. Exit 1 indicates p95 over the ms budget.
-Exit 2 signals a bad argument or scene setup. Treat missing output, errors in the log
-or an early exit as an incomplete run. Match the actual scene workload. A menu or
-idle character can be much cheaper than an active level.
+sample count, then prints a `FRAME` summary. Exit 1 means p95 is over the ms budget, so
+the script can gate CI. Exit 2 signals a bad argument or scene setup. Treat missing
+output, errors in the log or an early exit as an incomplete run. Match the actual scene
+workload. A menu or idle character can be much cheaper than an active level. On a shared
+or busy machine, compare runs on that one machine only.
 
 This headless test catches changes in script and physics cost. It cannot establish GPU
-time, first-use hitches or real frame pacing. Use a rendered build and the Visual
-Profiler for those. Record any target you couldn't test.
+time, first-use hitches or real frame pacing. For those, run a rendered build with
+`--disable-vsync --print-fps` and open the Visual Profiler for CPU and GPU ms on the
+same scene. Record any target you couldn't test.
 
 ### 4. Object pooling (stop allocating and freeing in hot loops)
 
@@ -194,7 +203,8 @@ Godot and Unreal documentation reviewed 2026-12-14.
   (https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/application/targetframerate);
   `GraphicsStateCollection` is experimental
   (https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-introduction).
-- Unreal: PSO precaching (https://dev.epicgames.com/documentation/unreal-engine/pso-precaching-for-unreal-engine);
+- Unreal: `stat unit` reading (https://dev.epicgames.com/documentation/unreal-engine/stat-commands-in-unreal-engine);
+  PSO precaching (https://dev.epicgames.com/documentation/unreal-engine/pso-precaching-for-unreal-engine);
   `csvprofile` (https://dev.epicgames.com/documentation/unreal-engine/csv-profiler?application_version=4.27;
   the page has no 5.x version, and `CsvProfile` is still listed in
   https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-console-commands-reference?application_version=5.9).

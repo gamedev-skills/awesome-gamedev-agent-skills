@@ -1,10 +1,12 @@
 # Ultra — long creative runs
 
-Use only when the user chose Ultra or explicitly requested open-ended, sustained iteration.
+Use only when the user chose Ultra or explicitly requested open-ended, sustained work.
 Run inside the active host. A two-day **ceiling** gives you up to two days. Finish earlier
 if the work is complete. Keep the original start and deadline across pauses. At each
 checkpoint check the real time, user changes and available usage. Leave room for packaging
-and a final cold start. Do not start a paid job, scheduler or another model to extend a run.
+and a final cold start. If the user started a host long-run mode such as `/goal` or
+Persistent mode, work inside it. Don't set up your own scheduler, paid job or outside model
+to extend a run.
 
 ## Choose a direction worth pursuing
 
@@ -23,7 +25,7 @@ can wait. A visible gust and a near miss the player understands matter now.
 Use the row that matches the largest remaining risk. Preserve a start-to-finish build at
 every milestone. Revisit earlier rows when a later change breaks them.
 
-| Focus | Experiment | Decision |
+| Focus | Try | Decision |
 |---|---|---|
 | Signature interaction | Compare two controls or two timing curves on the same short course. | Keep the one that lets the player correct a mistake and still rewards mastery. |
 | Visual direction | Compare two real gameplay captures with the same camera. Try a different value range, lighting setup, silhouette or composition. | Choose the stronger image **in motion** that still makes the next action legible. Carry its palette and shapes throughout. |
@@ -38,7 +40,9 @@ every milestone. Revisit earlier rows when a later change breaks them.
 At a milestone, set aside your intended solution. Look only at the brief, playable result,
 input trace, captures and errors. Write the strongest criticism you can support, including
 where in play it occurs. Try to reproduce it. If the last change merely moved the problem,
-restore the better version and change approach. Avoid a made-up quality score.
+restore the better version and change approach. Avoid a made-up quality score. If your
+host can start a subagent, give it only the brief and the build, and ask it to play and
+write the strongest criticism.
 
 On a host with video and audio understanding, watch short comparable runs at normal speed,
 then examine the hard-to-read moment frame by frame. For example, measure from the first
@@ -48,15 +52,16 @@ with the actual movement time. A longer wind-up can help more than a brighter ef
 ## Stop and resume
 
 At each milestone remember the best build location, promised features, proven routes,
-rejected ideas and remaining risks. Preserve a working copy in a safe place. For a
-single-file game, the optional checkpoint helper in Game Loop can save snapshots.
+rejected ideas and remaining risks. Preserve a working copy in a safe place. Keep the
+checkpoint helper's journal so a resumed session knows the passes used and the deadline.
+For a single-file game it can also save snapshots.
 On a returning session replay a proven route and check the deadline **before** trying more.
 
-Stop once the requested scope works, the final checks pass and a fresh attempt to find
-a substantial improvement produces only cosmetic churn. Also stop on an explicit limit,
-cancellation, or a blocker after useful independent work is exhausted. If two passes fail,
-alter the experiment. If a different approach also fails, protect the best build and move
-to a different observed weakness. Avoid cycling among equally good versions.
+Stop once the requested scope works, the final checks pass and a fresh review finds only
+cosmetic changes left. Also stop on an explicit limit, cancellation, or a blocker after
+useful independent work is exhausted. If two passes fail, change the approach. If a
+different approach also fails, protect the best build and move to a different observed
+weakness. Avoid cycling among equally good versions.
 
 A skill cannot keep a terminated app alive or grant extra usage. If interrupted, make it
 possible to continue with "Resume Game Loop from [journal path]" without repeating intake.
