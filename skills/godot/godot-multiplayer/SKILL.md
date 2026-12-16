@@ -218,14 +218,17 @@ func _ready() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
+reference and `multiplayer_spawner.cpp`, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name
+against the 4.8 class reference).
 
 - `SceneReplicationConfig.property_set_sync`/`property_set_watch` are deprecated; use
   `property_set_replication_mode()`.
 - `MultiplayerSynchronizer.public_visibility` defaults to `true`; `MultiplayerSpawner.spawn()`
   errors without a `spawn_function`.
 
-Sources: [SceneReplicationConfig @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/multiplayer/doc_classes/SceneReplicationConfig.xml),
-[ENetMultiplayerPeer @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/enet/doc_classes/ENetMultiplayerPeer.xml),
-[OS.get_cmdline_user_args @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/OS.xml),
+Sources: [SceneReplicationConfig @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/multiplayer/doc_classes/SceneReplicationConfig.xml),
+[ENetMultiplayerPeer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/enet/doc_classes/ENetMultiplayerPeer.xml),
+[OS.get_cmdline_user_args @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/OS.xml),
 [High-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html).

@@ -162,14 +162,17 @@ func _initialize() -> void:
 `ClassDB.can_instantiate` ignores global script classes. To discover registered
 `class_name` resources, use `ProjectSettings.get_global_class_list()` and check the script path.
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
+reference and source, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class
+reference).
 
 - `Resource.duplicate_deep()` and `DEEP_DUPLICATE_ALL` exist since 4.5.
 - `.uid` sidecar files for scripts and shaders exist since 4.4; commit them.
 - The text format writes `script_class` in the `[gd_resource]` header; since 4.6 it no
   longer writes or reads `load_steps`, so older files that carry it still load.
 
-Sources: [Resource @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/Resource.xml),
-[resource_format_text.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/resources/resource_format_text.cpp),
+Sources: [Resource @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Resource.xml),
+[resource_format_text.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/scene/resources/resource_format_text.cpp),
 [Resources](https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html),
 [File paths in Godot projects](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html).

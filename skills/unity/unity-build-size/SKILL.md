@@ -1,8 +1,8 @@
 ---
 name: unity-build-size
 description: >
-  Finds and shrinks what makes a Unity 6.3 LTS build too big: Build Report reading, uncompressed
-  textures, glTFast models, PCM audio and per-platform levers. Use when an APK, AAB, WebGL build
+  Finds and shrinks what makes a Unity 6.7 or 6.3 LTS build too big: Build Report reading,
+  uncompressed textures, glTFast models, PCM audio and per-platform levers. Use when an APK, AAB, WebGL build
   or Steam depot is over a size limit or the download is too big. Not for frame rate
   (`performance-optimization`), build scripts or stripping (`unity-build-pipeline`) or store
   uploads (`steam-publish`).
@@ -11,8 +11,8 @@ description: >
 # Unity build size
 
 Bring a Unity player build under a size limit: measure the thing that is limited, fix the few
-assets and settings that dominate it, rebuild, and prove the result runs. Targets **Unity 6.3 LTS
-(6000.3)**; the scripts were exercised against glTFast 6.20.0 projects. Keep an existing project's
+assets and settings that dominate it, rebuild, and prove the result runs. Targets **Unity 6.7 LTS
+(6000.7)** and **6.3 LTS (6000.3)**; the scripts were exercised against glTFast 6.20.0 projects. Keep an existing project's
 version from `ProjectSettings/ProjectVersion.txt`.
 
 Script paths below are relative to this skill's folder. Both scripts are read-only, standard-library

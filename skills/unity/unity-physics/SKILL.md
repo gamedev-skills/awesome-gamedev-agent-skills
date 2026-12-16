@@ -10,8 +10,8 @@ description: >
 
 # Unity Physics (3D PhysX and 2D)
 
-Make objects move, collide and detect each other in Unity 6.3 LTS (6000.3). Unity has two
-separate physics engines: 3D (`Rigidbody`, `Collider`, `Physics`) and 2D (`Rigidbody2D`,
+Make objects move, collide and detect each other in Unity 6.7 LTS (6000.7) and 6.3 LTS
+(6000.3). Unity has two separate physics engines: 3D (`Rigidbody`, `Collider`, `Physics`) and 2D (`Rigidbody2D`,
 `Collider2D`, `Physics2D`). They never interact: a `Rigidbody2D` falls straight through a
 `BoxCollider`, and 3D callbacks never fire on 2D objects.
 
@@ -204,7 +204,9 @@ Pick the first path that is available and say which one you used.
 
 ## Version notes
 
-Last verified: 2026-11-30, against Unity 6000.3.29f1.
+Last verified: 2026-11-30, against Unity 6000.3.29f1. On 2026-12-16 the APIs below were
+checked again in the 6000.7.0f1 C# reference source: the renames, their obsolete states and
+the Physics Core 2D namespace are the same in 6.7. No Unity Editor was run.
 
 - Unity 6 renames (3D and 2D `velocity`/`drag`/`angularDrag`, `Rigidbody2D.isKinematic`,
   the 2D `*NonAlloc` queries, `Physics2D.OverlapCollider` → `Overlap`) are obsolete warnings

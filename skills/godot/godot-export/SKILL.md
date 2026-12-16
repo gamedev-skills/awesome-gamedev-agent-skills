@@ -124,9 +124,10 @@ Custom Android templates now use `res://android/build/dataLib/src/main/`
 for `res/` and `java/com/godot/game/GodotApp.java`. Check custom copy tasks and reapply
 local changes to a matching template.
 
-Last verified: 2026-11-30 against the Godot 4.7.2 CLI help and a 4.7.2 headless export of a
-test project (pack export and `--main-pack` run; template exports were checked only for
-their failure messages, since no templates were installed).
+Last verified: 2026-12-16 with the Godot 4.8-stable CLI: a headless pack export of a test
+project ran with `--main-pack`; with no templates installed, a release export exited 1 with
+"No export template found"; the flags used are in the 4.8 `--help`; and the GDScript snippets
+were compile-checked on 4.8, with errors only for names your project supplies.
 
 - Web *Thread Support* is off by default since 4.3; web exports always use Compatibility.
 - 4.7 adds per-platform template downloads. Confidential export options have lived in
@@ -135,4 +136,4 @@ their failure messages, since no templates were installed).
   [Exporting projects](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html),
   [Exporting for the Web](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html),
   [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html),
-  [main.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp).
+  [main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp).

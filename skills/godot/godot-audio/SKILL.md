@@ -142,7 +142,9 @@ Compare `song_time()` against beat times; `audio-design` covers quantizing and p
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
+Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_audio_buses.gd` passes the repo's
+headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, and the notes below match the 4.8 class reference.
 
 - `volume_linear` on players and `AudioServer.set_bus_volume_linear()` exist since 4.4.
 - Web exports use Sample playback (Web Audio API) by default since 4.3.

@@ -141,7 +141,11 @@ func pop_in(node: Control) -> void:
 `AnimationNodeBlendSpace2D.triangles` was removed. Check triangle access
 through the methods on `AnimationNodeBlendSpace2D` when upgrading a custom editor.
 
-Last verified: 2026-11-30 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
+Last verified: 2026-12-16 on Godot 4.8-stable: the blend-space pattern and
+`assets/test_animation_states.gd` pass the repo's headless tests, its GDScript snippets
+were compile-checked on a 4.8 headless binary, with errors only for names your project supplies (API cheat sheets were
+checked name by name against the 4.8 class reference), and the notes below match the 4.8 class
+reference.
 
 - New in 4.7: `Tween.tween_await()` with `AwaitTweener.set_timeout()`, and the Control
   `offset_transform_*` properties.

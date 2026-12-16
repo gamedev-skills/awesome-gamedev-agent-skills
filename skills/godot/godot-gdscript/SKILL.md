@@ -137,8 +137,9 @@ func flash() -> void:
 A script cannot inherit from one of its own inner classes. Move a shared base
 into a separate script before extending it.
 
-Last verified: 2026-11-30 against the Godot 4.7.2 class reference, the 4.7 migration guide
-and a 4.7.2 headless run.
+Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_scripts_compile.gd` passes the
+repo's headless tests, its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, and the migration note above matches the 4.8 upgrade page.
 
 - Typed dictionaries exist since 4.4; `@abstract` classes and methods since 4.5.
 - 4.7 behaviour changes: override return-type inheritance, and packed-array element writes

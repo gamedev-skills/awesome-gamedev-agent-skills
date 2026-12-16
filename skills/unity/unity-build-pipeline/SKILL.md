@@ -1,16 +1,17 @@
 ---
 name: unity-build-pipeline
 description: >
-  Builds and ships Unity 6.3 LTS players: Build Profiles, IL2CPP vs Mono, managed stripping with
-  link.xml, scripted BuildPlayer, Addressables and CI or headless builds. Use when automating a
+  Builds and ships Unity 6.7 and 6.3 LTS players: Build Profiles, IL2CPP vs Mono, managed
+  stripping with link.xml, scripted BuildPlayer, Addressables and CI or headless builds. Use when automating a
   Unity build or MissingMethodException appears only in the player. Not for a build that is too
   big (`unity-build-size`) or store uploads (`steam-publish`, `itch-publish`).
 ---
 
 # Unity Build Pipeline
 
-Configure, script, and automate Unity 6.3 LTS player builds: scenes, platform target, scripting
-backend, stripping, and headless/CI builds. Targets **Unity 6.3 LTS (6000.3)**.
+Configure, script, and automate Unity player builds: scenes, platform target, scripting
+backend, stripping, and headless/CI builds. Targets **Unity 6.7 LTS (6000.7)** for new
+projects and **Unity 6.3 LTS (6000.3)** for existing ones.
 
 ## When to use
 
@@ -37,11 +38,11 @@ or Web build that is too large (assets, compression, per-platform size settings)
 3. **Choose the scripting backend** (Player Settings): **Mono** (fast iteration, desktop) vs
    **IL2CPP** (AOT C++; required for many platforms, better perf, harder to reverse). IL2CPP
    needs the platform's C++ toolchain installed. (Forward note: Unity is developing a
-   **CoreCLR** backend as a modern .NET runtime successor to Mono, but in the Unity 6.7 beta
-   it is still *experimental*, desktop-only, and documented as not suitable for production —
-   so for 6.3 LTS the choice stays Mono vs IL2CPP.)
+   **CoreCLR** backend as a modern .NET runtime successor to Mono, but in Unity 6.7 LTS it is
+   still *experimental*, limited to Windows, macOS and Linux, and documented as not suitable
+   for production, so on 6.7 and 6.3 the choice stays Mono vs IL2CPP.)
 4. **Tune size/perf:** set Managed Stripping Level (Disabled, Mono only → Minimal, the IL2CPP
-   default → Medium → High; Unity 6.3 marks Low for future deprecation, so skip it) and
+   default → Medium → High; Unity 6.3 and 6.7 mark Low for future deprecation, so skip it) and
    protect reflection-only code with a `link.xml`. Set Quality Settings per platform.
 5. **Script the build** with `BuildPipeline.BuildPlayer(BuildPlayerOptions)` and **inspect the
    returned `BuildReport`** — a non-`Succeeded` result must fail your pipeline.
@@ -154,6 +155,13 @@ public static class ProfileBuild
   pinned an older level.
 - **Build ignores scenes you added to the global list** — the Build Profile you build has its
   own Scene List. Edit that list; a profile without a Scene List uses the global one.
+- **A Windows build from Unity 6.7 says `VCRUNTIME140.dll was not found` on players' PCs** —
+  6.7 links the Visual C++ runtime dynamically and copies `vcruntime140.dll`,
+  `vcruntime140_1.dll` and `msvcp140.dll` next to `UnityPlayer.dll`. An installer, patcher or
+  upload script that ships only part of the folder drops them. Ship the whole folder; turn off
+  Player → Publishing Settings → Copy Visual C++ runtime libraries
+  (`PlayerSettings.Windows.copyVCRuntime`) only when the installer or Steam installs the
+  runtime. Developer machines usually have it, so test on a clean PC.
 - **Shipping a Development build** — `BuildOptions.Development` enables the profiler/debugging
   and is slower; use `BuildOptions.None` for release.
 

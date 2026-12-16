@@ -131,7 +131,8 @@ func release(n: Node2D) -> void:
 - Atlas textures and share materials so sprites and meshes batch.
 - Identical meshes: GPU instancing (Unity; under URP/HDRP the SRP Batcher or GPU Resident Drawer
   takes over), MultiMesh/MultiMeshInstance (Godot), Instanced Static Mesh (Unreal).
-- Static geometry: static batching or baking. Bake lighting that does not move.
+- Static geometry: static batching (off by default in new Unity 6.7 projects; turn it on
+  in Player Settings) or baking. Bake lighting that does not move.
 - Overdraw: fewer large overlapping transparent and particle layers.
 - Fill-rate bound: lower render resolution or scale (2x pixel ratio is 4x the pixels).
 Measure main thread, render thread, draw calls and GPU ms. A win on one need not change all four.
