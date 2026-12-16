@@ -64,7 +64,7 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "unity": (
         "Unity Agent Skills",
-        "Skills covering Unity 6.3 LTS (6000.3) — MonoBehaviour scripting, the Input "
+        "Skills covering Unity 6.7 LTS and 6.3 LTS — MonoBehaviour scripting, the Input "
         "System, 3D and 2D physics, Animator controllers, ScriptableObjects and builds.",
     ),
     "unreal": (
@@ -120,7 +120,7 @@ CATEGORY_META: dict[str, tuple[str, str, str]] = {
 # Versions mirror docs/VERSION-SUPPORT.md; signals mirror router/SKILL.md section 1.
 ENGINES: list[tuple[str, str, str, str, str]] = [
     ("Godot", "4.8", "project.godot", "godot", "godot-"),
-    ("Unity", "6.3 LTS", "ProjectSettings/ProjectVersion.txt", "unity", "unity-"),
+    ("Unity", "6.7 LTS", "ProjectSettings/ProjectVersion.txt", "unity", "unity-"),
     ("Unreal Engine", "5.9", "*.uproject", "unreal", "unreal-"),
     ("Ebitengine", "2.10.7", "go.mod → ebiten/v2", "ebitengine", "ebitengine-"),
     ("Phaser", "4.3", "package.json → phaser", "web-engines", "phaser-"),

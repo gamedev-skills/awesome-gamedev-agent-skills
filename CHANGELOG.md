@@ -3,6 +3,22 @@
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Skills start on their own more often.** The README and install guide give one line to add
+  to your project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md`) so the agent opens the router
+  first, plus a prompt that installs the library and adds the line for you.
+- The router lists every skill by name again, for apps that hide or cut skill descriptions,
+  and tells the user which skill it is using.
+- Unity 6.7 LTS is the baseline for new Unity projects; 6.3 LTS stays supported for existing
+  ones. The Godot skills were re-checked on Godot 4.8.
+- Game Loop reports passes used at hand-over and its journal guide is shorter.
+  `prototype-fast`, `game-feel` and `performance-optimization` get their concrete checks back.
+- Clearer README and site text, a 3.0 share image for the site, and documented Codex plugin
+  installs.
+
 ## [3.0.1] - 2026-12-14 — One project download
 
 ### Changed
