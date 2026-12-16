@@ -3,7 +3,7 @@
 ## Contents
 
 - [Engine skills](#engine-skills): [Godot](#godot-skillsgodot-target-godot-48--read-after-projectgodot-is-detected) ·
-  [Unity](#unity-skillsunity-target-unity-63-lts--60003) ·
+  [Unity](#unity-skillsunity-target-unity-67-lts--60007-existing-projects-63-lts) ·
   [Unreal](#unreal-skillsunreal-target-ue-59) ·
   [Ebitengine](#ebitengine-skillsebitengine-target-v2107--go-125) ·
   [Web engines](#web-engines-skillsweb-engines--detected-from-packagejson--imports) ·
@@ -44,7 +44,7 @@ part of the work comes up.
 | `godot-csharp` | "Godot C#", "GodotSharp", `[Export]`/`[Signal]`, porting GDScript to C#; `*.cs` + `*.csproj` in a Godot project |
 | `godot-gdscript-headless-testing` | "headless test", Godot tests in CI, GitHub Actions for `.gd` tests, `godot --headless --script`, run exits 0 despite `SCRIPT ERROR` |
 
-### Unity (`skills/unity/`, target Unity 6.3 LTS / 6000.3)
+### Unity (`skills/unity/`, target Unity 6.7 LTS / 6000.7, existing projects 6.3 LTS)
 
 | Skill | Pick it when |
 |-------|--------------|
@@ -149,7 +149,7 @@ gives no detail.
 |----------------|------------------------------|
 | `game-jam` | game jam, 48-hour game, Ludum Dare, GMTK, Global Game Jam, Brackeys, itch.io jam, jam rules, "we're behind, what do we cut" |
 | `game-loop` | "make me a game", "surprise me", "build and playtest it yourself", autonomous game iteration, Ultra effort. Leads whole-game delivery and calls specialists one phase at a time. Frame loops and single fixes stay with the engine. |
-| `prototype-fast` | "prototype this", "just get something playable", "rough it in", "is this fun", greybox a mechanic, keep or kill the prototype |
+| `prototype-fast` | "prototype this", "just get something playable to test an idea", "rough it in", "is this fun", greybox a mechanic, keep or kill the prototype |
 | `steam-publish` | publish on Steam, SteamPipe, depots, `app_build` `.vdf`, `steamcmd` upload, ContentBuilder, beta branch, SetLive, store review, Coming Soon, Steam Deck Verified, "Failed to get application info"; `steam_appid.txt` |
 | `itch-publish` | upload to itch, `butler push`, channels, HTML5 game downloads instead of playing, blank or 403 web build, "invalid target", `--userversion`; `.itch.toml` |
 | `game-docs` | GDD, game design doc, spec out / write up a feature, update or sync the GDD or design docs, record a design decision, split a GDD into features; an existing GDD (`GDD.md`, `features/*/design.md`). Only when asked for docs or a GDD already exists, never for a plain "make a game" |

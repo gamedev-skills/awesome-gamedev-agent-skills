@@ -1,10 +1,11 @@
 ---
 name: unity-physics
 description: >
-  Unity 6.3 LTS dynamic bodies in 3D and 2D. Use for Rigidbody and Rigidbody2D
-  forces, linearVelocity, triggers, the layer collision matrix and raycasts.
-  For a TilemapCollider2D problem start with `unity-tilemap-2d`. Not for general
-  tunnelling trade-offs (`physics-tuning`) or pathfinding (`unity-navmesh`).
+  Unity 6.7 and 6.3 LTS dynamic bodies in 3D and 2D. Use when an enemy or object falls
+  through the floor, OnTriggerEnter never fires or a ground ray hits the player,
+  and for Rigidbody and Rigidbody2D forces, linearVelocity, the layer collision
+  matrix and raycasts. For a TilemapCollider2D problem start with `unity-tilemap-2d`.
+  Not for general tunnelling trade-offs (`physics-tuning`) or pathfinding (`unity-navmesh`).
 ---
 
 # Unity Physics (3D PhysX and 2D)

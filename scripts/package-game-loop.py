@@ -21,6 +21,10 @@ Keep the hidden folders with your project. They contain the library and its rout
 https://github.com/gamedev-skills/awesome-gamedev-agent-skills
 """
 
+# Agents read AGENTS.md at the start of a chat, so the router opens without being named.
+AGENTS_MD = """For any game-development task, load the `router` skill first and follow the skill it points to.
+"""
+
 
 def _write(archive: zipfile.ZipFile, name: str, data: bytes) -> None:
     entry = zipfile.ZipInfo(name)
@@ -91,6 +95,7 @@ def starter_downloads(dest: Path, *, plugin: bool = False) -> None:
         files = {f"My Game/{directory}/{rel}": data
                  for directory in PROJECT_DIRS for rel, data in files.items()}
         files["My Game/Start here.txt"] = START_HERE.encode()
+        files["My Game/AGENTS.md"] = AGENTS_MD.encode()
 
     path = dest / filename
     with zipfile.ZipFile(path, "x") as archive:

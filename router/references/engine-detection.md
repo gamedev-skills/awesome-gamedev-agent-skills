@@ -56,7 +56,8 @@ preserve the detected version unless the user explicitly requests migration.
   root means **Defold**, even if a `main.lua` module is present; Defold code lives in
   `.script`/`.gui_script` files and `require`d modules and never calls `love.*`. LÖVE
   needs `conf.lua` or a `main.lua` calling `love.*`. Lua files or a `.rockspec` with
-  neither signal are not an engine project: use the unknown-engine fallback. Roblox Luau is
+  neither signal are not an engine project: use the request to choose a target, and ask one
+  question only if the answer blocks work. Roblox Luau is
   detected by its place/Rojo files, not by `.lua`.
 - **Multiple web deps** — a `package.json` may list more than one of `phaser` / `pixi.js` /
   `three`. Prefer the library actually imported in the file under discussion; if unclear, ask

@@ -19,11 +19,34 @@ and [other agents](#agent-compatibility).
 choose an engine, build a playable game and refine it through playtests. In an
 existing project, it keeps your engine and version.
 
-Run this in your project folder or give it to your coding agent.
+Run this in your project folder.
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
+
+Then add this line to your project's `AGENTS.md` so your agent picks the right skill
+without being told. Claude Code reads `CLAUDE.md` instead when the project has one, and
+Gemini CLI reads `GEMINI.md`.
+
+```text
+For any game-development task, load the `router` skill first and follow the skill it points to.
+```
+
+<details>
+<summary>Or paste this to your coding agent to do both</summary>
+
+```text
+Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
+add the line below to the instruction file you read: CLAUDE.md if you are Claude Code and
+the project has one, GEMINI.md if you are Gemini CLI, otherwise AGENTS.md. Skip it if the
+line is already there:
+For any game-development task, load the `router` skill first and follow the skill it points to.
+```
+
+Then start a new chat.
+
+</details>
 
 [Quick start](#quick-start) · [How Game Loop works](#game-loop) ·
 [Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
@@ -78,8 +101,22 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 
 ## Quick start
 
-The [install command](#awesome-gamedev-agent-skills) adds the library and
-router to your project. Open the folder in your agent and describe what you want.
+Run this in your project folder:
+
+```bash
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+```
+
+Then add this line to your project's `AGENTS.md` (Claude Code reads `CLAUDE.md` instead
+when there is one, Gemini CLI reads `GEMINI.md`):
+
+```text
+For any game-development task, load the `router` skill first and follow the skill it points to.
+```
+
+Open the folder in your agent and describe what you want. You don't need to name a
+skill. If your agent doesn't pick one up, type `/router` (or `/game-loop` for a whole
+game) in Claude Code or Cursor, or `$router` in Codex.
 
 **Starting from scratch?**
 
@@ -93,7 +130,7 @@ router to your project. Open the folder in your agent and describe what you want
 
 The first idea gives [Game Loop](#game-loop) room to experiment. For the second,
 the agent can use [game feel](skills/disciplines/game-feel/SKILL.md) and your
-engine’s movement tools to adjust the landing without changing the ascent.
+engine’s movement tools to adjust the landing without changing the way up.
 
 [Installation guide](docs/INSTALLATION.md) · [Supported agents](docs/COMPATIBILITY.md)
 

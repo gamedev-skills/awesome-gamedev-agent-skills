@@ -14,16 +14,39 @@ The installer detects your coding agents and adds **82 skills and the router** t
 this project. Omit `-y` to choose individual skills or review updates before
 replacing matching files.
 
+Then add one line to the instruction file your agent reads (see [below](#make-skills-start-on-their-own)):
+
+```text
+For any game-development task, load the `router` skill first and follow the skill it points to.
+```
+
 Open the folder in your agent. Describe a game you’d like to play, or ask for a
 change to an existing project. [Game Loop](../README.md#game-loop) can take an
 idea through playable builds and playtests. To try the controls, your agent
 needs access to a browser, an editor or another way to run the game.
 
+### Make skills start on their own
+
+Agents see a short list of skills and often answer without opening one. The router line
+above tells them to start with the router, which then opens the skill for the task. The
+installer doesn't write it, so add it yourself or ask your agent to.
+
+| Agent | Put the line in |
+|---|---|
+| Claude Code | `CLAUDE.md` if the project has one, since Claude Code then ignores `AGENTS.md`. Otherwise `AGENTS.md` (Claude Code 2.1.277 or later). |
+| Codex, Cursor, GitHub Copilot | `AGENTS.md` |
+| Gemini CLI | `GEMINI.md`, or list `AGENTS.md` in the `context.fileName` setting |
+
+If a skill still doesn't start, name it: `/router` or `/game-loop` in Claude Code and
+Cursor, `$router` or `$game-loop` in Codex. [Codex CLI lists skill names only](#gemini-cli--codex-cli-shared-location),
+so the line matters most there.
+
 ### New project, no terminal
 
 [Download the project folder](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/downloads/gamedev-skills.zip).
 Unzip it and open **My Game** in your coding agent. Keep the hidden folders inside.
-The download contains the same library and router as the command above.
+The download contains the same library and router as the command above, plus an
+`AGENTS.md` with the router line.
 
 The folder works in apps that read `.agents/skills/` or `.claude/skills/`.
 For a different location, [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills)
@@ -35,7 +58,6 @@ and copy the contents of one skills folder there.
 - [Install manually](#install-folders-by-hand) or use your agent’s native plugin support below.
 - [Upload a skill to Claude](#claudeai) if you use it on the web. Each upload contains one skill folder.
 - In a chat without project access, you can still [use the example as a brief](../README.md#game-loop).
-  The chat can use the tools available in that session.
 
 ## Long sessions
 
@@ -44,13 +66,15 @@ and copy the contents of one skills folder there.
 Each host controls how long it can run and what the run costs. Start with a small
 limit if you're unsure. An art request like “ultra HD” only changes the look.
 
-- **GPT-6.3 Astra.** Where available, turn on **Settings → General → Persistent mode**
-  in the ChatGPT desktop app. Choose **GPT-6.3 Astra**, select **∞**, then describe the
-  game and the budget. OpenAI warns this can use substantially more tokens.
-  [Long-running work](https://learn.chatgpt.com/docs/long-running-work)
-- **Claude Opus 5.5 and other coding models.** Choose the model in the host. Give it a
-  project, a limit and tools for testing. The same workflow works across models.
-  [Opus 5.5 overview](https://platform.claude.com/docs/en/models/opus-5-5/overview)
+- **Codex in the ChatGPT desktop app.** Where available, turn on **Settings → General →
+  Persistent mode**. Choose **GPT-6.3 Astra**, select **∞**, then describe the game and
+  the budget, or type `/goal` with the goal and a time limit. OpenAI warns this can use
+  substantially more tokens. [Long-running work](https://learn.chatgpt.com/docs/long-running-work)
+- **Claude Code.** Start the run with `/goal` so Claude keeps working between turns, for
+  example `/goal Game Loop has handed over a tested build, or stop after 3 hours`. Give it
+  a project and a way to run the game. [Goal](https://code.claude.com/docs/en/goal)
+- **Other agents.** Pick your strongest model, then give it the project, a time or pass
+  limit, and a way to run the game.
 - **After an interruption.** Open the same folder and say “Resume Game Loop. Check the
   last good build, honor the original budget and keep going.” If the agent used the
   [optional journal](../skills/workflows/game-loop/references/checkpoints.md), give it
@@ -74,10 +98,14 @@ across this repository, so installing every skill into one flat directory is saf
 into the same skills directory as the other folders. For example, use
 `cp -R router .claude/skills/` after creating `.claude/skills/`. Individual skills also work on their own.
 
-The examples below use POSIX shell from the repository root. On Windows, this
-PowerShell example copies a Godot skill and the router into the current project.
-Change the destination in both lines to target a different project. Repeating a
-manual copy replaces files of the same name, so preserve any local edits first.
+First get the files: `git clone https://github.com/gamedev-skills/awesome-gamedev-agent-skills`,
+or download the [repository ZIP](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/archive/refs/heads/main.zip)
+and unzip it. Run the examples below from that folder in a POSIX shell, and change the
+destination (such as `.claude/skills/`) to the matching folder in your project. On
+Windows, this PowerShell example copies a Godot skill and the router; change the
+destination in both lines the same way. Repeating a manual copy replaces files of the
+same name, so preserve any local edits first. Afterwards, add the
+[router line](#make-skills-start-on-their-own) to your project.
 
 ```powershell
 New-Item -ItemType Directory -Path .claude/skills -Force | Out-Null
@@ -108,14 +136,15 @@ reopen the project and [check your agent’s directory](COMPATIBILITY.md#where-e
 ## Claude Code plugin
 
 This repository also works as a [Claude Code marketplace](../.claude-plugin/marketplace.json).
-To install the full library and router with the native plugin on Claude Code 2.1.275 or later, run
+To install the full library and router with the native plugin on Claude Code 2.1.292 or later, run
 
 ```bash
 claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
 ```
 
-If you already installed the library with the skills CLI, you can skip this.
-Installing both can cause duplicate entries.
+Inside a Claude Code session, `/plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills`
+works from 2.1.275. If you already installed the library with the skills CLI, you can skip
+this. Installing both can cause duplicate entries.
 
 For earlier versions, add the marketplace first.
 
@@ -136,7 +165,8 @@ claude plugin install workflows@awesome-gamedev-agent-skills     # Game Loop / j
 
 Verify with `/plugin` or `/skills` inside Claude Code, or `claude plugin list` in your shell. Plugin
 skills are namespaced by plugin, so to invoke one directly type `/<plugin>:<skill>`, for example
-`/gamedev:router` or `/godot:godot-tilemap`; automatic selection by description works as usual.
+`/gamedev:router` or `/godot:godot-tilemap`. Add the [router line](#make-skills-start-on-their-own)
+for plugin installs too.
 
 Add `--scope project` to `claude plugin marketplace add` and `claude plugin install` to record
 them in the project's settings and share them with your team. To pick up a new release, run
@@ -166,8 +196,9 @@ done
 cp -R router .claude/skills/
 ```
 
-For all projects, copy into `~/.claude/skills/` instead. Claude Code auto-triggers a skill from
-its `description`; `/skills` opens an interactive menu.
+For all projects, copy into `~/.claude/skills/` instead. Claude Code can pick a skill from its
+`description`, and the [router line](#make-skills-start-on-their-own) makes that much more
+likely. `/skills` opens an interactive menu.
 
 ## Kiro
 
@@ -225,9 +256,24 @@ Gemini CLI and Codex can also be targeted by the universal CLI, no clone needed:
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -a gemini-cli   # or: -a codex
 ```
 
-- **Gemini CLI:** manage and verify with `/skills`; activation prompts for consent.
-- **Codex CLI:** list with `/skills`, or mention `$godot-tilemap`; implicit activation by
-  description also works.
+Codex can also install the library as a native plugin. It reads this repository's
+Claude Code marketplace, so the bundles are the same:
+
+```bash
+codex plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
+codex plugin add gamedev@awesome-gamedev-agent-skills   # or router@… plus godot@…, unity@…, web-engines@…
+```
+
+Plugin skills show up as `gamedev:<name>`. Start a new session after installing.
+
+- **Gemini CLI:** manage and verify with `/skills`; activation prompts for consent. Gemini
+  CLI reads `GEMINI.md`, so put the [router line](#make-skills-start-on-their-own) there.
+- **Codex CLI:** list with `/skills`, or mention `$router` or `$godot-tilemap`. Since Codex
+  CLI 0.176, the model sees skill names only, not descriptions, so a skill whose name
+  doesn't match the request rarely starts by itself. Add the
+  [router line](#make-skills-start-on-their-own) to `AGENTS.md`. To show descriptions
+  again, set `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`
+  and restart Codex ([docs](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli)).
 
 ## Claude Agent SDK (Python)
 
@@ -304,4 +350,6 @@ can find newer versions; `--agent` and `--scope project|user` choose where the f
 
 Open your agent and confirm the skill is listed (e.g. `/skills` in Claude Code, Kiro, Codex, or
 Gemini). Then ask a question that should trigger it — for `godot-tilemap`, something like
-"set up a tilemap with autotiling in Godot" — and confirm the skill activates.
+"set up a tilemap with autotiling in Godot" — and confirm the skill activates. The router says
+which skill it is using. If nothing starts, check that the
+[router line](#make-skills-start-on-their-own) is in the file your agent reads.

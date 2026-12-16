@@ -378,12 +378,21 @@ def validate_router_and_catalog(files: list[Path]) -> list[str]:
     errors: list[str] = []
     table_path = REPO_ROOT / "router" / "references" / "routing-table.md"
     table = table_path.read_text(encoding="utf-8")
+    router_path = REPO_ROOT / "router" / "SKILL.md"
+    router = router_path.read_text(encoding="utf-8")
+    start = router.find("\n## All skills")
+    end = router.find("\n## ", start + 1)
+    all_skills = router[start:end if end != -1 else None] if start != -1 else ""
+    if not all_skills:
+        errors.append(f"{_display(router_path)}: missing the 'All skills' name list")
     for path in files:
         if path.parent.name == "router":
             continue
         name = path.parent.name
         if f"`{name}`" not in table:
             errors.append(f"{_display(table_path)}: missing routed skill `{name}`")
+        if all_skills and f"`{name}`" not in all_skills:
+            errors.append(f"{_display(router_path)}: 'All skills' list is missing `{name}`")
 
     count = len(files) - 1
     readme_path = REPO_ROOT / "README.md"
