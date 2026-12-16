@@ -202,7 +202,8 @@ Checked the safe-area calculations, modal focus and HUD headless on Godot 4.7.2 
 - Godot 4.7–4.8: `Control.focus_behavior_recursive`/`mouse_behavior_recursive` (added in 4.5),
   `DisplayServer.get_display_safe_area()`; stretch settings per
   https://docs.godotengine.org/en/4.7/tutorials/rendering/multiple_resolutions.html.
-- Unity 6.3 LTS with the Input System package (1.20.1 is the latest release, October 2026):
+- Unity 6.3 LTS with the Input System package (1.20.2 is the latest release, December 2026;
+  on Unity 6.7 LTS it ships with the Editor as a core package):
   `InputSystemUIInputModule` replaces `StandaloneInputModule`
   (https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/UISupport.html;
   https://packages.unity.com/com.unity.inputsystem).
