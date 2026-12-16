@@ -69,7 +69,9 @@ class PackageGameLoopTests(unittest.TestCase):
         catalog = [*generate_site.collect_skills(), generate_site.load_router()]
         note = "My Game/Start here.txt"
         self.assertIn("Open this folder", archive.read(note).decode())
-        expected = {note}
+        agents = "My Game/AGENTS.md"
+        self.assertIn("load the `router` skill first", archive.read(agents).decode())
+        expected = {note, agents}
         for folder in (".agents", ".claude"):
             prefix = f"My Game/{folder}/"
             expected.update(self.assert_skills(archive, prefix, catalog))

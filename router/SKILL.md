@@ -102,7 +102,7 @@ may need `phaser-arcade-physics` now, `level-design` for a tricky landing later 
 and its verification.
 
 Open the skill you pick before you start the work, even for a small game. Tell the user
-in one short line which skill you're using, for example “Using `godot-2d-movement` and
+in one short line which skills you're opening, for example “Using `godot-2d-movement` and
 `platformer` for the double jump.” Once a skill is open, work from it. Come back to this
 router only when the task changes.
 

@@ -45,7 +45,8 @@ so the line matters most there.
 
 [Download the project folder](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/downloads/gamedev-skills.zip).
 Unzip it and open **My Game** in your coding agent. Keep the hidden folders inside.
-The download contains the same library and router as the command above.
+The download contains the same library and router as the command above, plus an
+`AGENTS.md` with the router line.
 
 The folder works in apps that read `.agents/skills/` or `.claude/skills/`.
 For a different location, [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills)

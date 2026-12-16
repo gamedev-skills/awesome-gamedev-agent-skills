@@ -26,8 +26,8 @@ npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
 Then add this line to your project's `AGENTS.md` so your agent picks the right skill
-without being told. Use `CLAUDE.md` instead if the project has one, or `GEMINI.md` for
-Gemini CLI.
+without being told. Claude Code reads `CLAUDE.md` instead when the project has one, and
+Gemini CLI reads `GEMINI.md`.
 
 ```text
 For any game-development task, load the `router` skill first and follow the skill it points to.
@@ -38,10 +38,13 @@ For any game-development task, load the `router` skill first and follow the skil
 
 ```text
 Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
-add this line to CLAUDE.md if the project has one, otherwise to AGENTS.md (GEMINI.md if you
-are Gemini CLI). Skip it if the line is already there:
+add the line below to the instruction file you read: CLAUDE.md if you are Claude Code and
+the project has one, GEMINI.md if you are Gemini CLI, otherwise AGENTS.md. Skip it if the
+line is already there:
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
+
+Then start a new chat.
 
 </details>
 
@@ -104,8 +107,8 @@ Run this in your project folder:
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
-Then add this line to your project's `AGENTS.md` (`CLAUDE.md` if it has one, `GEMINI.md`
-for Gemini CLI):
+Then add this line to your project's `AGENTS.md` (Claude Code reads `CLAUDE.md` instead
+when there is one, Gemini CLI reads `GEMINI.md`):
 
 ```text
 For any game-development task, load the `router` skill first and follow the skill it points to.
