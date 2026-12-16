@@ -45,8 +45,9 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 ## Sponsors
 
 <!-- Featured sponsor first: one full-width banner (2:1 PNG, shown at width 820), not side by side
-     with anything. When standard sponsors sign, they go in a two-per-row table of 960x480 PNGs
-     shown at width 380. All banners live in docs/assets/sponsors/. -->
+     with anything. Below it, centred: a small open slot (sponsor-slot.svg, shown at width 420)
+     linking to the sponsor email. When standard sponsors sign, they go in a two-per-row table of
+     960x480 PNGs shown at width 380. All banners live in docs/assets/sponsors/. -->
 <p align="center">
   <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">
     <img src="docs/assets/sponsors/mable.png" width="820"
@@ -56,7 +57,14 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
   <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">Mable</a></sub>
 </p>
 
-Sponsors have no effect on which skills the router picks.
+<p align="center">
+  <a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">
+    <img src="docs/assets/sponsors/sponsor-slot.svg" width="420"
+         alt="Sponsor slot open. Get in touch to sponsor this repo.">
+  </a>
+  <br>
+  <sub><a href="mailto:abhishekbarali6969@gmail.com?subject=Sponsoring%20awesome-gamedev-agent-skills">abhishekbarali6969@gmail.com</a> · Sponsors don't affect which skills the router picks.</sub>
+</p>
 
 ## Contents
 
