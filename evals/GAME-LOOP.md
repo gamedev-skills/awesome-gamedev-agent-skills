@@ -39,8 +39,10 @@ relevant guides so an agent starting at the first match can find the next one.
 These are **batched description tests**. Requests share context within each batch, so
 these are not fresh sessions per request. They measure agreement with labels, which can
 be debatable. The descriptions were revised while reviewing results on the same 365
-requests, so those rows are not a held-out test. Whether an app loads a skill without
-being asked, actual context usage and game quality are separate questions. Use the
+requests, so those rows are not a held-out test. Descriptions edited after 3.0.0 (the
+Unity skills, `game-loop`, `game-jam` and `prototype-fast`) have not been re-scored.
+Whether an app loads a skill without being asked, actual context usage and game quality
+are separate questions. Use the
 [runner guide](README.md) for independent per-request tests.
 
 The [v2.0 results](RESULTS.md) split the prompts across judges and judged each one once.

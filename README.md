@@ -3,7 +3,7 @@
 <a href="#game-loop">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
-    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills: game dev skills for AI coding agents like Claude Code, Codex and Cursor. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills for Claude Code, Codex and Cursor. Describe a game. Your AI builds and playtests it with Game Loop. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
   </picture>
 </a>
 
@@ -172,7 +172,7 @@ only changes the look.
 
 For a long run in Claude Code or Codex, start with `/goal` so the agent keeps going
 between turns, for example
-`/goal Game Loop hands over a tested build of my racer, or stop after 3 hours`.
+`/goal Game Loop has handed over a tested build of my racer, or stop after 3 hours`.
 If the agent keeps its optional [journal](skills/workflows/game-loop/references/checkpoints.md),
 it picks up from the last good build when you reopen the project.
 
@@ -181,7 +181,8 @@ it picks up from the last good build when you reopen the project.
 
 ## What you can ask
 
-Describe the task in plain words. The agent usually starts with the skills on the right.
+Describe the task in plain words. The agent usually starts with the skills in the
+right column.
 
 | You say | Where the agent starts |
 |---------|-------------------------|
@@ -216,12 +217,13 @@ The [router](router/SKILL.md) does three things on each request:
 We gave **410 requests** to three separate model sessions. Each one saw only the
 skill names and descriptions and worked through the requests in batches. **96.85%**
 of the skills they picked were the expected ones, and they found **99.21%** of the
-skills each request needed. This tests the descriptions. Whether your app loads a
-skill without being asked depends on the app.
+skills each request needed. This tested the 3.0.0 descriptions, which were tuned on
+most of these requests. Whether your app loads a skill without being asked depends on
+the app.
 
 Browser tests replay keyboard, mouse and touch input and catch runtime errors.
-Journal tests check that a resumed run can recover its best build. Not run:
-Unity Editor, Unreal Editor and Roblox Studio.
+Journal tests check that a resumed run can recover its best build. We didn't run
+tests inside the Unity Editor, Unreal Editor or Roblox Studio.
 
 [Methods and results](evals/GAME-LOOP.md#routing-review) ·
 [Design references from OpenAI, Anthropic and others](evals/GAME-LOOP.md#design-references) ·
@@ -374,16 +376,16 @@ Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenCode and
 [other supported agents](docs/COMPATIBILITY.md). Each app provides its own editing,
 build and playtest tools.
 
-It's the format Anthropic launched as Claude Skills, and Windsurf, Cline, Kiro and
-Antigravity read it too. In Claude Code you can also install everything as a
-[Claude Code plugin](docs/INSTALLATION.md#claude-code-plugin).
+Agent Skills is the format Anthropic launched as Claude Skills, and Windsurf (now Devin
+Desktop), Cline, Kiro and Antigravity read it too. In Claude Code you can also install
+everything as a [Claude Code plugin](docs/INSTALLATION.md#claude-code-plugin).
 
 [Installation options](docs/INSTALLATION.md) · [Project folders and shortcuts](docs/COMPATIBILITY.md#where-each-agent-looks-for-skills)
 
 ## A focused change in an existing project
 
-Here’s how a request in an existing project can use two skills. This is example output;
-your agent's wording will differ.
+Here’s how a request in an existing project can use two skills. This is example output.
+Your agent's wording will differ.
 
 ```text
 > add a double jump to my player

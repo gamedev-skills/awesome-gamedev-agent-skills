@@ -692,11 +692,11 @@ class Site:
     ) -> str:
         if root is None:
             root = "../" * depth if depth else ""
-        og_image = f"{self.base_url}/assets/og.jpg" if self.has_og else ""
+        og_image = f"{self.base_url}/assets/og.jpg?v=3" if self.has_og else ""
         og = (
             f'<meta property="og:image" content="{esc(og_image)}">\n'
             '<meta property="og:image:width" content="1200">\n'
-            '<meta property="og:image:height" content="800">\n'
+            '<meta property="og:image:height" content="630">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
             if og_image else '<meta name="twitter:card" content="summary">\n'
         )
@@ -1628,7 +1628,7 @@ def copy_assets(out: Path) -> None:
     for f in sorted((SITE_SRC / "fonts").iterdir()):
         if f.is_file():
             shutil.copyfile(f, assets / "fonts" / f.name)
-    og = SITE_SRC / "og.jpg"  # docs/assets/awesome-gamedev.jpg, resized to 1200x800 for link previews
+    og = SITE_SRC / "og.jpg"  # docs/assets/awesome-gamedev.jpg, fitted to 1200x630 on the cover's background for link previews
     if og.is_file():
         shutil.copyfile(og, assets / "og.jpg")
 

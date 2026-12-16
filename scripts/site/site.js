@@ -464,7 +464,7 @@
     fetch(el.getAttribute("data-installs"))
       .then(function (r) { return r.ok ? r.text() : ""; })
       .then(function (svg) {
-        var m = /Skills:\s*([0-9]+(?:\.[0-9]+)?[KMB]?)\b/.exec(svg || "");
+        var m = /Skills:\s*([0-9]+(?:\.[0-9]+)?[KMB])\b/.exec(svg || "");
         if (m) el.textContent = m[1];
       })
       .catch(function () { /* keep the built-in number */ });
