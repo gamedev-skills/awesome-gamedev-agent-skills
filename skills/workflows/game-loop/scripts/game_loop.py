@@ -13,6 +13,38 @@ from pathlib import Path
 
 PRESETS = {"quick": 3, "arcade": 8, "overdrive": 16, "insane": 32, "ultra": None}
 CHECKS = ("play", "replay", "presentation", "challenge", "health")
+DETAILS = """\
+passes:
+  start sets the cap with --effort or --passes. Each keep or discard uses one pass.
+  status, export and finish do not. After the cap or deadline the phase is review.
+
+--artifact:
+  Saves the file's SHA-256 and path. Once a run tracks a file, every later keep, discard
+  and finish needs --artifact or an offline --web-report. discard, finish and
+  status --artifact stop on a file that differs from the best build without editing
+  either file. Inspect what changed, especially new user work, before replaying. The
+  hash confirms file identity only. It cannot prove a win.
+
+--web-report:
+  Use a new passing web-game-playtest run of the retained build. The helper checks the
+  result, refuses a run ID it has already recorded and checks the local PNG signatures,
+  plus the WebM one if video was recorded. It cannot judge the pixels or know whether
+  notes are true. An offline report supplies the artifact hash. If you also give
+  --artifact, the hashes must match. Keep report files out of the journal folder itself.
+
+export:
+  Checks the snapshot against its saved SHA-256 and refuses existing destinations. It
+  does not spend a pass or reopen a finished run. exported_sha256 names the exported
+  copy. best_sha256 still names the latest kept build. Trust the project's source before
+  running recovered code.
+
+exit codes:
+  0 records or shows progress. 2 means invalid input or evidence, a closed journal or no
+  passes left. Entries are never replaced. For a damaged entry, keep the folder, inspect
+  the last complete entry and start a new journal with the remaining passes.
+
+The helper never runs a model, calls a network service or reverts edits.
+"""
 
 
 def note(value: str) -> str:
@@ -196,12 +228,13 @@ def journal(directory: Path) -> list[dict]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog=DETAILS,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     actions = parser.add_subparsers(dest="action", required=True)
     for action, help_text in [
         ("start", "record the first playable build in a NEW directory"),
         ("keep", "record an improvement after retesting"),
-        ("discard", "record a failed experiment after restoring and retesting the best build"),
+        ("discard", "record a discarded pass after restoring and retesting the best build"),
         ("status", "show the best pass, next test and remaining budget"),
         ("export", "recover a verified snapshot to a NEW file without spending a pass"),
         ("finish", "record the final replay of the delivered build"),

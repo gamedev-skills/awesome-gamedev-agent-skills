@@ -4,7 +4,8 @@ description: >
   Plans and ships a game jam entry against a fixed deadline: reads the jam rules, scopes to the
   clock, keeps a cut list and checks the build before submitting. Use for Ludum Dare, GMTK, Global
   Game Jam or any itch.io jam, a 48-hour game, or "we're behind, what do we cut". Not for untimed
-  experiments (`prototype-fast`) or upload commands (`itch-publish`).
+  experiments (`prototype-fast`), a whole game without a jam (`game-loop`) or upload commands
+  (`itch-publish`).
 ---
 
 # Game Jam

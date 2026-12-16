@@ -27,17 +27,25 @@ offset this skill writes), mixing and ducking (`audio-design`), shader dissolves
 ## Workflow
 
 1. **Find the event.** Try the interaction with effects off. Does the input register
-   on time? Can the player tell whether it worked? Start with a real state change such as
-   `landed` or `picked_up`. If prediction or rollback replays it, suppress duplicate cues.
-2. **Choose a cue.** A tiny change in pose can do more for a jump than a camera shake.
-   Try one change at a time. Reserve the strongest signals for events that deserve them.
-3. **Shape the timing.** Compare anticipation, a fast response and a short settle. Keep
-   direct control responsive. Consider what should keep moving during a freeze.
-4. **Test it twice.** Repeat the action while its effect is active, then change scenes.
-   Check that time scale, camera and sprite return to their original values. Try a late
-   input during the freeze. Does it register when play resumes?
-5. **Check alternatives.** Try the feedback muted and with shake, flashing and motion
-   reduced. Preserve a readable outcome in each case. Ask players about comfort.
+   on time? Can the player tell whether it worked? Hook a real state change such as `hit`,
+   `landed` or `picked_up`. If the mechanic emits none, add a signal or C# event first
+   instead of polling. If prediction or rollback replays it, suppress duplicate cues.
+2. **Give each event a tier** (table below) and fire that tier's bundle from one
+   `feedback(tier, pos)` call, so the whole game stays proportional. Start with 2-3
+   channels and add one at a time until the event reads. A tiny change in pose can do more
+   for a jump than a camera shake. Save hit-stop and strong shake for the medium and large tiers.
+3. **Ease everything that moves.** Overshoot (`back`) for pops, ease-out for settling,
+   ease-in only for anticipation. Keep direct control responsive. During a freeze, shake
+   decay and UI tweens run on real time. The frozen pose does not.
+4. **Ship accessibility toggles**: shake strength 0-100 %, reduce flashing and reduce camera
+   motion ([recipes](references/feedback-recipes.md)). With all three reduced, and with
+   sound muted, the outcome must still read.
+5. **Verify headless, then by eye.** Fire the event twice 30 ms apart. Assert that time
+   scale is back to its pre-hit value (1.0 in normal play) once the longer stop ends,
+   trauma reaches 0 within `1 / decay` real seconds even at time scale 0, and every scale
+   tween ends at its rest value. Change scenes mid-effect and check the same values. Then
+   ask the user to play and report whether the hit reads, whether anything feels nauseating
+   and whether a late input during the freeze registers when play resumes.
 
 ## Tiers
 
