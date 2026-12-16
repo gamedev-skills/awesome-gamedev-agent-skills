@@ -3,8 +3,8 @@ name: router
 description: >
   Routes any game-development request to the right skills: detects the engine (Godot, Unity,
   Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame, Roblox) and the task,
-  then reads the chosen skill. Use to make a game or when unsure which gamedev skill fits a
-  gameplay, art, UI, audio, AI, genre or shipping task.
+  then reads the chosen skill. Use for making a game, or when unsure which gamedev skill fits
+  a gameplay, art, UI, audio, AI, genre or shipping task.
 ---
 
 # Game development router

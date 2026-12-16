@@ -68,8 +68,8 @@ limit if you're unsure. An art request like “ultra HD” only changes the look
 
 - **Codex in the ChatGPT desktop app.** Where available, turn on **Settings → General →
   Persistent mode**. Choose **GPT-6.3 Astra**, select **∞**, then describe the game and
-  the budget. OpenAI warns this can use substantially more tokens.
-  [Long-running work](https://learn.chatgpt.com/docs/long-running-work)
+  the budget, or type `/goal` with the goal and a time limit. OpenAI warns this can use
+  substantially more tokens. [Long-running work](https://learn.chatgpt.com/docs/long-running-work)
 - **Claude Code.** Start the run with `/goal` so Claude keeps working between turns, for
   example `/goal Game Loop has handed over a tested build, or stop after 3 hours`. Give it
   a project and a way to run the game. [Goal](https://code.claude.com/docs/en/goal)
