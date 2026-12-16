@@ -3,7 +3,7 @@
 <a href="#game-loop">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
-    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills for Claude Code, Codex and Cursor. Describe a game. Your AI builds and playtests it with Game Loop. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
   </picture>
 </a>
 
@@ -52,7 +52,8 @@ Then start a new chat.
 [Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
 [Start without a terminal](docs/INSTALLATION.md#new-project-no-terminal)
 
-Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
+Open-source game development skills for AI coding agents. Created and maintained by
+[Abhishek Barali](https://github.com/AbhishekBarali).
 
 [![Latest release](https://img.shields.io/github/v/release/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/latest)
 [![skills.sh installs](https://skills.sh/b/gamedev-skills/awesome-gamedev-agent-skills)](https://skills.sh/gamedev-skills/awesome-gamedev-agent-skills)
@@ -62,8 +63,6 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 [![Format](https://img.shields.io/badge/format-Agent%20Skills-informational)](docs/SKILL-FORMAT.md)
 [![Last commit](https://img.shields.io/github/last-commit/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/commits/main)
 [![Sponsor](https://img.shields.io/badge/sponsor-this%20project-ea4aaa)](#sponsors)
-
-[Version guide](docs/VERSION-SUPPORT.md) · [How the router picks skills](#how-the-router-picks-skills)
 
 ## Sponsors
 
@@ -151,7 +150,7 @@ engine’s movement tools to adjust the landing without changing the way up.
 
 ### How Game Loop works
 
-**If riding the barrier is faster than a clean drift, why learn to drift?**
+**If riding the wall is faster than a clean drift, why learn to drift?**
 
 That’s a question [Game Loop](skills/workflows/game-loop/SKILL.md) can answer
 by replaying the same corner. Here’s how the agent could approach this prompt.
@@ -187,8 +186,9 @@ dash. Place the coins so I can read the fastest route without slowing down.
 
 ### How far should it go?
 
-A pass is one improvement the agent tries and checks after the first playable build.
-Pick a setting or give a limit in your own words.
+A pass is one change the agent tries and replays after the first playable build.
+Changes it throws away count too. Name a setting (“use Overdrive”) or give a limit
+in your own words.
 
 | Effort | Improvement passes | What to spend them on |
 |---|---|---|
@@ -196,23 +196,30 @@ Pick a setting or give a limit in your own words.
 | **Arcade** (default) | Up to 8 | Tune the challenge, art and sound. |
 | **Overdrive** | Up to 16 | Compare routes, camera angles and pacing. |
 | **Insane** | Up to 32 | Refine late play and performance in demanding scenes. |
-| **Ultra** | No fixed count | Work across playable milestones and resume from checkpoints. |
+| **Ultra** | No fixed count | Work across playable milestones and pick up where it left off. |
 
 > Use Game Loop on my racing game. Make the last hairpin easier to read without
 > changing the controls. Keep my times and save files. Stop after four passes or
 > one hour, whichever comes first.
 
-Your limits come first. “Ultra graphics” describes the look. **Ultra effort** opts
-into longer work and can use substantially more tokens. Your app controls runtime,
-tool access and account limits. A [checkpoint](skills/workflows/game-loop/references/checkpoints.md)
-lets the agent pick up from the last good build when you reopen the project.
+Your own limits always win. **Ultra** has no fixed pass count, so it can run for hours
+and use many more tokens. Add a time or pass limit if you want one. Ultra is a Game Loop
+setting. It isn't Codex's Ultra mode or your app's effort setting, and “ultra graphics”
+only changes the look.
+
+For a long run in Claude Code or Codex, start with `/goal` so the agent keeps going
+between turns, for example
+`/goal Game Loop has handed over a tested build of my racer, or stop after 3 hours`.
+If the agent keeps its optional [journal](skills/workflows/game-loop/references/checkpoints.md),
+it picks up from the last good build when you reopen the project.
 
 [Start a game](#quick-start) · [How the agent chooses an engine](skills/workflows/game-loop/references/direction.md) ·
 [Long sessions](docs/INSTALLATION.md#long-sessions) · [Browser playtests](skills/web-engines/web-game-playtest/SKILL.md)
 
 ## What you can ask
 
-With the full catalog, these are likely starting points.
+Describe the task in plain words. The agent usually starts with the skills in the
+right column.
 
 | You say | Where the agent starts |
 |---------|-------------------------|
@@ -230,33 +237,39 @@ With the full catalog, these are likely starting points.
 
 ## How the router picks skills
 
-The [router](router/SKILL.md) starts with the project and the request. It checks files like
-`project.godot` or `*.uproject` and preserves the project's pinned version. In a new folder
-it can choose a stack the agent can run and test. A small browser game often needs no engine.
+The [router](router/SKILL.md) does three things on each request:
 
-A full game starts with Game Loop. A double-jump fix can start directly with movement
-and platformer guidance. The agent reads specialist instructions when the work calls
-for them. It can use connected editor tools or a project's existing tests.
+1. **Finds your engine** from files like `project.godot` or `*.uproject`, and keeps the
+   version your project pins. In an empty folder it picks a stack it can run and test.
+   A small browser game often needs no engine.
+2. **Reads the request.** A whole game starts with Game Loop. A double-jump fix goes
+   straight to movement and platformer guidance.
+3. **Loads only what the step needs**, and reads more guides as the work calls for them.
+   It uses connected editor tools or your project's tests when they're there.
 
-[Routing table](router/references/routing-table.md) · [Trigger tests](evals/README.md) ·
-[v2.0 benchmark](evals/RESULTS.md)
+[Routing table](router/references/routing-table.md) · [Trigger tests](evals/README.md)
 
 ### How we checked skill selection
 
-We ran **410 different requests** through three rounds of routing tests.
-Across those rounds, **96.85%** of the skills selected matched the expected
-choices, and the selectors found **99.21%** of the expected skills. These figures
-measure how well the skill descriptions guide selection.
+We gave **410 requests** to three separate model sessions. Each one saw only the
+skill names and descriptions and worked through the requests in batches. **96.85%**
+of the skills they picked were the expected ones, and they found **99.21%** of the
+skills each request needed. This tested the 3.0.0 descriptions, which were tuned on
+most of these requests. Whether your app loads a skill without being asked depends on
+the app.
 
-Separate browser tests replay keyboard, mouse and touch input and catch runtime
-errors. Checkpoint tests verify that a resumed session can recover a working build.
+Browser tests replay keyboard, mouse and touch input and catch runtime errors.
+Journal tests check that a resumed run can recover its best build. We didn't run
+tests inside the Unity Editor, Unreal Editor or Roblox Studio.
 
 [Methods and results](evals/GAME-LOOP.md#routing-review) ·
-[Design references from OpenAI, Anthropic and others](evals/GAME-LOOP.md#design-references)
+[Design references from OpenAI, Anthropic and others](evals/GAME-LOOP.md#design-references) ·
+[v2.0 results](evals/RESULTS.md) (a different method, so the numbers don't compare)
 
 ## Catalog
 
-82 skills across 9 categories — each links to its `SKILL.md` below.
+82 skills across 9 categories — each links to its `SKILL.md` below. Engine versions
+are in the [version guide](docs/VERSION-SUPPORT.md).
 
 ### Engines
 
@@ -348,7 +361,7 @@ Cross-engine techniques for design and implementation.
 | Skill | Scope |
 |-------|-------|
 | [`create-game-assets`](skills/disciplines/create-game-assets/SKILL.md) | Consistent game art: style guides, sprites, pixel art, tilesets, icons, textures, QA and licence records |
-| [`game-visuals`](skills/disciplines/game-visuals/SKILL.md) | Describe the look you want. Match lighting, reflections, particles and effects to the device. |
+| [`game-visuals`](skills/disciplines/game-visuals/SKILL.md) | Plain-language art direction turned into lighting, reflections, particles and effects that suit the device |
 | [`game-ai`](skills/disciplines/game-ai/SKILL.md) | Enemy and NPC AI: choosing FSM, BT, utility or GOAP; perception, steering, A* pathfinding |
 | [`ai-behavior-trees-utility-ai`](skills/disciplines/ai-behavior-trees-utility-ai/SKILL.md) | Engine-neutral behavior tree and utility AI code: Blackboard, reactive composites, decorators, response curves |
 | [`procedural-gen`](skills/disciplines/procedural-gen/SKILL.md) | Seeded RNG, dungeon layouts, wave function collapse, noise terrain, loot tables |
@@ -366,8 +379,7 @@ Cross-engine techniques for design and implementation.
 
 ### Genres — 9 ([`skills/genres/`](skills/genres/))
 
-Compositional templates that orchestrate engine + discipline skills; they never re-teach
-primitives.
+Genre guides that build on the engine and discipline skills instead of repeating them.
 
 | Skill | Scope |
 |-------|-------|
@@ -385,7 +397,7 @@ primitives.
 
 | Skill | Scope |
 |-------|-------|
-| [`game-loop`](skills/workflows/game-loop/SKILL.md) | Turn an idea into a playable game, test and refine it, then replay the finished build. Includes resumable checkpoints. |
+| [`game-loop`](skills/workflows/game-loop/SKILL.md) | Turn an idea into a playable game, test and refine it, then replay the finished build. Can resume after a break. |
 | [`game-jam`](skills/workflows/game-jam/SKILL.md) | Read the jam rules, scope to the clock, keep a cut list, check the build before submitting |
 | [`prototype-fast`](skills/workflows/prototype-fast/SKILL.md) | Test a mechanic, decide what to keep, or scope a pitch slice |
 | [`steam-publish`](skills/workflows/steam-publish/SKILL.md) | SteamPipe: depots, `app_build` scripts, `steamcmd` uploads, beta branches, SetLive, store review |
@@ -394,16 +406,23 @@ primitives.
 
 ## Agent compatibility
 
-The library uses the open [Agent Skills](https://agentskills.io) format. The same
-skills work across Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenCode
-and [other supported agents](docs/COMPATIBILITY.md). Each app provides its own
-editing, build and playtest tools.
+Each skill is a folder with a `SKILL.md` file of instructions in the open
+[Agent Skills](https://agentskills.io) format. Your agent lists the skills up front and
+opens the full instructions only when a request needs them. The same skills work across
+Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, OpenCode and
+[other supported agents](docs/COMPATIBILITY.md). Each app provides its own editing,
+build and playtest tools.
+
+Agent Skills is the format Anthropic launched as Claude Skills, and Windsurf (now Devin
+Desktop), Cline, Kiro and Antigravity read it too. In Claude Code you can also install
+everything as a [Claude Code plugin](docs/INSTALLATION.md#claude-code-plugin).
 
 [Installation options](docs/INSTALLATION.md) · [Project folders and shortcuts](docs/COMPATIBILITY.md#where-each-agent-looks-for-skills)
 
 ## A focused change in an existing project
 
-Here’s how a request in an existing project can use two skills.
+Here’s how a request in an existing project can use two skills. This is example output.
+Your agent's wording will differ.
 
 ```text
 > add a double jump to my player
@@ -441,6 +460,7 @@ func _physics_process(delta: float) -> void:
 skills/        82 specialized skills, grouped by engine / discipline / genre / workflow
 router/        the master router skill (+ references/)
 docs/          authoring standard, installation, compatibility
+evals/         routing tests and results
 templates/     SKILL.md template
 scripts/       validate-skills.py, generate-site.py and tooling
 tests/         regression tests for skills, code examples, tools and site
@@ -450,7 +470,7 @@ tests/         regression tests for skills, code examples, tools and site
 
 Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the authoring standard
 in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md). Every skill must pass the validator and the
-rubric before merge:
+[PR checklist](CONTRIBUTING.md#pr-checklist-the-rubric) before merge:
 
 ```bash
 python scripts/validate-skills.py --strict

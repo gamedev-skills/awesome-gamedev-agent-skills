@@ -1,7 +1,9 @@
 # Eval results (2026-11-11)
 
 How the v2 skills were tested before release, and what came out. These are model-judged
-results, not user studies; read the method notes before quoting a number.
+results, not user studies; read the method notes before quoting a number. The 3.0 routing
+review used a different method, so its numbers don't compare with these. See
+[Game Loop verification](GAME-LOOP.md#routing-review).
 
 ## 1. Trigger accuracy
 
@@ -50,7 +52,8 @@ scored them. One run per side, so treat small gaps as ties.
   Chromium against Phaser 4.2.1, PixiJS 8.22.0 and three r187; Luau blocks compiled with
   luau-compile 0.746; pygame-ce, LÖVE 11.5, Bevy 0.20.1, Defold 1.14.1 and Ebitengine 2.10.6
   snippets built or run where the toolchain was available.
-- These v2 checks cover the scripts, compiled examples and headless runs listed above.
+- Not run: the Unity Editor, Unreal Editor, Roblox Studio and .NET builds of Godot C#.
+  (Godot .NET builds have run in CI since 3.0.0.)
 
 ## Method limits
 

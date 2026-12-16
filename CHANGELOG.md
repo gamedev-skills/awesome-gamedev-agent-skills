@@ -3,7 +3,23 @@
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [semantic versioning](https://semver.org/).
 
-## [3.0.1] — One project download
+## [Unreleased]
+
+### Changed
+
+- **Skills start on their own more often.** The README and install guide give one line to add
+  to your project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md`) so the agent opens the router
+  first, plus a prompt that installs the library and adds the line for you.
+- The router lists every skill by name again, for apps that hide or cut skill descriptions,
+  and tells the user which skill it is using.
+- Unity 6.7 LTS is the baseline for new Unity projects; 6.3 LTS stays supported for existing
+  ones. The Godot skills were re-checked on Godot 4.8.
+- Game Loop reports passes used at hand-over and its journal guide is shorter.
+  `prototype-fast`, `game-feel` and `performance-optimization` get their concrete checks back.
+- Clearer README and site text, a 3.0 share image for the site, and documented Codex plugin
+  installs.
+
+## [3.0.1] - 2026-12-14 — One project download
 
 ### Changed
 
@@ -11,7 +27,7 @@ and releases use [semantic versioning](https://semver.org/).
   the current project. A single [project download](docs/INSTALLATION.md#new-project-no-terminal)
   includes the same skills for apps that read project folders.
 
-## [3.0.0] — Game Loop
+## [3.0.0] - 2026-12-14 — Game Loop
 
 **Make a game from a prompt.** Tell your coding agent what you want to play.
 [Game Loop](README.md#game-loop) can choose an engine, build the game, try the controls
@@ -30,12 +46,13 @@ and use each playtest to decide what to improve next.
 - **[Web Game Playtest](skills/web-engines/web-game-playtest/SKILL.md)** replays keys,
   clicks, timed holds, taps, continuous drags and reloads on a local site or offline
   HTML file. Save plans, screenshots, optional video, errors and a report for Game Loop.
-- **[Starter downloads](docs/INSTALLATION.md#make-a-game)** include project folders
-  for Codex and Claude Code, individual skill ZIPs and a portable plugin. The
-  `game-starter` Claude Code plugin offers the same three skills.
+- **Starter downloads:** project folders for Codex and Claude Code, individual skill
+  ZIPs and a portable plugin (replaced by one project download in 3.0.1). The
+  `game-starter` Claude Code plugin bundles the three new skills: Game Loop, Game
+  Visuals and Web Game Playtest.
 - **Search and routing.** The catalog now has 82 skills plus the router. Search
-  recognizes everyday questions and visual descriptions. A text index links to
-  the skill guides. We [checked routing](evals/GAME-LOOP.md) across 410 requests.
+  understands everyday questions and descriptions of a look. The site's `llms.txt`
+  links to the skill guides for AI tools. We [checked routing](evals/GAME-LOOP.md) across 410 requests.
 
 ### Changed
 
@@ -142,8 +159,6 @@ and use each playtest to decide what to improve next.
 - A documentation site generated from skill frontmatter, built in CI
   ([#7](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/7)).
 - Install docs for the Oh My Pi agent ([#13](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/13)).
-- A README link to a fan-maintained Meccha Chameleon hide-spots reference
-  ([#3](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/3)).
 - Router guidance for custom and proprietary engines, wall slide and wall jump in
   `platformer`, and new Phaser and three.js gotchas
   ([#34](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/34)).
@@ -211,6 +226,7 @@ First stable release: 62 skills and a master router.
 - `router/SKILL.md`, which detects the engine and task and loads only the skills needed.
 - The authoring standard, the skill template and `scripts/validate-skills.py`.
 
+[Unreleased]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.1...HEAD
 [3.0.1]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v1.1.0...v2.0.0

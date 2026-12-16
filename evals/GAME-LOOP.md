@@ -2,12 +2,16 @@
 
 We checked how well the router distinguishes new games, ongoing work, narrow fixes
 and playtest requests. We also exercised [Game Loop](../skills/workflows/game-loop/SKILL.md)
-with its checkpoint helper and [Web Game Playtest](../skills/web-engines/web-game-playtest/SKILL.md).
+with its journal helper and [Web Game Playtest](../skills/web-engines/web-game-playtest/SKILL.md).
 The checks below cover routing, software behavior and installation.
 
 ## Routing review
 
-Three fresh selectors per catalog received names, descriptions and unlabelled prompts.
+For each catalog, three fresh model sessions (selectors) received the skill names,
+descriptions and unlabelled prompts, and each picked skills for every request. So each
+request was judged three times. The selector model and batch size were not recorded, and
+the per-run picks are not published. The prompts are in [`triggers.json`](triggers.json),
+and the totals below can be recomputed from the counts.
 The first four rows below compare the **same 365 requests**. We shuffled 390 requests
 with Python `random.Random` and seeds 24831–24833, filtering to the common set for the
 original catalog. For the last catalog, we inserted 20 new visual requests, using
@@ -32,10 +36,17 @@ on a pickup animation and chose profiling alone when asked to keep the glitter i
 slow snow. Another miss involved Luau. We kept the reference labels and linked the
 relevant guides so an agent starting at the first match can find the next one.
 
-These are **batched description tests**. Requests share context within each batch.
-They measure agreement with labels, which can be debatable. Host activation, actual
-context usage and game quality are separate questions. Use the [runner guide](README.md)
-for independent per-request tests.
+These are **batched description tests**. Requests share context within each batch, so
+these are not fresh sessions per request. They measure agreement with labels, which can
+be debatable. The descriptions were revised while reviewing results on the same 365
+requests, so those rows are not a held-out test. Descriptions edited after 3.0.0 (the
+Unity skills, `game-loop`, `game-jam` and `prototype-fast`) have not been re-scored.
+Whether an app loads a skill without being asked, actual context usage and game quality
+are separate questions. Use the
+[runner guide](README.md) for independent per-request tests.
+
+The [v2.0 results](RESULTS.md) split the prompts across judges and judged each one once.
+That method differs, so compare 3.0 with the `88cd631` row above, not with RESULTS.md.
 
 ## Reproduce the automated checks
 
@@ -78,6 +89,8 @@ native and WebAssembly builds, Defold 1.14.2, Luau 0.750 compilation and the Lun
 economy tests. We also checked the test-result parser against XML fixtures and reviewed
 the [engine baselines](../docs/VERSION-SUPPORT.md) against official releases and API
 documentation.
+
+Not run: Unity Editor, Unreal Editor and Roblox Studio.
 
 ## Installation checks
 

@@ -29,7 +29,6 @@ import random
 import re
 import shutil
 import sys
-from datetime import date
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -65,7 +64,7 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "unity": (
         "Unity Agent Skills",
-        "Skills covering Unity 6.3 LTS (6000.3) — MonoBehaviour scripting, the Input "
+        "Skills covering Unity 6.7 LTS and 6.3 LTS — MonoBehaviour scripting, the Input "
         "System, 3D and 2D physics, Animator controllers, ScriptableObjects and builds.",
     ),
     "unreal": (
@@ -83,9 +82,9 @@ CATEGORIES: dict[str, tuple[str, str]] = {
         "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r187.",
     ),
     "other-engines": (
-        "Bevy, pygame, LÖVE, Defold and Roblox Agent Skills",
-        "Skills for Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2 and Roblox: "
-        "Luau, DataStores, UI, networking, characters, physics, Studio and economies.",
+        "Roblox, Bevy, pygame, LÖVE and Defold Agent Skills",
+        "Skills for Roblox (Luau, DataStores, UI, networking, characters, physics, Studio "
+        "and economies), Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5 and Defold 1.14.2.",
     ),
     "disciplines": (
         "Game Development Discipline Skills",
@@ -111,7 +110,7 @@ CATEGORY_META: dict[str, tuple[str, str, str]] = {
     "unreal": ("Unreal", "engine", "Blueprints, C++, AI, Niagara and packaging"),
     "ebitengine": ("Ebitengine", "engine", "playable 2D games in Go"),
     "web-engines": ("Web engines", "engine", "Phaser, PixiJS and three.js in the browser"),
-    "other-engines": ("Other engines", "engine", "Bevy, pygame, LÖVE, Defold and Roblox"),
+    "other-engines": ("Other engines", "engine", "Roblox, Bevy, pygame, LÖVE and Defold"),
     "disciplines": ("Any engine", "discipline", "AI, saves, shaders, camera, audio and game feel"),
     "genres": ("Genres", "genre", "platformers, roguelikes, RPGs, tower defense and more"),
     "workflows": ("Workflows", "workflow", "Game Loop, jams, prototypes, Steam and itch.io"),
@@ -121,17 +120,17 @@ CATEGORY_META: dict[str, tuple[str, str, str]] = {
 # Versions mirror docs/VERSION-SUPPORT.md; signals mirror router/SKILL.md section 1.
 ENGINES: list[tuple[str, str, str, str, str]] = [
     ("Godot", "4.8", "project.godot", "godot", "godot-"),
-    ("Unity", "6.3 LTS", "ProjectSettings/ProjectVersion.txt", "unity", "unity-"),
+    ("Unity", "6.7 LTS", "ProjectSettings/ProjectVersion.txt", "unity", "unity-"),
     ("Unreal Engine", "5.9", "*.uproject", "unreal", "unreal-"),
     ("Ebitengine", "2.10.7", "go.mod → ebiten/v2", "ebitengine", "ebitengine-"),
     ("Phaser", "4.3", "package.json → phaser", "web-engines", "phaser-"),
     ("PixiJS", "8.23", "package.json → pixi.js", "web-engines", "pixijs-"),
     ("three.js", "r187", "package.json → three", "web-engines", "threejs-"),
+    ("Roblox", "", "*.rbxl(x) / Rojo project", "other-engines", "roblox-"),
     ("Bevy", "0.20", "Cargo.toml → bevy", "other-engines", "bevy-"),
     ("pygame-ce", "2.5.8", "*.py with import pygame", "other-engines", "pygame-"),
     ("LÖVE", "11.5", "conf.lua / main.lua", "other-engines", "love2d-"),
     ("Defold", "1.14.2", "game.project", "other-engines", "defold-"),
-    ("Roblox", "", "*.rbxl(x) / Rojo project", "other-engines", "roblox-"),
 ]
 
 # Real requests and the skills the router loads for them (README "What you can ask").
@@ -164,9 +163,11 @@ AGENTS: dict[str, tuple[str, str, str]] = {
 
 # Agent marks shown in the hero (Simple Icons, CC0): (agent slug, logo file, label).
 # Social proof shown in the hero. Update from GitHub (stars) and skills.sh (installs);
-# the page refreshes the star count live from the GitHub API when it can.
-SOCIAL_STARS = 15178
-SOCIAL_INSTALLS = "1.4M"
+# the page refreshes both live when it can (GitHub API, skills.sh badge). skills.sh counts
+# each skill separately, so one full install adds 83: label it "skill installs".
+SOCIAL_STARS = 15535
+SOCIAL_INSTALLS = "1.8M"  # skills.sh, 2026-12-16
+SKILLS_SH_BADGE = f"https://www.skills.sh/b/{REPO_SLUG}"
 
 # Pixel-art layers for the home page landscape (scripts/site/art/), drawn by world.js:
 # a far mountain range and the near lakeshore where the org avatar's character sits.
@@ -284,17 +285,40 @@ def split_description(text: str) -> tuple[str, str, str]:
 
 
 def strip_md(text: str) -> str:
-    """Plain text for meta tags and search: drop backticks and emphasis markers."""
-    return re.sub(r"[`*]", "", text)
+    """Plain text for meta tags and search: drop backticks and paired emphasis markers.
+
+    A lone star stays, so "A* pathfinding" keeps its name.
+    """
+    text = text.replace("`", "")
+    text = re.sub(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1", r"\2", text)
+    return re.sub(r"(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])", r"\1", text)
+
+
+# Lowercase command and tool names that stay lowercase at the start of a phrase.
+LOWERCASE_NAMES = {"butler", "steamcmd"}
 
 
 def capfirst(text: str) -> str:
+    """Capitalise the first letter, unless the phrase starts with a code or tool name.
+
+    'class_name and …', 'main.lua callbacks', 'travel() does nothing', 'baseCost or …',
+    'glTF loading' and 'butler push' keep their spelling.
+    """
+    word = re.split(r"[\s,;:]", text, maxsplit=1)[0].rstrip(".")
+    if (re.search(r"[_@()]|\.\w", word) or re.match(r"[a-z]+[A-Z]", word)
+            or word.lower() in LOWERCASE_NAMES):
+        return text
     return text[:1].upper() + text[1:]
+
+
+def skill_count(n: int) -> str:
+    return f"{n} skill{'s' if n != 1 else ''}"
 
 
 def trigger_parts(use: str) -> tuple[str, str]:
     """('Use it when', 'the controller will not move…') from a 'Use when …' sentence."""
-    for prefix, label in (("Use when ", "Use it when"), ("Use for ", "Use it for"), ("Use on ", "Use it on")):
+    for prefix, label in (("Use when ", "Use it when"), ("Use for ", "Use it for"), ("Use on ", "Use it on"),
+                          ("Use to ", "Use it to")):
         if use.startswith(prefix):
             return label, capfirst(use[len(prefix):])
     return "Use it", use
@@ -668,11 +692,11 @@ class Site:
     ) -> str:
         if root is None:
             root = "../" * depth if depth else ""
-        og_image = f"{self.base_url}/assets/og.jpg" if self.has_og else ""
+        og_image = f"{self.base_url}/assets/og.jpg?v=3" if self.has_og else ""
         og = (
             f'<meta property="og:image" content="{esc(og_image)}">\n'
             '<meta property="og:image:width" content="1200">\n'
-            '<meta property="og:image:height" content="800">\n'
+            '<meta property="og:image:height" content="630">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
             if og_image else '<meta name="twitter:card" content="summary">\n'
         )
@@ -977,10 +1001,16 @@ def build_index(out: Path, skills: list[Skill], base_url: str) -> None:
         label, kind, phrase = CATEGORY_META[slug]
         groups.append(
             f'<a class="card group" href="{slug}/" style="--k:var(--k-{kind})">'
-            f'<span class="tag"><i></i>{len(group)} skills</span>'
+            f'<span class="tag"><i></i>{skill_count(len(group))}</span>'
             f"<h3>{esc(label)}</h3><p>{esc(capfirst(phrase))}</p>"
             f'<span class="card-go">{icon("arrow")}</span></a>'
         )
+    loop = site.by_name.get("game-loop")
+    new_line = (
+        f'<p class="hero-new">New in 3.0: <a href="{loop.url_path}">Game Loop</a> builds a playable '
+        "game from a rough idea and playtests it.</p>"
+        if loop else ""
+    )
 
     stars_k = f"{SOCIAL_STARS / 1000:.1f}".rstrip("0").rstrip(".") + "k"
     headline = '<span class="h1a">Game dev skills</span> <span class="h1b">for your AI coding agent</span>'
@@ -989,10 +1019,11 @@ def build_index(out: Path, skills: list[Skill], base_url: str) -> None:
 <div class="hero-in">
 <h1>{headline}</h1>
 <p class="hero-sub">{total} skills · {engines_n} engines · one install</p>
+{new_line}
 {install_box()}
 <div class="hud">
 <a class="hud-chip" href="{REPO_URL}">{icon("star")}<b data-stars>{stars_k}</b><span>stars<span class="hud-long"> on GitHub</span></span></a>
-<a class="hud-chip" href="{SKILLS_SH_URL}" title="Install counts on skills.sh">{icon("download")}<b>{SOCIAL_INSTALLS}</b><span>installs</span></a>
+<a class="hud-chip" href="{SKILLS_SH_URL}" title="Installs on skills.sh, counted per skill">{icon("download")}<b data-installs="{SKILLS_SH_BADGE}">{SOCIAL_INSTALLS}</b><span>skill installs</span></a>
 </div>
 <div class="works"><span>Works with</span><div class="agent-logos">{logos}</div><a class="works-more" href="install/">and more</a></div>
 </div>
@@ -1146,7 +1177,7 @@ def build_category(out: Path, slug: str, skills: list[Skill], base_url: str, sit
         out,
         f"{slug}/index.html",
         site.page(
-            title=f"{heading} — {len(skills)} skills for AI coding agents",
+            title=f"{heading} — {skill_count(len(skills))} for Claude Code, Codex and Cursor",
             description=meta_description(lead),
             canonical=f"{base_url}/{slug}/",
             body=body,
@@ -1448,7 +1479,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
             )
         groups = "".join(
             f'<a class="card group" href="../../{slug2}/" style="--k:var(--k-{CATEGORY_META[slug2][1]})">'
-            f'<span class="tag"><i></i>{len(site.by_cat.get(slug2, []))} skills</span>'
+            f'<span class="tag"><i></i>{skill_count(len(site.by_cat.get(slug2, [])))}</span>'
             f"<h3>{esc(CATEGORY_META[slug2][0])}</h3><p>{esc(capfirst(CATEGORY_META[slug2][2]))}</p>"
             f'<span class="card-go">{icon("arrow")}</span></a>'
             for slug2 in CATEGORIES if site.by_cat.get(slug2)
@@ -1597,16 +1628,15 @@ def copy_assets(out: Path) -> None:
     for f in sorted((SITE_SRC / "fonts").iterdir()):
         if f.is_file():
             shutil.copyfile(f, assets / "fonts" / f.name)
-    og = SITE_SRC / "og.jpg"  # docs/assets banner, resized to 1200x800 for link previews
+    og = SITE_SRC / "og.jpg"  # docs/assets/awesome-gamedev.jpg, fitted to 1200x630 on the cover's background for link previews
     if og.is_file():
         shutil.copyfile(og, assets / "og.jpg")
 
 
 def build_sitemap(out: Path, urls: list[str], base_url: str) -> None:
-    today = date.today().isoformat()
-    entries = "\n".join(
-        f"  <url><loc>{html.escape(u)}</loc><lastmod>{today}</lastmod></url>" for u in urls
-    )
+    # No <lastmod>: the build date would mark every page as changed on every deploy,
+    # and search engines only use the date when it is accurate.
+    entries = "\n".join(f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls)
     write(
         out,
         "sitemap.xml",

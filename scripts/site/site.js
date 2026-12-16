@@ -457,6 +457,19 @@
       .catch(function () { /* keep the built-in number */ });
   }
 
+  /* ---------- live skills.sh install count (per-skill installs, read from its badge) ---------- */
+  function initInstalls() {
+    var el = $("[data-installs]");
+    if (!el || !window.fetch) return;
+    fetch(el.getAttribute("data-installs"))
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (svg) {
+        var m = /Skills:\s*([0-9]+(?:\.[0-9]+)?[KMB])\b/.exec(svg || "");
+        if (m) el.textContent = m[1];
+      })
+      .catch(function () { /* keep the built-in number */ });
+  }
+
   /* ---------- nav fills in once you leave the hero ---------- */
   function initNav() {
     if (!d.body.classList.contains("home")) return;
@@ -471,6 +484,7 @@
 
   function init() {
     initStars();
+    initInstalls();
     initNav();
     initPalette();
     initDemo();

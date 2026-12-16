@@ -6,6 +6,8 @@ and leave the wrong ones alone?
 
 `evals/triggers.json` holds the prompts. [`scripts/run-trigger-evals.py`](../scripts/run-trigger-evals.py)
 checks the file offline and scores the current descriptions with any judge command you have.
+Published results: the [3.0 routing review](GAME-LOOP.md#routing-review) and the
+[v2.0 results](RESULTS.md), which used a different method.
 
 ## File format
 
