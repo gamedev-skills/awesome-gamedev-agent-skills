@@ -2,7 +2,11 @@
 
 Thanks for your interest in improving **awesome-gamedev-agent-skills**. This collection
 values correct, lean, original skills over volume. Please read this guide and the
-authoring standard in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md) before opening a PR.
+authoring standard in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md) before opening a PR,
+and check your change against the [PR checklist](#pr-checklist-the-rubric).
+
+Planning a new skill or engine? [Open an issue](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new)
+first. Every new skill adds its description to every full install, so we add them sparingly.
 
 ## What a skill is
 

@@ -177,6 +177,9 @@ html:not(.has-world) .hero{background:linear-gradient(180deg,#170e24 0%,#2a1638 
   .hero h1 .h1b{background:linear-gradient(180deg,#fff0ea 0%,#ffcfc0 55%,#f4a7ae 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 }
 .hero-sub{margin-top:22px;font:450 clamp(1.02rem,1.4vw,1.16rem)/1.5 var(--f);color:var(--text-2);animation:rise 1.1s .12s var(--ease) both}
+.hero-new{margin-top:6px;max-width:44em;font:450 .96rem/1.5 var(--f);color:var(--text-2);animation:rise 1.1s .17s var(--ease) both}
+.hero-new a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:rgba(255,181,71,.6);text-underline-offset:3px}
+.hero-new a:hover{text-decoration-color:var(--amber)}
 .hero .install{margin-top:34px;width:min(730px,100%);animation:rise 1.1s .22s var(--ease) both}
 .hero .install-in{justify-content:space-between}
 .hud{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px;animation:rise 1.1s .32s var(--ease) both}

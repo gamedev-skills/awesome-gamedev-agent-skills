@@ -3,7 +3,7 @@
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [semantic versioning](https://semver.org/).
 
-## [3.0.1] — One project download
+## [3.0.1] - 2026-12-14 — One project download
 
 ### Changed
 
@@ -11,7 +11,7 @@ and releases use [semantic versioning](https://semver.org/).
   the current project. A single [project download](docs/INSTALLATION.md#new-project-no-terminal)
   includes the same skills for apps that read project folders.
 
-## [3.0.0] — Game Loop
+## [3.0.0] - 2026-12-14 — Game Loop
 
 **Make a game from a prompt.** Tell your coding agent what you want to play.
 [Game Loop](README.md#game-loop) can choose an engine, build the game, try the controls
@@ -30,12 +30,13 @@ and use each playtest to decide what to improve next.
 - **[Web Game Playtest](skills/web-engines/web-game-playtest/SKILL.md)** replays keys,
   clicks, timed holds, taps, continuous drags and reloads on a local site or offline
   HTML file. Save plans, screenshots, optional video, errors and a report for Game Loop.
-- **[Starter downloads](docs/INSTALLATION.md#make-a-game)** include project folders
-  for Codex and Claude Code, individual skill ZIPs and a portable plugin. The
-  `game-starter` Claude Code plugin offers the same three skills.
+- **Starter downloads:** project folders for Codex and Claude Code, individual skill
+  ZIPs and a portable plugin (replaced by one project download in 3.0.1). The
+  `game-starter` Claude Code plugin bundles the three new skills: Game Loop, Game
+  Visuals and Web Game Playtest.
 - **Search and routing.** The catalog now has 82 skills plus the router. Search
-  recognizes everyday questions and visual descriptions. A text index links to
-  the skill guides. We [checked routing](evals/GAME-LOOP.md) across 410 requests.
+  understands everyday questions and descriptions of a look. The site's `llms.txt`
+  links to the skill guides for AI tools. We [checked routing](evals/GAME-LOOP.md) across 410 requests.
 
 ### Changed
 
@@ -142,8 +143,6 @@ and use each playtest to decide what to improve next.
 - A documentation site generated from skill frontmatter, built in CI
   ([#7](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/7)).
 - Install docs for the Oh My Pi agent ([#13](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/13)).
-- A README link to a fan-maintained Meccha Chameleon hide-spots reference
-  ([#3](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/3)).
 - Router guidance for custom and proprietary engines, wall slide and wall jump in
   `platformer`, and new Phaser and three.js gotchas
   ([#34](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/pull/34)).
