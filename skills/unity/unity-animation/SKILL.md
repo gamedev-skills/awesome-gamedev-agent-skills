@@ -1,16 +1,16 @@
 ---
 name: unity-animation
 description: >
-  Unity 6.3 LTS character animation with the Animator (Mecanim): states and transitions, blend
-  trees, Avatar Mask layers, root motion and humanoid IK. Use for SetTrigger wiring, a transition
-  that lags or never fires, sliding root motion, or an upper-body layer overriding the legs. Not
-  for AI state machines (`game-ai`), juice (`game-feel`) or Godot (`godot-animation`).
+  Unity 6.7 and 6.3 LTS character animation with the Animator (Mecanim): states and
+  transitions, blend trees, Avatar Mask layers, root motion and humanoid IK. Use for SetTrigger
+  wiring, a transition that lags or never fires, sliding root motion, or an upper-body layer
+  overriding the legs. Not for AI state machines (`game-ai`), juice (`game-feel`) or Godot (`godot-animation`).
 ---
 
 # Unity Animation (Animator / Mecanim)
 
-Control animation state with the `Animator` and Animator Controllers in Unity 6.3 LTS
-(6000.3): parameters, transitions, blend trees, layers and humanoid IK. A `.controller` file is
+Control animation state with the `Animator` and Animator Controllers in Unity 6.7 LTS
+(6000.7) and 6.3 LTS (6000.3): parameters, transitions, blend trees, layers and humanoid IK. A `.controller` file is
 text YAML, so you can read its parameters and states without the Editor, and build one from
 editor code instead of the Animator window.
 
@@ -176,13 +176,15 @@ public static class BuildLocomotionController
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1.
+Last verified: 2026-11-11, against Unity 6000.3.28f1. On 2026-12-16 the same APIs and values
+were checked again in the 6000.7.0f1 C# reference source and are unchanged. No Unity Editor
+was run.
 
 - `AnimatorControllerParameterType` values (Float 1, Int 3, Bool 4, Trigger 9) and the editor
   API in pattern 3 (`CreateAnimatorControllerAtPath`, `AddParameter`, `AddState`,
   `AddTransition`, `AddCondition`, `hasExitTime`, `exitTime`, `duration`), the model `.meta`
   `animationType` values (Human is 3) and `Animator.keepAnimatorStateOnDisable` were checked in the
-  Unity C# reference source at tag 6000.3.28f1 (`Modules/Animation/ScriptBindings/`,
+  Unity C# reference source at tags 6000.3.28f1 and 6000.7.0f1 (`Modules/Animation/ScriptBindings/`,
   `Editor/Mono/Animation/`, `Editor/Mono/StateMachine.bindings.cs`).
 - `animation.animator get_controller` is a `com.unity.pipeline` command, checked against
   1.0.1: https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html

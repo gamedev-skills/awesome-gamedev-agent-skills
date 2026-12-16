@@ -33,7 +33,7 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 
 [![Latest release](https://img.shields.io/github/v/release/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/releases/latest)
 [![skills.sh installs](https://skills.sh/b/gamedev-skills/awesome-gamedev-agent-skills)](https://skills.sh/gamedev-skills/awesome-gamedev-agent-skills)
-[![Engines checked](https://img.shields.io/badge/engines%20checked-2026--12--14-brightgreen)](docs/VERSION-SUPPORT.md)
+[![Engines checked](https://img.shields.io/badge/engines%20checked-2026--12--16-brightgreen)](docs/VERSION-SUPPORT.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Skills](https://img.shields.io/badge/skills-82%20%2B%20router-brightgreen)](skills/)
 [![Format](https://img.shields.io/badge/format-Agent%20Skills-informational)](docs/SKILL-FORMAT.md)
@@ -244,7 +244,7 @@ errors. Checkpoint tests verify that a resumed session can recover a working bui
 | [`godot-csharp`](skills/godot/godot-csharp/SKILL.md) | C#/.NET in Godot: partial classes, `[Export]`/`[Signal]`, signals as events, GDScript interop |
 | [`godot-gdscript-headless-testing`](skills/godot/godot-gdscript-headless-testing/SKILL.md) | GDScript tests with `godot --headless`, non-zero exit on failure, CI jobs |
 
-#### Unity — 9 ([`skills/unity/`](skills/unity/)) · Unity 6.3 LTS (6000.3)
+#### Unity — 9 ([`skills/unity/`](skills/unity/)) · Unity 6.7 LTS and 6.3 LTS
 
 | Skill | Scope |
 |-------|-------|

@@ -1,7 +1,7 @@
 ---
 name: unity-tilemap-2d
 description: >
-  Unity 6.3 LTS 2D tilemaps. Use for the Tile Palette, Rule Tiles, runtime SetTile,
+  Unity 6.7 and 6.3 LTS 2D tilemaps. Use for the Tile Palette, Rule Tiles, runtime SetTile,
   hex and isometric grids and TilemapCollider2D issues including gaps, characters
   falling through tiles and Composite Collider setup. Not for level design
   (`level-design`), algorithms (`procedural-gen`) or Godot tile layers (`godot-tilemap`).
@@ -9,14 +9,15 @@ description: >
 
 # Unity 2D Tilemap
 
-Author and script tile-based 2D levels in Unity 6.3 LTS (6000.3) with `Grid` and `Tilemap`,
-merged colliders and runtime painting, and check the result by reading the map back.
+Author and script tile-based 2D levels in Unity 6.7 LTS (6000.7) and 6.3 LTS (6000.3) with
+`Grid` and `Tilemap`, merged colliders and runtime painting, and check the result by reading
+the map back.
 
 > **Package note:** `Grid`, `Tilemap`, `Tile` and `TilemapCollider2D` are built in. The Tile
 > Palette window and default brush come from the 2D Tilemap Editor package
 > (`com.unity.2d.tilemap`, included in the 2D templates). Rule Tiles, Animated Tiles and the
 > extra brushes (Random, Line, GameObject, Group) are in **2D Tilemap Extras**
-> (`com.unity.2d.tilemap.extras`, the 6.0.x line for Unity 6.3).
+> (`com.unity.2d.tilemap.extras`: the 10.0.x line for Unity 6.7, the 6.0.x line for 6.3).
 
 ## When to use
 
@@ -171,17 +172,19 @@ sub-assets.
 
 ## Version notes
 
-Last verified: 2026-11-30, against Unity 6000.3.29f1.
+Last verified: 2026-11-30, against Unity 6000.3.29f1. On 2026-12-16 the APIs below were
+checked again in the 6000.7.0f1 C# reference source (unchanged) and the package versions in
+the Unity package registry. No Unity Editor was run.
 
 - 2D Tilemap Extras 6.0.3 (2026-08-12) is the newest release of the 6.0.x line, which
   targets Unity 6000.3; 4.1.x targets 6000.0, 9.0.x targets 6000.6 and 10.0.x targets
-  6000.7. Source: Unity package registry,
+  6000.7; Unity 6000.7.0f1 ships 10.0.2 (2026-11-11). Source: Unity package registry,
   https://packages.unity.com/com.unity.2d.tilemap.extras. Package manual:
   https://docs.unity3d.com/Packages/com.unity.2d.tilemap.extras@6.0/manual/index.html
 - `Collider2D.CompositeOperation` (`Merge = 1`), `usedByComposite` deprecation,
   `Tilemap.GetUsedTilesCount`, `CompressBounds`, `GetSprite` and
-  `CompositeCollider2D.pathCount` were checked in the Unity C# reference source at tag
-  6000.3.29f1 (`Modules/Physics2D/`, `Modules/Tilemap/`).
+  `CompositeCollider2D.pathCount` were checked in the Unity C# reference source at tags
+  6000.3.29f1 and 6000.7.0f1 (`Modules/Physics2D/`, `Modules/Tilemap/`).
 - Manual: https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/tilemaps/reference/tilemap
 - `script eval` is a `com.unity.pipeline` command, checked against 1.0.1:
   https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html

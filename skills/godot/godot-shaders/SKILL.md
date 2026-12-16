@@ -192,15 +192,17 @@ by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping t
 For compositor effects after the transparent pass, depth is only resolved
 when `access_resolved_depth` is true. Verify the pass and flag before debugging the shader.
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 on a Godot 4.8-stable headless binary: every shader in this skill
+and its reference compiled with Pattern 4 (a deliberately broken control shader printed
+`SHADER ERROR`), and the GDScript example compiles.
 
 - The headless (dummy) renderer compiles shaders with the engine's shader compiler and
   prints `SHADER ERROR:` lines; a `Shader` resource compiles lazily on first use.
-- The render modes and built-ins listed in the reference exist in 4.7.2's
-  `shader_types.cpp`.
+- The render modes and built-ins listed in the reference exist in 4.8's
+  `shader_types.cpp` and `shader_language.cpp`.
 
-Sources: [dummy material_storage.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/dummy/storage/material_storage.cpp),
-[shader.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/resources/shader.cpp),
-[shader_types.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/shader_types.cpp),
+Sources: [dummy material_storage.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/dummy/storage/material_storage.cpp),
+[shader.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/scene/resources/shader.cpp),
+[shader_types.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/shader_types.cpp),
 [Shading language](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html),
 [Upgrading from Godot 3 to 4](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html).

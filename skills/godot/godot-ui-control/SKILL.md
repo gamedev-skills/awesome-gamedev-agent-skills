@@ -191,15 +191,20 @@ before comparing an upgraded menu with a new one. Test keyboard and gamepad path
 Alt+Enter now maps to `ui_toggle_fullscreen`. Remove duplicate fullscreen handlers or
 disable `display/window/size/enable_toggle_fullscreen_shortcut` if you need your own.
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
+reference, `main.cpp` and `--help`, and its GDScript snippets compile on a 4.8 headless binary
+given the names your project supplies (API cheat sheets were checked name by name against the
+4.8 class reference).
 
 - `Control.offset_transform_*` and the `VirtualJoystick` node are new in 4.7.
 - Default base size is 1152x648 and default stretch mode is `disabled`, aspect `keep`.
-- `--write-movie` with a `.png` path writes an image sequence; `--resolution` requests the
-  window size.
+- `--write-movie` with a `.png` path writes an image sequence (`menu00000000.png`, ...);
+  `--resolution` requests the window size, which the display can limit. On 4.8 under Xvfb
+  the frames stayed at the 1152x648 base size, while Display > Window > Size > Window
+  Width/Height Override set them. Use the overrides when the capture size must be exact.
 
-Sources: [Control @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/Control.xml),
-[ProjectSettings @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/ProjectSettings.xml),
-[main.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp),
+Sources: [Control @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Control.xml),
+[ProjectSettings @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/ProjectSettings.xml),
+[main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp),
 [Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html),
 [Godot 4.7 release](https://godotengine.org/releases/4.7).

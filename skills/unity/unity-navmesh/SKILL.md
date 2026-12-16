@@ -1,18 +1,18 @@
 ---
 name: unity-navmesh
 description: >
-  Unity 6.3 LTS pathfinding with the AI Navigation package: NavMeshSurface baking, NavMeshAgent,
-  NavMeshLink jumps and runtime rebakes. Use when a Unity enemy should chase or patrol, an agent
-  will not move or warps, a path is partial, or the Bake tab is missing. Not for deciding when
-  NPCs move (`game-ai`, `ai-behavior-trees-utility-ai`) or force-driven movement
-  (`unity-physics`).
+  Unity 6.7 and 6.3 LTS pathfinding with the AI Navigation package: NavMeshSurface baking,
+  NavMeshAgent, NavMeshLink jumps and runtime rebakes. Use when a Unity enemy should chase or
+  patrol, an agent will not move or warps, a path is partial, or the Bake tab is missing. Not
+  for deciding when NPCs move (`game-ai`, `ai-behavior-trees-utility-ai`) or force-driven
+  movement (`unity-physics`).
 ---
 
 # Unity NavMesh (AI Navigation)
 
-Give NPCs pathfinding in Unity 6.3 LTS (6000.3) with the AI Navigation package 2.0: bake
-walkable surfaces, move agents around obstacles, and prove the mesh and paths exist by reading
-them back.
+Give NPCs pathfinding in Unity 6.7 LTS (6000.7) and 6.3 LTS (6000.3) with the AI Navigation
+package 2.0: bake walkable surfaces, move agents around obstacles, and prove the mesh and
+paths exist by reading them back.
 
 > **Version trap:** the old built-in Navigation window (Object and Bake tabs, the "Navigation
 > Static" flag) is gone. Baking is component-based: a `NavMeshSurface`
@@ -46,7 +46,7 @@ agent code and the checks.
    `ProjectSettings/NavMeshAreas.asset` (`m_Settings`, `areas`).
 3. **Bake the surface.** Pick one path:
    - Unity CLI with a ready Editor: no command bakes a `NavMeshSurface` yet.
-     `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0, and
+     `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0 and 1.1, and
      `navmesh bake` is the old built-in bake. Use another path below, then verify with the
      CLI (step 6).
    - Procedural or streamed levels: call `surface.BuildNavMesh()` after the geometry exists
@@ -197,15 +197,24 @@ Say which path you used.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Last verified: 2026-11-30. On 2026-12-16 the runtime API and package versions below were
+checked again for Unity 6.7 against the 6000.7.0f1 source, release notes and upgrade guide.
+No Unity Editor was run.
 
 - AI Navigation 2.0.17 (released 2026-11-23) is the latest 2.0 package for Unity 6000.0 and
-  later, per the Unity package registry (https://packages.unity.com/com.unity.ai.navigation).
+  later, per the Unity package registry (https://packages.unity.com/com.unity.ai.navigation),
+  and the version Unity 6000.7.0f1 ships.
   `NavMeshSurface.m_NavMeshData`, `NavMeshLink` properties and `BuildNavMesh` were checked in
   the 2.0.17 package source.
 - `OffMeshLink` deprecation: https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/whats-new.html
-- `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0.1:
-  https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/commands/baking.html
-- Runtime API checked in the Unity C# reference source at tag 6000.3.28f1,
+- `navmesh bake_surfaces` is a stub that always fails in `com.unity.pipeline` 1.0.1 and
+  1.1.0:
+  https://docs.unity3d.com/Packages/com.unity.pipeline@1.1/manual/commands/baking.html
+- Runtime API checked in the Unity C# reference source at tags 6000.3.28f1 and 6000.7.0f1,
   `Modules/AI/` (`NavMesh.CalculateTriangulation`, `CalculatePath`, `SamplePosition`,
   `NavMeshAgent.isOnNavMesh`).
+- Unity 6.7 makes the experimental jobs API `UnityEngine.Experimental.AI` (`NavMeshQuery`,
+  `NavMeshWorld`) obsolete. Its replacement is `Unity.AI.Navigation.LowLevel` (`NavWorld`,
+  `NavQueryBuffer`), with renamed types and no automatic upgrade; wrap version-specific code
+  in `#if UNITY_6000_7_OR_NEWER`. This skill does not use either API. Source:
+  [Upgrade to Unity 6.7](https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides/upgrade-guide-unity67).

@@ -144,7 +144,7 @@
       "name": "unity",
       "source": "./",
       "strict": false,
-      "description": "Unity 6.3 LTS engine skills (C#, Input System, 3D and 2D physics, animation, ScriptableObjects, tilemaps, NavMesh, builds).",
+      "description": "Unity 6.7 LTS and 6.3 LTS engine skills (C#, Input System, 3D and 2D physics, animation, ScriptableObjects, tilemaps, NavMesh, builds).",
       "skills": [
         "./skills/unity/unity-csharp-scripting",
         "./skills/unity/unity-input-system",

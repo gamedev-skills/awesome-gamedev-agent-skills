@@ -1,16 +1,16 @@
 ---
 name: unity-scriptableobjects
 description: >
-  Unity 6.3 LTS data and decoupling with ScriptableObjects: CreateAssetMenu config assets, shared
-  runtime variables, event channels and .asset files made from code. Use for replacing singletons,
-  data-driven items or cards, or values that persist after leaving Play mode. Not for saving
-  progress (`save-systems`) or Godot Resources (`godot-resources`).
+  Unity 6.7 and 6.3 LTS data and decoupling with ScriptableObjects: CreateAssetMenu config
+  assets, shared runtime variables, event channels and .asset files made from code. Use for
+  replacing singletons, data-driven items or cards, or values that persist after leaving Play
+  mode. Not for saving progress (`save-systems`) or Godot Resources (`godot-resources`).
 ---
 
 # Unity ScriptableObject Architecture
 
-Use `ScriptableObject` assets in Unity 6.3 LTS (6000.3) for shared data and for decoupling
-systems: configuration, event channels and registries that live as project assets instead of
+Use `ScriptableObject` assets in Unity 6.7 LTS (6000.7) and 6.3 LTS (6000.3) for shared data
+and for decoupling systems: configuration, event channels and registries that live as project assets instead of
 scene singletons. An SO asset is a YAML file you can read and check without the Editor.
 
 ## When to use
@@ -143,8 +143,9 @@ change is lost on the next reload.
   Editor (not across launches of a build). Keep mutable state in `[NonSerialized]` fields and
   reset it.
 - **The `OnEnable` reset stopped working.** With Reload Domain off (the default for new
-  projects from Unity 6.6), loaded SOs are not recreated on Play, so `OnEnable` does not
-  run. Also reset on `EditorApplication.playModeStateChanged` (pattern 2) or from a static
+  projects from Unity 6.6, and in 6.7 also for projects made with `-createProject` or from a
+  script), loaded SOs are not recreated on Play, so `OnEnable` does not run. Also reset on
+  `EditorApplication.playModeStateChanged` (pattern 2) or from a static
   `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method.
 - **Renaming a field wipes the data in every asset.** Add
   `[UnityEngine.Serialization.FormerlySerializedAs("oldName")]` when you rename.
@@ -174,7 +175,9 @@ change is lost on the next reload.
 
 ## Version notes
 
-Last verified: 2026-11-11, against Unity 6000.3.28f1.
+Last verified: 2026-11-11, against Unity 6000.3.28f1. On 2026-12-16 the Play mode default
+was checked against the Unity 6.6 and 6.7 manuals and the 6000.7.0f1 release notes, and the
+APIs named here against the 6000.7.0f1 C# reference source. No Unity Editor was run.
 
 - Manual: "ScriptableObject" and "Enter Play mode with domain reload disabled"
   (https://docs.unity.com/en-us/engine/6000.3/manual), Scripting API `ScriptableObject`,

@@ -1,4 +1,4 @@
-# Checking a Unity change without clicking (Unity 6.3 LTS)
+# Checking a Unity change without clicking (Unity 6.7 and 6.3 LTS)
 
 Depth for `unity-csharp-scripting`, and the setup the other Unity skills point to. Run the
 cheapest check that proves the change, and report which one ran.
