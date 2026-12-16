@@ -2,13 +2,13 @@
 
 Use the helper for Overdrive, Insane and Ultra, or when the run may outlast this session.
 It counts passes, tracks the deadline and can snapshot a single-file game. It needs
-Python 3.10+ (`python3` where appropriate). Run it from the installed skill folder, or
-give the script's absolute path. `python scripts/game_loop.py --help` covers file checks,
-browser reports and exit codes.
+Python 3.10+ (`python3` where appropriate). Run it from the game's folder and call the
+script by its absolute path; the examples shorten it to `scripts/game_loop.py`.
+`python scripts/game_loop.py --help` covers file checks, browser reports and exit codes.
 
 ## Start
 
-Choose a new folder in persistent local scratch space, outside the game's build, exports
+Choose a new private folder in persistent local scratch space, outside the game's build, exports
 and source control. Its parent must exist. Keep the path in working notes.
 
 ```bash
@@ -21,7 +21,8 @@ no cap. `--passes N` sets a user's explicit limit. For a time limit, give the ti
 
 For a single-file game, add `--artifact "game.html"` to `start`, each `keep`, `discard`
 and `finish`, and `status` on resume. `discard`, `finish` and `status` then refuse a file
-that differs from the best build. For a larger project, put the revision and changed paths
+that differs from the best build. `--artifact` stores only a fingerprint. Without
+`--snapshot`, keep your own copy of the best build so you can restore it. For a larger project, put the revision and changed paths
 in the evidence and use its own backups. For a ZIP delivery, fingerprint the archive and
 play an unpacked copy.
 
@@ -57,10 +58,11 @@ python scripts/game_loop.py discard run-02 --artifact "recovered.html" --change 
 - `status` shows the brief, `passes` used, `remaining`, the best pass (0 is the baseline),
   the next test and the `phase`. Never restore over newer work.
 - `improve` means passes remain. `rethink` follows two discards in a row: pick a different
-  problem or simplify. `review` means the cap or deadline is reached: stop changing the
-  game, check the best build and hand it over. Final checks don't spend a pass.
-- If the user adds passes after the cap, start a new journal in a new folder from the
-  current best build, with `--passes N` and the same `--artifact` and `--snapshot` options.
+  problem or simplify. `review` means the cap or deadline is reached: stop trying new
+  ideas, check the best build and hand it over. Final checks don't spend a pass.
+- If the user adds passes after the cap, or a final check needs a fix, start a new journal
+  in a new folder from the current build, with `--passes N`, `--hours` for any time left
+  and the same `--artifact` and `--snapshot` options.
 - Run `finish` only after observing all five checks on the same delivered build. It closes
   the journal even with passes left. If a check is missing, leave the journal open and say
   which one.

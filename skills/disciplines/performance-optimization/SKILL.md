@@ -49,7 +49,7 @@ anything. Keep what helps the player. The user can describe the symptom in their
    For “keep the look”, capture before and after at play size. Compare the brightest
    accent, the player's outline and the busy moment in motion. Use `game-visuals` to
    find a cheaper treatment if the effect lost its character.
-7. **Set budgets** per subsystem and per asset (Pattern 1) so the fix stays fixed, and add
+7. **Set budgets** per subsystem (Pattern 1) and per asset ([asset budgets](references/profiling-and-budgets.md#7-asset-budgets-prevent-regressions-at-the-source)) so the fix stays fixed, and add
    the frame-time check to CI where the engine allows it (Pattern 3 in Godot).
 8. **Report** the hardware, build, scene, before and after typical frame time and slow
    frames (p95 or p99), the bottleneck and the fix. Say what was measured headless or in
@@ -103,12 +103,13 @@ sample count, then prints a `FRAME` summary. Exit 1 means p95 is over the ms bud
 the script can gate CI. Exit 2 signals a bad argument or scene setup. Treat missing
 output, errors in the log or an early exit as an incomplete run. Match the actual scene
 workload. A menu or idle character can be much cheaper than an active level. On a shared
-or busy machine, compare runs on that one machine only.
+or busy machine, compare runs on that one machine only. In CI, set the budget well above
+the local p95 so it catches big regressions, and re-measure locally when it fails.
 
 This headless test catches changes in script and physics cost. It cannot establish GPU
-time, first-use hitches or real frame pacing. For those, run a rendered build with
-`--disable-vsync --print-fps` and open the Visual Profiler for CPU and GPU ms on the
-same scene. Record any target you couldn't test.
+time, first-use hitches or real frame pacing. For those, run a release export with
+`--disable-vsync --max-fps 0 --print-fps` for frame times, and run the same scene from the
+editor with the Visual Profiler for CPU and GPU ms. Record any target you couldn't test.
 
 ### 4. Object pooling (stop allocating and freeing in hot loops)
 

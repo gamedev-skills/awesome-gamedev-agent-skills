@@ -2,9 +2,10 @@
 name: prototype-fast
 description: >
   Builds a quick throwaway prototype to answer one question, usually "is this mechanic
-  fun?", or scopes a vertical slice for a pitch. Use for "prototype this", "just get
-  something playable", a greybox or whether to keep prototype code. Not for a finished
-  game (game-loop), jam deadlines (game-jam) or level blockouts (level-design).
+  fun?", or scopes a vertical slice for a pitch. Use for "prototype this", a quick
+  playable test of one idea, a greybox or whether to keep prototype code. Not for
+  "make me a game" or a whole game (game-loop), jam deadlines (game-jam) or level
+  blockouts (level-design).
 ---
 
 # Prototype Fast
@@ -28,8 +29,9 @@ validated feature (engine or genre skill).
    that could change the design, the core verb, keep and kill signals and the user's
    timebox. Confirm it with the user unless their request already states the question.
    Two questions means two prototypes. One that tests everything decides nothing.
-2. **Default to throwaway, and contain it.** Build in `prototypes/<idea>/` or a test scene
-   the main game never imports. Hard-code values. One file is fine. Add structure only when
+2. **Default to throwaway, and contain it.** Build in `prototypes/<idea>/` (in Unity,
+   `Assets/Prototypes/<idea>/`) or a test scene the main game never imports. Hard-code
+   values as named constants (step 4). One file is fine. Add structure only when
    the user says the code will grow, and then follow the existing architecture. Prototypes
    that pretend to be production code rot into the shipping codebase.
 3. **Greybox everything but the verb.** Boxes, capsules, the engine's default font, no
@@ -108,7 +110,7 @@ Run these yourself before handing the prototype to the user:
 2. The loop completes: start, perform the verb, succeed or fail, restart. Drive it with a
    scripted input or a short automated run where the engine allows; otherwise play it once.
 3. The debug HUD or trace shows the values named in the brief, and they change as expected.
-4. `git status` (or a search for imports) shows nothing outside `prototypes/<idea>/` changed
+4. `git status` (or a search for imports) shows nothing outside the prototype folder changed
    and the main game does not import it.
 5. `BRIEF.md` has a RESULT line with the evidence: final after the user's playtest, or
    marked provisional with what still needs a player.

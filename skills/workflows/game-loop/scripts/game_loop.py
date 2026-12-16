@@ -234,7 +234,7 @@ def main() -> int:
     for action, help_text in [
         ("start", "record the first playable build in a NEW directory"),
         ("keep", "record an improvement after retesting"),
-        ("discard", "record a failed experiment after restoring and retesting the best build"),
+        ("discard", "record a discarded pass after restoring and retesting the best build"),
         ("status", "show the best pass, next test and remaining budget"),
         ("export", "recover a verified snapshot to a NEW file without spending a pass"),
         ("finish", "record the final replay of the delivered build"),

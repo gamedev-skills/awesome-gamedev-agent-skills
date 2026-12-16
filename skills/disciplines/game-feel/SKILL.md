@@ -33,7 +33,7 @@ offset this skill writes), mixing and ducking (`audio-design`), shader dissolves
 2. **Give each event a tier** (table below) and fire that tier's bundle from one
    `feedback(tier, pos)` call, so the whole game stays proportional. Start with 2-3
    channels and add one at a time until the event reads. A tiny change in pose can do more
-   for a jump than a camera shake. Keep hit-stop and shake for impacts.
+   for a jump than a camera shake. Save hit-stop and strong shake for the medium and large tiers.
 3. **Ease everything that moves.** Overshoot (`back`) for pops, ease-out for settling,
    ease-in only for anticipation. Keep direct control responsive. During a freeze, shake
    decay and UI tweens run on real time. The frozen pose does not.
