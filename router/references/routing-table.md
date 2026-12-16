@@ -103,6 +103,7 @@ part of the work comes up.
 | `roblox-physics` | Roblox assemblies, constraints, collision groups, `Raycast`/`Shapecast` API, ray hits the shooter, unreliable `Touched`, network ownership, replacing BodyMovers |
 | `roblox-studio-workflow` | edit/inspect/test a place or Rojo project, instance placement, tags and Attributes, Studio MCP (`execute_luau`), Server & Clients test, report what was tested. Studio MCP setup or "tools missing" → Roblox's official `roblox-get-started` |
 | `roblox-simulator-economy` | Roblox simulator/tycoon/clicker/idle economy, upgrade cost curve, `baseCost`, buy max, income per second, rebirth pacing, offline earnings, big-number suffixes, "1000K" display bug, unearned currency, paid eggs/crates odds; pairs with `roblox-networking` + `roblox-datastores` |
+| `roblox-teleport-servers` | "TeleportService", `TeleportAsync`, reserved or VIP server, "teleport failed", `TeleportInitFailed`, teleport data, party or follow teleport, lobby to match, `MessagingService`, cross-server announcement, server list, `MemoryStoreService` matchmaking queue, Newbie/Pro servers, show ping, server region; pairs with `roblox-datastores` |
 
 ## Disciplines (`skills/disciplines/`) — cross-engine concepts
 

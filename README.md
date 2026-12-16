@@ -3,7 +3,7 @@
 <a href="#game-loop">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
-    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills. 83 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
   </picture>
 </a>
 
@@ -11,7 +11,7 @@
 
 **Make games with your AI coding agent.** Describe a whole game or just how a jump should
 feel. The [router](#how-the-router-picks-skills) picks what your project needs from
-[82 skills across 12 engines](#catalog): Godot, Unity, Unreal, Bevy, Phaser, three.js,
+[83 skills across 12 engines](#catalog): Godot, Unity, Unreal, Bevy, Phaser, three.js,
 Roblox and more. The skills work in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI
 and [other agents](#agent-compatibility).
 
@@ -35,7 +35,7 @@ Created and maintained by [Abhishek Barali](https://github.com/AbhishekBarali).
 [![skills.sh installs](https://skills.sh/b/gamedev-skills/awesome-gamedev-agent-skills)](https://skills.sh/gamedev-skills/awesome-gamedev-agent-skills)
 [![Engines checked](https://img.shields.io/badge/engines%20checked-2026--12--14-brightgreen)](docs/VERSION-SUPPORT.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-82%20%2B%20router-brightgreen)](skills/)
+[![Skills](https://img.shields.io/badge/skills-83%20%2B%20router-brightgreen)](skills/)
 [![Format](https://img.shields.io/badge/format-Agent%20Skills-informational)](docs/SKILL-FORMAT.md)
 [![Last commit](https://img.shields.io/github/last-commit/gamedev-skills/awesome-gamedev-agent-skills)](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/commits/main)
 [![Sponsor](https://img.shields.io/badge/sponsor-this%20project-ea4aaa)](#sponsors)
@@ -219,7 +219,7 @@ errors. Checkpoint tests verify that a resumed session can recover a working bui
 
 ## Catalog
 
-82 skills across 9 categories — each links to its `SKILL.md` below.
+83 skills across 9 categories — each links to its `SKILL.md` below.
 
 ### Engines
 
@@ -287,7 +287,7 @@ errors. Checkpoint tests verify that a resumed session can recover a working bui
 | [`threejs-gltf-loading`](skills/web-engines/threejs-gltf-loading/SKILL.md) | glTF/GLB loading with DRACO, Meshopt and KTX2, `AnimationMixer` cross-fades, `SkeletonUtils` clones |
 | [`threejs-materials-lighting`](skills/web-engines/threejs-materials-lighting/SKILL.md) | Standard, physical and unlit materials, lights, shadows, HDR environments, tone mapping |
 
-#### Other engines — 12 ([`skills/other-engines/`](skills/other-engines/)) · Bevy · pygame · LÖVE · Defold · Roblox
+#### Other engines — 13 ([`skills/other-engines/`](skills/other-engines/)) · Bevy · pygame · LÖVE · Defold · Roblox
 
 | Skill | Scope |
 |-------|-------|
@@ -303,6 +303,7 @@ errors. Checkpoint tests verify that a resumed session can recover a working bui
 | [`roblox-physics`](skills/other-engines/roblox-physics/SKILL.md) | Assemblies, constraints, collision groups, `Raycast`/`Shapecast`, network ownership |
 | [`roblox-studio-workflow`](skills/other-engines/roblox-studio-workflow/SKILL.md) | Safe edits to an existing place or Rojo project, proven with the right test mode or Studio MCP |
 | [`roblox-simulator-economy`](skills/other-engines/roblox-simulator-economy/SKILL.md) | Simulator/tycoon/idle economy: cost curves, income per second, rebirth pacing, big numbers, paid-egg odds (Lune 0.11.2 calculator) |
+| [`roblox-teleport-servers`](skills/other-engines/roblox-teleport-servers/SKILL.md) | `TeleportAsync`, reserved servers, teleport retries, `MessagingService`, `MemoryStoreService` matchmaking, ping and region limits |
 
 ### Disciplines — 16 ([`skills/disciplines/`](skills/disciplines/))
 
@@ -401,7 +402,7 @@ func _physics_process(delta: float) -> void:
 ## Repository layout
 
 ```
-skills/        82 specialized skills, grouped by engine / discipline / genre / workflow
+skills/        83 specialized skills, grouped by engine / discipline / genre / workflow
 router/        the master router skill (+ references/)
 docs/          authoring standard, installation, compatibility
 templates/     SKILL.md template

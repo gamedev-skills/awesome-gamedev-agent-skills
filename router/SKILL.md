@@ -91,6 +91,7 @@ remaining problem. A list of companions in a genre guide is a set of options.
 | Roguelike deckbuilder | `card-game` | `procedural-gen` for the map |
 | Inventory | `rpg` for equipment and stats, `survival-crafting` for gathering and recipes | `save-systems` for persistence |
 | Roblox tycoon progression | `roblox-simulator-economy` | `roblox-networking` for server authority, `roblox-datastores` for saves |
+| Roblox teleports, reserved servers, cross-server messages, matchmaking, ping or region | `roblox-teleport-servers` | `roblox-datastores` for data that moves with the player, `roblox-networking` for remotes inside one server |
 | 2D game in Go | `game-loop` for a whole game, `ebitengine-game` for engine work | The relevant reference, such as input or tilemaps |
 | Defold movement or build | `defold-core` | `input-systems` for bindings across devices |
 

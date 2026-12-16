@@ -3,6 +3,14 @@
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `roblox-teleport-servers`: Roblox teleports, reserved servers, teleport failure handling,
+  cross-server messaging, memory store matchmaking, and the platform limits on ping and region.
+  83 skills in total.
+
 ## [3.0.1] — One project download
 
 ### Changed

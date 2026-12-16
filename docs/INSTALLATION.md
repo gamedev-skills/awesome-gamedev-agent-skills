@@ -10,7 +10,7 @@ Node.js 22.20 or later.
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
-The installer detects your coding agents and adds **82 skills and the router** to
+The installer detects your coding agents and adds **83 skills and the router** to
 this project. Omit `-y` to choose individual skills or review updates before
 replacing matching files.
 
