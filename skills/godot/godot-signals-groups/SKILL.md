@@ -175,8 +175,8 @@ state it should change.
 
 ## Version notes
 
-Last verified: 2026-12-16 against Godot 4.8-stable: its GDScript snippets compile on a 4.8
-headless binary given the names your project supplies, the timeout helper included, and the
+Last verified: 2026-12-16 against Godot 4.8-stable: its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, the timeout helper included, and the
 messages below match the 4.8 source.
 
 - Variadic rest parameters (`..._args`), used by the reference's timeout helper, exist

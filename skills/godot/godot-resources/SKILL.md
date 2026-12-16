@@ -163,8 +163,8 @@ func _initialize() -> void:
 `class_name` resources, use `ProjectSettings.get_global_class_list()` and check the script path.
 
 Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
-reference and source, and its GDScript snippets compile on a 4.8 headless binary given the
-names your project supplies (API cheat sheets were checked name by name against the 4.8 class
+reference and source, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class
 reference).
 
 - `Resource.duplicate_deep()` and `DEEP_DUPLICATE_ALL` exist since 4.5.

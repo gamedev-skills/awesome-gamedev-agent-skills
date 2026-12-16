@@ -219,7 +219,9 @@ try {
   turns on `roundPixels`, which defaults to `false` in Phaser 4.
 - **Black screen with no error** → no scene started, or the canvas has no size. Run
   `game.scene.dump()` in the console to list scene states.
-- **`Cannot access 'BootScene' before initialization` in a one-file game** → the config's
+- **`Cannot access 'BootScene' before initialization` in a one-file game** (Firefox: `can't
+  access lexical declaration 'BootScene' before initialization`; Safari: `Cannot access
+  uninitialized variable.`) → the config's
   `scene: [...]` lists classes declared further down, and `class` declarations are not
   hoisted. Put the scene classes above the config, or build the config after them.
 - **Two canvases after hot reload or a React/Vue remount** → a second `new Phaser.Game` ran

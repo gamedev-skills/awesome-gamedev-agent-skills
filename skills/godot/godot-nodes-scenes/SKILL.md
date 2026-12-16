@@ -168,8 +168,8 @@ func go_to_level_2() -> void:
 ## Version notes
 
 Last verified: 2026-12-16 on Godot 4.8-stable, the current stable release: the instancing
-example passes the repo's headless test, its GDScript snippets compile on a 4.8 headless
-binary given the names your project supplies, and the notes below match the 4.8 class
+example passes the repo's headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, and the notes below match the 4.8 class
 reference and CLI.
 
 - `SceneTree.scene_changed` exists since 4.5; `change_scene_to_node()` since 4.6.

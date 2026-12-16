@@ -144,8 +144,8 @@ no collector activity, investigate other causes with `performance-optimization`.
   Reload Scene only). Statics and static event subscribers then carry over between runs,
   which a build never does. Reset them in a
   `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method,
-  or mark them `[AutoStaticsCleanup]` (namespace `Unity.Scripting.LifecycleManagement`, 6.6+;
-  the class must be `partial`). Existing projects keep their old setting when upgraded.
+  or mark them `[AutoStaticsCleanup]` (namespace `Unity.Scripting.LifecycleManagement`, 6.5+;
+  the class and any class it is nested in must be `partial`, with no static constructor). Existing projects keep their old setting when upgraded.
 - **Repeated `GetComponent` in hot paths.** Cache stable references in `Awake`, and profile
   before treating an occasional lookup as the bottleneck.
 - **The first `Update` can run in the same frame as `Start`.** Guard fields that other objects

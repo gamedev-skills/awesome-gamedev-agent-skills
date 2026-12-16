@@ -148,7 +148,7 @@ game window focused before changing controller code.
 
 Last verified: 2026-12-16 on Godot 4.8-stable: the controller patterns and
 `assets/test_character_controller.gd` pass the repo's headless tests, its GDScript snippets
-compile on a 4.8 headless binary given the names your project supplies, and the notes below
+were compile-checked on a 4.8 headless binary, with errors only for names your project supplies, and the notes below
 match the 4.8 class reference.
 
 - `CollisionShape2D`/`CollisionPolygon2D.one_way_collision_direction` is new in 4.7 (default

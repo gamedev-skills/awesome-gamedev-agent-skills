@@ -143,7 +143,7 @@ through the methods on `AnimationNodeBlendSpace2D` when upgrading a custom edito
 
 Last verified: 2026-12-16 on Godot 4.8-stable: the blend-space pattern and
 `assets/test_animation_states.gd` pass the repo's headless tests, its GDScript snippets
-compile on a 4.8 headless binary given the names your project supplies (API cheat sheets were
+were compile-checked on a 4.8 headless binary, with errors only for names your project supplies (API cheat sheets were
 checked name by name against the 4.8 class reference), and the notes below match the 4.8 class
 reference.
 

@@ -127,7 +127,7 @@ local changes to a matching template.
 Last verified: 2026-12-16 with the Godot 4.8-stable CLI: a headless pack export of a test
 project ran with `--main-pack`; with no templates installed, a release export exited 1 with
 "No export template found"; the flags used are in the 4.8 `--help`; and the GDScript snippets
-compile on 4.8 given the names your project supplies.
+were compile-checked on 4.8, with errors only for names your project supplies.
 
 - Web *Thread Support* is off by default since 4.3; web exports always use Compatibility.
 - 4.7 adds per-platform template downloads. Confidential export options have lived in

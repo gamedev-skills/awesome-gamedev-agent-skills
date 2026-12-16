@@ -193,8 +193,8 @@ assertion.
 ## Version notes
 
 Last verified: 2026-12-16 against Godot 4.8-stable: the settings and notes below match the 4.8
-class reference, and its GDScript snippets compile on a 4.8 headless binary given the names
-your project supplies (API cheat sheets were checked name by name against the 4.8 class
+class reference, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class
 reference).
 
 - Jolt Physics is the default 3D engine for projects created in 4.6 or later; older

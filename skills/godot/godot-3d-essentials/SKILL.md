@@ -145,8 +145,8 @@ with SSAO or ambient occlusion maps look, so match the setting before comparing 
 project with a new one.
 
 Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_3d_scene.gd` passes the repo's
-headless test, its GDScript snippets compile on a 4.8 headless binary given the names your
-project supplies, the notes below match the 4.8 class reference and renderer source, and the
+headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, the notes below match the 4.8 class reference and renderer source, and the
 step 7 `xvfb-run ... --write-movie` command wrote PNG frames.
 
 - `AreaLight3D` and the dedicated MeshLibrary editor are new in 4.7.

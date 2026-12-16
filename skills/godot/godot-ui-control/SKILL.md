@@ -62,8 +62,12 @@ such as restoring focus after closing settings, see `game-ui-ux`.
    - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>` if you edited
      `.tscn`/`.tres` files (themes, StyleBoxes, fonts).
    - For a picture, on a machine with a GPU (not `--headless`), capture frames and look
-     at them: `godot --path . --resolution 2560x1080 --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
-     writes numbered PNGs next to that path. Repeat at 1280x720.
+     at them. Movie Maker takes the frame size from Window Width/Height Override, not
+     `--resolution`, and crops any other window shape to fit. Put the size in an
+     `override.cfg` next to `project.godot` (`[display]`,
+     `window/size/window_width_override=2560`, `window/size/window_height_override=1080`),
+     run `godot --path . --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
+     (it writes numbered PNGs next to that path), repeat at 1280x720, then delete `override.cfg`.
    - Exercise focus in Play mode using `ui_down`, `ui_right` and `ui_accept` as
      applicable. Open and dismiss a modal, then check `gui_get_focus_owner()` on
      the viewport. Recorded actions test menu behavior. Report any untested hardware.
@@ -192,19 +196,22 @@ Alt+Enter now maps to `ui_toggle_fullscreen`. Remove duplicate fullscreen handle
 disable `display/window/size/enable_toggle_fullscreen_shortcut` if you need your own.
 
 Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
-reference, `main.cpp` and `--help`, and its GDScript snippets compile on a 4.8 headless binary
-given the names your project supplies (API cheat sheets were checked name by name against the
+reference, `main.cpp` and `--help`, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the
 4.8 class reference).
 
 - `Control.offset_transform_*` and the `VirtualJoystick` node are new in 4.7.
 - Default base size is 1152x648 and default stretch mode is `disabled`, aspect `keep`.
-- `--write-movie` with a `.png` path writes an image sequence (`menu00000000.png`, ...);
-  `--resolution` requests the window size, which the display can limit. On 4.8 under Xvfb
-  the frames stayed at the 1152x648 base size, while Display > Window > Size > Window
-  Width/Height Override set them. Use the overrides when the capture size must be exact.
+- `--write-movie` with a `.png` path writes an image sequence (`menu00000000.png`, ...). The
+  frame size is the base size, replaced by Window Width/Height Override unless stretch mode
+  is `viewport`. `--resolution` only sizes the window, and Movie Maker crops and scales a
+  window of another shape to the frame size (`main.cpp`, `movie_writer.cpp`). On 4.8,
+  `--resolution 2560x1080` gave 1152x648 frames with the right edge cropped off, and an
+  `override.cfg` with the overrides gave 2560x1080 frames.
 
 Sources: [Control @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Control.xml),
 [ProjectSettings @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/ProjectSettings.xml),
 [main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp),
+[movie_writer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/movie_writer/movie_writer.cpp),
 [Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html),
 [Godot 4.7 release](https://godotengine.org/releases/4.7).
