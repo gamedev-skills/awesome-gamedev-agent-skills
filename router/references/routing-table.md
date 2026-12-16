@@ -44,7 +44,7 @@ part of the work comes up.
 | `godot-csharp` | "Godot C#", "GodotSharp", `[Export]`/`[Signal]`, porting GDScript to C#; `*.cs` + `*.csproj` in a Godot project |
 | `godot-gdscript-headless-testing` | "headless test", Godot tests in CI, GitHub Actions for `.gd` tests, `godot --headless --script`, run exits 0 despite `SCRIPT ERROR` |
 
-### Unity (`skills/unity/`, target Unity 6.3 LTS / 6000.3)
+### Unity (`skills/unity/`, target Unity 6.7 LTS / 6000.7 for new projects, 6.3 LTS / 6000.3 for existing ones)
 
 | Skill | Pick it when |
 |-------|--------------|

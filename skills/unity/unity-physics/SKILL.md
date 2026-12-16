@@ -1,7 +1,7 @@
 ---
 name: unity-physics
 description: >
-  Unity 6.3 LTS dynamic bodies in 3D and 2D. Use when an enemy or object falls
+  Unity 6.7 and 6.3 LTS dynamic bodies in 3D and 2D. Use when an enemy or object falls
   through the floor, OnTriggerEnter never fires or a ground ray hits the player,
   and for Rigidbody and Rigidbody2D forces, linearVelocity, the layer collision
   matrix and raycasts. For a TilemapCollider2D problem start with `unity-tilemap-2d`.

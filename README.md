@@ -19,7 +19,7 @@ and [other agents](#agent-compatibility).
 choose an engine, build a playable game and refine it through playtests. In an
 existing project, it keeps your engine and version.
 
-Run this in your project folder or give it to your coding agent.
+Run this in your project folder.
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
@@ -127,7 +127,7 @@ game) in Claude Code or Cursor, or `$router` in Codex.
 
 The first idea gives [Game Loop](#game-loop) room to experiment. For the second,
 the agent can use [game feel](skills/disciplines/game-feel/SKILL.md) and your
-engine’s movement tools to adjust the landing without changing the ascent.
+engine’s movement tools to adjust the landing without changing the way up.
 
 [Installation guide](docs/INSTALLATION.md) · [Supported agents](docs/COMPATIBILITY.md)
 
