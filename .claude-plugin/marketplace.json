@@ -2,13 +2,13 @@
   "name": "awesome-gamedev-agent-skills",
   "owner": { "name": "gamedev-skills" },
   "metadata": {
-    "description": "Make your first game with Game Loop or improve an existing project with skills for 12 engines, game design and publishing."
+    "description": "Make your first game with Game Loop or improve an existing project with skills for 13 engines, game design and publishing."
   },
   "plugins": [
     {
       "name": "gamedev",
       "source": "./",
-      "description": "Everything: the master router plus all 82 game-dev skills across every engine, discipline, genre, and workflow.",
+      "description": "Everything: the master router plus all 83 game-dev skills across every engine, discipline, genre, and workflow.",
       "strict": false,
       "skills": [
         "./router",
@@ -55,6 +55,7 @@
         "./skills/other-engines/pygame-core",
         "./skills/other-engines/love2d-core",
         "./skills/other-engines/defold-core",
+        "./skills/other-engines/pico8-core",
         "./skills/other-engines/roblox-luau",
         "./skills/other-engines/roblox-datastores",
         "./skills/other-engines/roblox-ui",
@@ -199,12 +200,13 @@
       "name": "other-engines",
       "source": "./",
       "strict": false,
-      "description": "Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2, and Roblox skills (Luau, DataStores, UI, networking, characters, physics, Studio, simulator economy).",
+      "description": "Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2, PICO-8 0.2.7, and Roblox skills (Luau, DataStores, UI, networking, characters, physics, Studio, simulator economy).",
       "skills": [
         "./skills/other-engines/bevy-ecs",
         "./skills/other-engines/pygame-core",
         "./skills/other-engines/love2d-core",
         "./skills/other-engines/defold-core",
+        "./skills/other-engines/pico8-core",
         "./skills/other-engines/roblox-luau",
         "./skills/other-engines/roblox-datastores",
         "./skills/other-engines/roblox-ui",
