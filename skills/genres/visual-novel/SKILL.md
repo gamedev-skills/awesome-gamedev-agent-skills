@@ -54,6 +54,34 @@ widgets (`godot-ui-control`, `game-ui-ux`).
    - any engine: save at a choice, quit, load, and confirm the same line and choices appear;
      enable skip on a fresh profile and confirm it stops at the first unseen line.
 
+## Pixi'VN with Ink
+
+Pixi'VN is a JavaScript/TypeScript visual novel engine. Start with the Ink visual novel
+template from `npm create pixi-vn@latest`. Write scenes, choices, and route flags in Ink,
+and use TypeScript for game logic and UI. The integration converts Ink into PixiVN JSON,
+which Pixi'VN executes.
+
+1. Run the template's Vite dev server and check its terminal diagnostics after editing Ink.
+2. Request `GET /__pixi-vn-ink/branch-map` from that server to list compiled Ink labels and
+   possible transitions. Use the map to plan which branches to play and which endings to expect.
+3. With the game's development testing bridge enabled, use `Game.testing` to inspect dialogue
+   and choices, advance the story, and select each route. Confirm the intended endings in the
+   running game. Conditional paths depend on game state, and transitions initiated by TypeScript
+   need to be exercised at runtime.
+4. Save at a choice, reopen the game, load, and compare the dialogue and available options.
+   Pixi'VN exposes `Game.exportGameState()` and `Game.restoreGameState()`. The template provides
+   save slots, quick save, and autosave on page close.
+
+The template includes rollback, a dialogue backlog, Markdown typewriter text, and auto-forward.
+Pending text occupies its layout space during the reveal, and the auto timer starts after the
+typewriter completion callback. Its configured delay after the reveal is fixed. Skip defaults to
+completed labels, so a partially read scene remains outside skip. For labels with comparable
+step fingerprints, edits can invalidate an earlier completion. For line-level skip and galleries
+shared across save slots, track progress at the profile level.
+
+See [Pixi'VN](https://pixi-vn.com/), [Ink integration](https://github.com/DRincs-Productions/pixi-vn-ink),
+and the [Game.testing guide](https://github.com/DRincs-Productions/pixi-vn/blob/main/skills/testing/SKILL.md).
+
 ## Reader systems
 
 | System | Default | Notes |
