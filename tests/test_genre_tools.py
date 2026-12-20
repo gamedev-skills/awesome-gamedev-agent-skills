@@ -133,6 +133,23 @@ class TdCurveCheckTests(unittest.TestCase):
         self.assertAlmostEqual(wave["burst_dps"], 6.0, places=6)
         self.assertAlmostEqual(wave["sustained_dps"], (100 + 120) / (5 + 4 - 2 + 10), places=6)
 
+    def test_slow_group_before_fast_group_sets_wave_window(self):
+        # Tank spawns at t=0 and exits at t=20s; 4 runners spawn at t=0..1.5s and exit by t=3.5s.
+        # The wave stays in the kill zone for 20s, so sustained need is (200 + 80) / 20 = 14 DPS.
+        spec = {"start_gold": 200, "tower": {"cost": 100, "dps": 10}, "kill_zone": 10,
+                "efficiency": 1.0,
+                "waves": [{"groups": [{"hp": 200, "count": 1, "speed": 0.5, "spacing": 0,
+                                       "bounty": 10},
+                                      {"hp": 20, "count": 4, "speed": 5, "spacing": 0.5,
+                                       "bounty": 5}],
+                           "clear_bonus": 0}]}
+        result = self.check(spec, "--json")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        data = json.loads(result.stdout)
+        wave = data["waves"][0]
+        self.assertAlmostEqual(wave["sustained_dps"], 14.0, places=6)
+        self.assertEqual(wave["verdict"], "ok")
+
     def test_invalid_specs_exit_2(self):
         self.assertEqual(self.check({"tower": {"cost": 100}}).returncode, 2)
         self.assertEqual(self.check(td_spec(1.1) | {"efficiency": 2}).returncode, 2)
