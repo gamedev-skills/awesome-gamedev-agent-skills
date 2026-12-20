@@ -5,11 +5,17 @@ and releases use [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-20 — Skills start on their own
+
 ### Changed
 
-- **Skills start on their own more often.** The README and install guide give one line to add
-  to your project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md`) so the agent opens the router
-  first, plus a prompt that installs the library and adds the line for you.
+- **Skills start on their own more often.** The README, install guide and every install page
+  on the site give one line to add to your project's `AGENTS.md` (or `CLAUDE.md` /
+  `GEMINI.md`) so the agent opens the router first, plus a prompt that installs the library
+  and adds the line for you. `llms.txt` includes it too.
+- **Game Loop resumes from a new chat.** It leaves the journal's location in the game's folder
+  (kept out of Git and the project download), so "carry on with my game" finds it and keeps
+  the original budget. Every hand-over ends with a line that resumes the run from any chat.
 - The router lists every skill by name again, for apps that hide or cut skill descriptions,
   and tells the user which skill it is using.
 - Unity 6.7 LTS is the baseline for new Unity projects; 6.3 LTS stays supported for existing
@@ -17,7 +23,14 @@ and releases use [semantic versioning](https://semver.org/).
 - Game Loop reports passes used at hand-over and its journal guide is shorter.
   `prototype-fast`, `game-feel` and `performance-optimization` get their concrete checks back.
 - Clearer README and site text, a 3.0 share image for the site, and documented Codex plugin
-  installs.
+  installs. The install docs note Cursor's new name, Grok Build, and how its terminal app
+  installs skills (`-a grok`).
+
+### Fixed
+
+- `godot-multiplayer` keeps health and score on a synchronizer the server owns. Before, the
+  patterns let each player's own client send them, so server damage could stay hidden and a
+  client could set its own health. A two-instance test now checks both directions.
 
 ## [3.0.1] - 2026-12-14 — One project download
 
@@ -226,7 +239,8 @@ First stable release: 62 skills and a master router.
 - `router/SKILL.md`, which detects the engine and task and loads only the skills needed.
 - The authoring standard, the skill template and `scripts/validate-skills.py`.
 
-[Unreleased]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v1.1.0...v2.0.0
