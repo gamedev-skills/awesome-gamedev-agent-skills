@@ -71,12 +71,12 @@ Open-source game development skills for AI coding agents. Created and maintained
      linking to the sponsor email. When standard sponsors sign, they go in a two-per-row table of
      960x480 PNGs shown at width 380. All banners live in docs/assets/sponsors/. -->
 <p align="center">
-  <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">
+  <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;utm_content=banner_h&amp;ref=agds-sponsor">
     <img src="docs/assets/sponsors/mable.png" width="820"
-         alt="Made a game? Publish on Mable and get players. Mable MCP: assets, publishing, players and analytics.">
+         alt="Your AI codes it. Mable makes it look like this. 3D characters, animation, sound and music in one MCP. 500 free credits a week.">
   </a>
   <br>
-  <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">Mable</a></sub>
+  <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;utm_content=banner_h&amp;ref=agds-sponsor">Mable</a></sub>
 </p>
 
 <p align="center">
