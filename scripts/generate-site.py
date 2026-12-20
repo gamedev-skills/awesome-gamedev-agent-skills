@@ -45,6 +45,14 @@ SKILLS_ADD = f"npx skills add {REPO_SLUG}"
 INSTALL_CMD = f"{SKILLS_ADD} -y"
 PLUGIN_MARKETPLACE = "awesome-gamedev-agent-skills"
 SITE_NAME = "awesome-gamedev-agent-skills"
+# The line users add to their instruction file so the agent opens the router first, and the
+# README "Quick start" sentence that introduces it. Both match README.md word for word.
+ROUTER_LINE = "For any game-development task, load the `router` skill first and follow the skill it points to."
+ROUTER_STEP = (
+    "Then add this line to your project's `AGENTS.md` so your agent picks the right skill "
+    "without being told. Claude Code reads `CLAUDE.md` instead when the project has one, and "
+    "Gemini CLI reads `GEMINI.md`."
+)
 
 MAX_META_DESCRIPTION = 155
 OUTPUT_MARKER = ".gamedev-skills-site"
@@ -151,7 +159,7 @@ ROUTE_EXAMPLES: list[dict] = [
 # Agent slug -> (display name, skills directory, note)
 AGENTS: dict[str, tuple[str, str, str]] = {
     "claude-code": ("Claude Code", ".claude/skills/", "Also installable as a Claude Code plugin marketplace."),
-    "cursor": ("Cursor", ".cursor/skills/", "Cursor also reads the shared .agents/skills/ path."),
+    "cursor": ("Cursor (Grok Build)", ".cursor/skills/", "Cursor also reads the shared .agents/skills/ path."),
     "kiro": ("Kiro", ".kiro/skills/", "Kiro ignores the optional allowed-tools field; the skills here do not use it."),
     "codex": ("OpenAI Codex", ".agents/skills/", "Shared path used by several agents."),
     "gemini-cli": ("Gemini CLI", ".agents/skills/", "Shared path used by several agents."),
@@ -159,6 +167,20 @@ AGENTS: dict[str, tuple[str, str, str]] = {
     "windsurf": ("Windsurf / Devin Desktop", ".devin/skills/", "Also reads .agents/skills/ and the legacy .windsurf/skills/."),
     "cline": ("Cline", ".cline/skills/", "Skills are enabled by default when discovered. The skills CLI writes Cline installs to .agents/skills/; if they do not show, copy them into .cline/skills/."),
     "omp": ("Oh My Pi", ".omp/skills/", "Also reads the shared .agents/skills/ path; user-global skills live in ~/.omp/agent/skills/."),
+}
+
+# Agent slug -> (sentence, file label) for the router line where the file isn't simply AGENTS.md.
+ROUTER_FILES: dict[str, tuple[str, str]] = {
+    "claude-code": (
+        "Then add this line to your project's `AGENTS.md` so Claude Code picks the right skill "
+        "without being told. Claude Code reads `CLAUDE.md` instead when the project has one.",
+        "AGENTS.md or CLAUDE.md",
+    ),
+    "gemini-cli": (
+        "Then add this line to your project's `GEMINI.md` so Gemini CLI picks the right skill "
+        "without being told.",
+        "GEMINI.md",
+    ),
 }
 
 # Agent marks shown in the hero (Simple Icons, CC0): (agent slug, logo file, label).
@@ -563,6 +585,22 @@ def cmd_block(lines: list[str], label: str = "Shell") -> str:
     block = unbreakable_slug(markdown.code_block(code, "bash"))
     return block.replace('<figure class="code">', '<figure class="code cmd">', 1).replace(
         "<span>Shell</span>", f"<span>{esc(label)}</span>", 1)
+
+
+def router_step(slug: str = "", display: str = "") -> str:
+    """The router line under an install box, naming the instruction file the agent reads."""
+    if slug in ROUTER_FILES:
+        sentence, file_label = ROUTER_FILES[slug]
+    elif display:
+        sentence = ROUTER_STEP.split(" so ", 1)[0] + f" so {display} picks the right skill without being told."
+        file_label = "AGENTS.md"
+    else:
+        sentence, file_label = ROUTER_STEP, "AGENTS.md"
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(sentence))
+    block = markdown.code_block(ROUTER_LINE, "text").replace(
+        '<figure class="code">', '<figure class="code cmd">', 1).replace(
+        "<span>Text</span>", f"<span>{esc(file_label)}</span>", 1)
+    return f'<div class="router-step"><p>{text}</p>{block}</div>'
 
 
 def breadcrumb(items: list[tuple[str, str]]) -> str:
@@ -1433,6 +1471,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 <h1>Install</h1>
 <p class="lead">Install {total} game development skills and the router in your project.</p>
 {install_box()}
+{router_step()}
 <p class="next">Requires Node.js 22.20+. <a href="{base_url}/downloads/gamedev-skills.zip" download>Download the project ZIP</a> to start without a terminal. Unzip it and open <b>My Game</b> in your coding agent.</p>
 <details class="options"><summary>Options {icon("chev", "ico chev")}</summary>
 <dl>
@@ -1477,6 +1516,13 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
                 "Raise it with the <code>skillListingBudgetFraction</code> setting (for example "
                 "<code>0.02</code>), or install the router plus your engine's bundle instead of everything.</p>\n"
             )
+        if slug == "cursor":
+            note_html += (
+                "<p>Grok Build's terminal app reads <code>.grok/skills/</code> or <code>.claude/skills/</code> "
+                "but not the project's <code>.agents/skills/</code>, so terminal users install with "
+                "<code>-a grok</code>:</p>\n"
+                f"{cmd_block([f'{SKILLS_ADD} -a grok -y'], 'Grok Build terminal')}\n"
+            )
         groups = "".join(
             f'<a class="card group" href="../../{slug2}/" style="--k:var(--k-{CATEGORY_META[slug2][1]})">'
             f'<span class="tag"><i></i>{skill_count(len(site.by_cat.get(slug2, [])))}</span>'
@@ -1492,6 +1538,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 <h1>Game dev skills for {esc(display)}</h1>
 <p class="lead">Add {total} game dev skills and the router to your project. {esc(display)} can then pick the ones each request needs.</p>
 {install_box()}
+{router_step(slug, display)}
 </div>
 </section>
 <section class="section install-body">
@@ -1553,6 +1600,8 @@ def build_text_index(out: Path, site: Site) -> None:
     lines = [
         "# Game development agent skills", "",
         f"> {len(site.skills)} open-source skills for making, testing and improving games with AI.", "",
+        f"Run `{INSTALL_CMD}` in your project folder. {ROUTER_STEP}", "",
+        "```text", ROUTER_LINE, "```", "",
         "## Getting started", "",
     ]
     for name in ("game-loop", "game-visuals", "web-game-playtest"):

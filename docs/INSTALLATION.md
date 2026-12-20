@@ -34,7 +34,7 @@ installer doesn't write it, so add it yourself or ask your agent to.
 | Agent | Put the line in |
 |---|---|
 | Claude Code | `CLAUDE.md` if the project has one, since Claude Code then ignores `AGENTS.md`. Otherwise `AGENTS.md` (Claude Code 2.1.277 or later). |
-| Codex, Cursor, GitHub Copilot | `AGENTS.md` |
+| Codex, Cursor (Grok Build), GitHub Copilot | `AGENTS.md` |
 | Gemini CLI | `GEMINI.md`, or list `AGENTS.md` in the `context.fileName` setting |
 
 If a skill still doesn't start, name it: `/router` or `/game-loop` in Claude Code and
@@ -315,7 +315,7 @@ the universal CLI (`npx skills add gamedev-skills/awesome-gamedev-agent-skills -
 `devin` (writes `.devin/skills/`, which Devin Desktop prefers) or `cline`). To place files by hand:
 
 ```bash
-# Cursor — project; use ~/.cursor/skills for global. Cursor also reads .agents/skills and .claude/skills
+# Cursor (Grok Build) — project; use ~/.cursor/skills for global. Cursor also reads .agents/skills and .claude/skills
 mkdir -p .cursor/skills && cp -R skills/godot/godot-tilemap .cursor/skills/
 
 # Windsurf / Devin Desktop — .devin/skills is preferred; .agents/skills and the legacy
@@ -329,6 +329,13 @@ mkdir -p .cline/skills && cp -R skills/godot/godot-tilemap .cline/skills/
 Copy `router` into the same directory so the agent can route requests. Cursor, Cline and Devin
 Desktop also accept `/skill-name` to force a skill. The per-agent paths are in
 [`COMPATIBILITY.md`](COMPATIBILITY.md).
+
+Cursor is now named Grok Build. Its terminal app reads `.grok/skills/` or `.claude/skills/` but
+not the project's `.agents/skills/`, so terminal users install with `-a grok`:
+
+```bash
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -a grok -y
+```
 
 ## GitHub Copilot
 

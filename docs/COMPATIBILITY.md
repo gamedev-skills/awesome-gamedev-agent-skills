@@ -38,7 +38,7 @@ For any game-development task, load the `router` skill first and follow the skil
 |---|---|---|
 | Claude Code | `CLAUDE.md` if the project has one, since Claude Code then ignores `AGENTS.md`. Otherwise `AGENTS.md` (2.1.277 or later) | [memory docs](https://code.claude.com/docs/en/memory#agents-md) |
 | Codex | `AGENTS.md` | [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) |
-| Cursor | `AGENTS.md` | [rules docs](https://cursor.com/docs/rules) |
+| Cursor (Grok Build) | `AGENTS.md` | [rules docs](https://docs.grok.com/build/agents-window/rules) |
 | GitHub Copilot | `AGENTS.md` | [repository instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) |
 | Gemini CLI | `GEMINI.md`, or `AGENTS.md` once it is listed in `context.fileName` | [GEMINI.md docs](https://geminicli.com/docs/cli/gemini-md/) |
 
@@ -99,7 +99,7 @@ own skills documentation.
 |-------|--------------------------|-----------------|------|
 | **Claude Code** | `.claude/skills/` | auto by description · `/skill-name` · `/skills` menu | [docs](https://code.claude.com/docs/en/skills) |
 | **Claude** (claude.ai) | upload the skill as a `.zip` | auto in chat | [docs](https://claude.com/docs/skills/how-to) |
-| **Cursor** | `.agents/skills/` or `.cursor/skills/` (also reads `.claude/skills/`, `.codex/skills/`) | auto by description · `/skill-name` | [docs](https://cursor.com/docs/skills) |
+| **Cursor** (Grok Build) | `.agents/skills/` or `.cursor/skills/` (also reads `.claude/skills/`, `.codex/skills/`) | auto by description · `/skill-name` | [docs](https://docs.grok.com/build/agents-window/skills) |
 | **Windsurf / Devin Desktop** (Devin Local agent) | `.devin/skills/` (preferred); also `.agents/skills/` and the legacy `.windsurf/skills/` | auto by description · `/skill-name` | [docs](https://docs.devin.ai/desktop/devin-local/customizations) |
 | **Cline** | `.cline/skills/` (also `.clinerules/skills/`, `.claude/skills/`) | auto by description · `/skill-name` | [docs](https://docs.cline.bot/customization/skills) |
 | **OpenAI Codex** | `.agents/skills/` | `$skill` · `/skills` · implicit by name (CLI 0.176+ hides descriptions) | [docs](https://learn.chatgpt.com/docs/build-skills) |
@@ -120,6 +120,11 @@ path Cline's skills page does not list, so if Cline does not show the skills, co
 > **Kiro note.** The default Kiro agent auto-loads skills from `.kiro/skills/` and
 > `~/.kiro/skills/` with no extra setup. A **custom** agent must opt in via its `resources`, e.g.
 > `"resources": ["skill://.kiro/skills/*/SKILL.md"]`.
+
+> **Grok Build note.** Cursor is now named Grok Build, and the Cursor row above is its desktop
+> app. Its terminal app reads `.grok/skills/` or `.claude/skills/` but not the project's
+> `.agents/skills/`, so terminal users install with `-a grok`
+> ([docs](https://docs.grok.com/build/features/skills-plugins-marketplaces)).
 
 > **Cline note.** Discovered skills are enabled by default; each skill has its own on/off toggle
 > in Cline's skills panel.
@@ -165,4 +170,4 @@ See [Verify after installing](INSTALLATION.md#verify-after-installing) in the in
 and [client list](https://agentskills.io/clients); the [`skills` CLI](https://www.npmjs.com/package/skills)
 and its [supported-agents list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md);
 and each agent's skills docs linked in the table above. Instruction files and the Codex
-skill list checked 2026-12-16.*
+skill list checked 2026-12-16. Grok Build's skill folders checked 2026-12-20.*
