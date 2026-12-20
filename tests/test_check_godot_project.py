@@ -642,5 +642,41 @@ other = ExtResource("9_nope")
         self.assertIn("arabic-shaping-behavior", warn_codes)
 
 
+    def test_pop_front_only_in_engine_callbacks(self) -> None:
+        self.write("scope.gd", """extends Node
+var queue := []
+func _process(delta):
+# This comment does not end the callback.
+    queue.pop_front()
+static func drain(items):
+    items.pop_front()
+func process(delta):
+    queue.pop_front()
+func physics_process(delta):
+    queue.pop_front()
+func _physics_process(delta):
+    queue.pop_front()
+class Worker:
+    func drain(items):
+        items.pop_front()
+""")
+        _, payload = self.report()
+        self.assertEqual([w["line"] for w in payload["warnings"] if w["code"] == "pop-front-in-process"], [5, 13])
+
+    def test_arabic_shaping_ignores_comments_and_accepts_post_shaping_modes(self) -> None:
+        animation = "extends Label\nfunc _ready():\n    visible_ratio = 0.5\n"
+        self.write("english.gd", animation + '    text = "hello" # مرحبا\n')
+        arabic = animation + '    text = "# مرحبا"\n'
+        guard = "visible_characters_behavior = "
+        self.write("commented.gd", arabic + "    # " + guard + "TextServer.VC_CHARS_AFTER_SHAPING\n")
+        self.write("before.gd", arabic + "    " + guard + "0\n")
+        modes = ("VC_CHARS_AFTER_SHAPING", "VC_GLYPHS_AUTO", "VC_GLYPHS_LTR", "VC_GLYPHS_RTL")
+        for value in [*(f"TextServer.{mode}" for mode in modes), "1", "2", "3", "4"]:
+            self.write(f"safe_{value.split('.')[-1]}.gd", arabic + "    " + guard + value + "\n")
+        _, payload = self.report()
+        warnings = [(w["file"], w["line"]) for w in payload["warnings"] if w["code"] == "arabic-shaping-behavior"]
+        self.assertCountEqual(warnings, [("before.gd", 3), ("commented.gd", 3)])
+
+
 if __name__ == "__main__":
     unittest.main()
