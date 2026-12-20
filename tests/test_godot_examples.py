@@ -2,9 +2,11 @@
 import os
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
 import textwrap
+import time
 import unittest
 from pathlib import Path
 
@@ -524,6 +526,119 @@ class GodotExamplesTests(unittest.TestCase):
                 assert(audio.current_beat() == sample[2])
             audio.free()
         """)
+
+    def test_multiplayer_patterns_keep_server_state_on_the_server(self):
+        """Two headless peers built from Patterns 1, 3, 4 and 5, started as in the skill's step 8."""
+        path = "skills/godot/godot-multiplayer/SKILL.md"
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        net = snippet(path, "### 1. Host or join")
+        self.assertIn("const PORT := 7000", net)
+        net = net.replace("const PORT := 7000", f"const PORT := {port}")
+        avatar = snippet(path, "### 3. Per-node authority")
+        # Pattern 4's _enter_tree() replaces Pattern 3's.
+        avatar = (avatar.split("func _enter_tree", 1)[0] + snippet(path, "### 4. MultiplayerSynchronizer")
+                  + "\nfunc _physics_process" + avatar.split("func _physics_process", 1)[1])
+        actions = "".join(f'{name}={{\n"deadzone": 0.2,\n"events": []\n}}\n' for name in ("left", "right", "up", "down"))
+        files = {
+            "project.godot": 'config_version=5\n[application]\nconfig/name="Multiplayer"\n'
+                             'run/main_scene="res://main.tscn"\nrun/flush_stdout_on_print=true\n'
+                             f"[input]\n{actions}",
+            "net.gd": "extends Node\n\n" + net + "\n" + snippet(path, "### 5. Host or join from the command line"),
+            "player.gd": avatar,
+            "player.tscn": '[gd_scene load_steps=2 format=3]\n'
+                           '[ext_resource type="Script" path="res://player.gd" id="1"]\n'
+                           '[node name="Player" type="CharacterBody2D"]\nscript = ExtResource("1")\n'
+                           '[node name="OwnerSync" type="MultiplayerSynchronizer" parent="."]\n'
+                           '[node name="ServerSync" type="MultiplayerSynchronizer" parent="."]\n',
+            "main.tscn": '[gd_scene load_steps=2 format=3]\n'
+                         '[ext_resource type="Script" path="res://main.gd" id="1"]\n'
+                         '[node name="Main" type="Node"]\nscript = ExtResource("1")\n'
+                         '[node name="Players" type="Node" parent="."]\n'
+                         '[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]\n'
+                         '_spawnable_scenes = PackedStringArray("res://player.tscn")\n'
+                         'spawn_path = NodePath("../Players")\n',
+            # The server damages the client's avatar; the client moves it and then writes 999.
+            "main.gd": textwrap.dedent("""\
+                extends "res://net.gd"
+
+                var _cheated := false
+
+                func _ready() -> void:
+                    super()
+                    get_tree().create_timer(20.0).timeout.connect(func(): print("TIMEOUT"); get_tree().quit(1))
+                    if multiplayer.is_server():
+                        multiplayer.peer_connected.connect(_on_peer)
+                        _spawn(1)
+                        print("HOSTING")
+                    else:
+                        multiplayer.server_disconnected.connect(get_tree().quit)
+
+                func _spawn(id: int) -> void:
+                    var avatar = preload("res://player.tscn").instantiate()
+                    avatar.name = str(id)
+                    $Players.add_child(avatar, true)
+
+                func _on_peer(id: int) -> void:
+                    _spawn(id)
+                    await get_tree().create_timer(1.0).timeout
+                    var avatar = $Players.get_node(str(id))
+                    avatar.health -= 1
+                    avatar.score += 5
+                    await get_tree().create_timer(3.0).timeout
+                    print("SERVER_FINAL health=%d score=%d moved=%s"
+                        % [avatar.health, avatar.score, avatar.position.x > 0])
+                    get_tree().quit()
+
+                func _process(_delta: float) -> void:
+                    # Checked first: is_server() errors once the server has gone.
+                    if _cheated or multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+                        return
+                    if multiplayer.is_server():
+                        return
+                    var avatar = $Players.get_node_or_null(str(multiplayer.get_unique_id()))
+                    if avatar == null:
+                        return
+                    Input.action_press("right")
+                    if avatar.health == 99:
+                        print("CLIENT_SAW health=%d score=%d" % [avatar.health, avatar.score])
+                        avatar.health = 999
+                        avatar.score = 999
+                        _cheated = true
+            """),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            for name, source in files.items():
+                (project / name).write_text(source, encoding="utf-8")
+            server_log = project / "server.log"
+            with server_log.open("w", encoding="utf-8") as out:
+                server = subprocess.Popen([ENGINE, "--headless", "--path", directory, "--", "--host"],
+                                          stdout=out, stderr=subprocess.STDOUT)
+            try:
+                deadline = time.monotonic() + 20
+                while "HOSTING" not in server_log.read_text(encoding="utf-8", errors="replace"):
+                    if server.poll() is not None or time.monotonic() > deadline:
+                        self.fail("server did not start:\n" + server_log.read_text(errors="replace"))
+                    time.sleep(0.1)
+                client = subprocess.run([ENGINE, "--headless", "--path", directory, "--", "--join", "127.0.0.1"],
+                                        capture_output=True, encoding="utf-8", errors="replace", timeout=40)
+                server.wait(timeout=20)
+            finally:
+                if server.poll() is None:
+                    server.kill()
+                    server.wait()
+            server_out = server_log.read_text(encoding="utf-8", errors="replace")
+        client_out = client.stdout + client.stderr
+        logs = f"--- server\n{server_out}\n--- client\n{client_out}"
+        self.assertEqual((server.returncode, client.returncode), (0, 0), logs)
+        self.assertNotRegex(server_out + client_out, r"(?im)^\s*(?:SCRIPT ERROR:|ERROR:|Parse Error:)", logs)
+        self.assertIn("peer_connected", server_out, logs)
+        self.assertIn("connected_to_server", client_out, logs)
+        self.assertIn("CLIENT_SAW health=99 score=5", client_out, logs)  # server state reaches the client
+        # The client's own writes stay local; its movement still reaches the server.
+        self.assertIn("SERVER_FINAL health=99 score=5 moved=true", server_out, logs)
 
     def test_harness_requires_completion_marker(self):
         with self.assertRaisesRegex(AssertionError, "GODOT_EXAMPLES_COMPLETE"):
