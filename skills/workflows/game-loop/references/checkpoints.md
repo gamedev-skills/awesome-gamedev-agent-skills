@@ -9,7 +9,9 @@ script by its absolute path; the examples shorten it to `scripts/game_loop.py`.
 ## Start
 
 Choose a new private folder in persistent local scratch space, outside the game's build, exports
-and source control. Its parent must exist. Keep the path in working notes.
+and source control. Its parent must exist. `start` writes the journal's absolute path to
+`.game-loop/journal` in the game's folder, so a new chat can find it. That folder ignores
+itself in Git. Leave it out of anything you ship.
 
 ```bash
 python scripts/game_loop.py start run-01 --effort arcade --brief "Lantern boat, phone. Spend light to see a shortcut. Reach the dock and replay." --evidence "Build A. Reached dock. Thumb hides channel marker at 390x844."
@@ -55,6 +57,8 @@ python scripts/game_loop.py discard run-02 --artifact "recovered.html" --change 
 
 ## Resume or finish
 
+- In a new chat, run `status` from the game's folder without a journal path. It reads
+  `.game-loop/journal`. Add `--artifact` for a fingerprinted file.
 - `status` shows the brief, `passes` used, `remaining`, the best pass (0 is the baseline),
   the next test and the `phase`. Never restore over newer work.
 - `improve` means passes remain. `rethink` follows two discards in a row: pick a different

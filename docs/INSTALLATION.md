@@ -77,8 +77,9 @@ limit if you're unsure. An art request like “ultra HD” only changes the look
   limit, and a way to run the game.
 - **After an interruption.** Open the same folder and say “Resume Game Loop. Check the
   last good build, honor the original budget and keep going.” If the agent used the
-  [optional journal](../skills/workflows/game-loop/references/checkpoints.md), give it
-  the journal location. Keep the game files, too. If you enabled snapshots for a
+  [optional journal](../skills/workflows/game-loop/references/checkpoints.md), the agent
+  finds it from the project folder. From anywhere else, paste the “Resume Game Loop from …”
+  line that ended the last hand-over. Keep the game files, too. If you enabled snapshots for a
   single-file game, the agent can recover its best build to a new file.
 
 ## Install folders by hand

@@ -13,10 +13,16 @@ from pathlib import Path
 
 PRESETS = {"quick": 3, "arcade": 8, "overdrive": 16, "insane": 32, "ultra": None}
 CHECKS = ("play", "replay", "presentation", "challenge", "health")
+POINTER = Path(".game-loop") / "journal"
 DETAILS = """\
 passes:
   start sets the cap with --effort or --passes. Each keep or discard uses one pass.
   status, export and finish do not. After the cap or deadline the phase is review.
+
+resume:
+  start writes the journal's absolute path to .game-loop/journal in the current folder,
+  so run it from the game's folder. The .game-loop folder ignores itself in Git. Leave it
+  out of shipped builds. In a new chat, status without a directory reads that file.
 
 --artifact:
   Saves the file's SHA-256 and path. Once a run tracks a file, every later keep, discard
@@ -215,6 +221,28 @@ def summarize(events: list[dict]) -> dict:
     }
 
 
+def write_pointer(directory: Path) -> None:
+    """Leave the journal location in the game's folder for the next chat."""
+    folder, pointer = POINTER.parent, POINTER
+    if folder.is_symlink() or pointer.is_symlink():
+        raise ValueError(f"refusing to follow a link at {POINTER}")
+    folder.mkdir(exist_ok=True)
+    ignore = folder / ".gitignore"
+    # Ignores itself and the pointer, so the user's .gitignore stays untouched.
+    if not ignore.is_symlink() and not ignore.exists():
+        ignore.write_text("# Game Loop journal location, local to this machine.\n*\n", encoding="utf-8")
+    pointer.write_text(f"{directory.resolve()}\n", encoding="utf-8")
+
+
+def read_pointer() -> Path:
+    if POINTER.is_symlink() or not POINTER.is_file() or POINTER.stat().st_size > 4096:
+        raise ValueError(f"no {POINTER.as_posix()} here, run from the game's folder or pass the journal path")
+    directory = Path(POINTER.read_text(encoding="utf-8").strip())
+    if not directory.is_absolute():
+        raise ValueError(f"expected an absolute journal path in {POINTER.as_posix()}")
+    return directory
+
+
 def journal(directory: Path) -> list[dict]:
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError(f"expected a journal directory: {directory}")
@@ -240,7 +268,11 @@ def main() -> int:
         ("finish", "record the final replay of the delivered build"),
     ]:
         cmd = actions.add_parser(action, help=help_text)
-        cmd.add_argument("directory", type=Path, help="dedicated journal directory outside the game")
+        if action == "status":
+            cmd.add_argument("directory", type=Path, nargs="?",
+                             help=f"journal directory, read from {POINTER.as_posix()} when omitted")
+        else:
+            cmd.add_argument("directory", type=Path, help="dedicated journal directory outside the game")
         if action == "export":
             cmd.add_argument("--out", type=Path, required=True, help="new file outside the journal")
             cmd.add_argument("--pass", dest="number", type=int, help="0 for baseline or an earlier kept pass")
@@ -270,6 +302,7 @@ def main() -> int:
     args = vars(parser.parse_args())
     directory = args.pop("directory")
     try:
+        directory = directory or read_pointer()
         artifact = args.pop("artifact", None)
         digest = file_hash(artifact) if artifact else None
         records = [] if args["action"] == "start" else journal(directory)
@@ -340,6 +373,12 @@ def main() -> int:
             with (directory / f"{len(records):06d}.json").open("x", encoding="utf-8") as stream:
                 json.dump(args, stream, ensure_ascii=False, indent=2)
                 stream.write("\n")
+            if not records:
+                try:
+                    write_pointer(directory)
+                except (OSError, ValueError) as exc:
+                    print(f"game-loop: journal kept, but {exc}. Give the user its path.", file=sys.stderr)
+        result["journal"] = str(directory.resolve())
         print(json.dumps(result, indent=2))
         return 0
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, OverflowError) as exc:

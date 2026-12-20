@@ -211,7 +211,7 @@ For a long run in Claude Code or Codex, start with `/goal` so the agent keeps go
 between turns, for example
 `/goal Game Loop has handed over a tested build of my racer, or stop after 3 hours`.
 If the agent keeps its optional [journal](skills/workflows/game-loop/references/checkpoints.md),
-it picks up from the last good build when you reopen the project.
+it picks up from the last good build when you reopen the project (or tell it where the journal is).
 
 [Start a game](#quick-start) · [How the agent chooses an engine](skills/workflows/game-loop/references/direction.md) ·
 [Long sessions](docs/INSTALLATION.md#long-sessions) · [Browser playtests](skills/web-engines/web-game-playtest/SKILL.md)
