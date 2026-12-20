@@ -24,9 +24,10 @@ class GameLoopTests(unittest.TestCase):
         shutil.copyfile(SKILL / "scripts/game_loop.py", self.script)
         self.journal = self.root / "test run"
 
-    def run_tool(self, action, *args, code=0):
-        result = subprocess.run([sys.executable, self.script, action, self.journal, *args],
-                                cwd=self.root, capture_output=True, text=True, timeout=10)
+    def run_tool(self, action, *args, code=0, cwd=None):
+        journal = [self.journal] if self.journal else []
+        result = subprocess.run([sys.executable, self.script, action, *journal, *args],
+                                cwd=cwd or self.root, capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         return json.loads(result.stdout) if code == 0 else result.stderr
 
@@ -94,6 +95,41 @@ class GameLoopTests(unittest.TestCase):
                      ("--effort", "extreme"), ("--brief", " "), ("--snapshot",)]:
             self.start(*args, code=2)
             self.assertFalse(self.journal.exists())
+            self.assertFalse((self.root / ".game-loop").exists())
+
+    @unittest.skipUnless(shutil.which("git"), "needs git")
+    def test_new_chat_in_the_game_folder_finds_a_journal_kept_elsewhere(self):
+        game = self.root / "ice game"
+        game.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=game, check=True)
+        self.journal = self.root / "scratch" / "ice-01"
+        self.journal.parent.mkdir()
+        (game / "index.html").write_bytes(b"day one")
+        day_one = self.start("--effort", "overdrive", "--artifact", "index.html", cwd=game)
+        self.record("keep", "--artifact", "index.html", cwd=game)
+        pointer = game / ".game-loop" / "journal"
+        self.assertEqual(Path(pointer.read_text(encoding="utf-8").strip()), self.journal.resolve())
+        self.assertEqual(Path(day_one["journal"]), self.journal.resolve())
+        # The pointer holds a local path, so it must never reach a commit.
+        listed = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
+                                cwd=game, capture_output=True, text=True, check=True).stdout
+        self.assertEqual(listed.split(), ["??", "index.html"])
+
+        saved, self.journal = self.journal, None
+        resumed = self.run_tool("status", "--artifact", "index.html", cwd=game)
+        self.assertEqual((resumed["effort"], resumed["passes"], resumed["remaining"]), ("overdrive", 1, 15))
+        self.assertEqual(Path(resumed["journal"]), saved.resolve())
+        elsewhere = self.root / "other game"
+        elsewhere.mkdir()
+        self.assertIn("pass the journal path", self.run_tool("status", cwd=elsewhere, code=2))
+        pointer.write_text("relative/run\n", encoding="utf-8")
+        self.run_tool("status", cwd=game, code=2)
+
+        # A new journal after the cap becomes the one a new chat resumes.
+        self.journal = self.root / "scratch" / "ice-02"
+        self.start("--passes", "2", "--artifact", "index.html", cwd=game)
+        self.journal = None
+        self.assertEqual(self.run_tool("status", cwd=game)["remaining"], 2)
 
     def test_compare_earlier_snapshots_after_delivery_without_a_budget_change(self):
         game = self.root / "build.html"
