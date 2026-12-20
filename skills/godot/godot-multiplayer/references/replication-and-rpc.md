@@ -81,9 +81,19 @@ Replicates chosen properties from the authority to other peers each network tick
   sync.update_visibility()
   ```
 
-Only the authority's values are sent; remote peers receive read-only updates. Combine with
-per-node authority, set in `_enter_tree()`, so each player's synchronizer pushes that
-player's state.
+Only the synchronizer's own authority sends. Other peers receive its values, and what they
+write locally is never sent. A synchronizer owned by the wrong peer prints no error (every
+peer agrees on the owner), so the values just flow the wrong way.
+`set_multiplayer_authority(id)` is recursive by default, so giving a player its
+avatar also gives it every synchronizer under that avatar. Split by owner, all in the
+avatar's `_enter_tree()`:
+
+- the player's synchronizer: what that player controls (position, or only its input when
+  the server moves the avatar, as in Godot's Scene Replication article);
+- a server synchronizer, handed back with `$ServerSync.set_multiplayer_authority(1)` after the
+  avatar's own `set_multiplayer_authority(id)` call: health, score, ammo and anything else
+  the server decides. Its Spawn properties are in the spawn packet, so late joiners start with
+  the server's values.
 
 ## SceneMultiplayer authentication
 
