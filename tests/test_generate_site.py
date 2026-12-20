@@ -97,6 +97,29 @@ class GenerateSiteTests(unittest.TestCase):
         self.assertIn("enabled by default", cline)
         self.assertNotIn("experimental", cline)
 
+    def test_install_pages_show_the_router_line_and_the_file_each_agent_reads(self) -> None:
+        self.assertEqual(self.run_generator()[0], 0)
+        line = generate_site.ROUTER_LINE
+        index = (self.out / "install/index.html").read_text(encoding="utf-8")
+        self.assertIn(line, index)
+        for file in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
+            self.assertIn(f"<code>{file}</code>", index)
+        for slug, file in (("claude-code", "CLAUDE.md"), ("gemini-cli", "GEMINI.md"),
+                           ("codex", "AGENTS.md"), ("cursor", "AGENTS.md")):
+            with self.subTest(slug=slug):
+                page = (self.out / "install" / slug / "index.html").read_text(encoding="utf-8")
+                self.assertIn(line, page)
+                self.assertIn(f"<code>{file}</code>", page)
+        gemini = (self.out / "install/gemini-cli/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("<code>AGENTS.md</code>", gemini)
+        cursor = (self.out / "install/cursor/index.html").read_text(encoding="utf-8")
+        self.assertIn("Cursor (Grok Build)", cursor)
+        self.assertIn("<code>-a grok</code>", cursor)
+        text = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(f"```text\n{line}\n```", text)
+        self.assertIn(generate_site.INSTALL_CMD, text)
+        self.assertIn("`GEMINI.md`", text)
+
     def test_non_empty_unmarked_output_is_never_cleaned(self) -> None:
         self.out.mkdir()
         sentinel = self.out / "keep.txt"
@@ -237,6 +260,15 @@ class RealCatalogTests(unittest.TestCase):
                 self.assertIn(f"]({base}/{site.by_name[name].url_path})", index)
             self.assertNotIn(f"]({base}/game-loop/)", index)
             self.assertIn(f"]({base}/router/)", index)
+
+    def test_router_line_matches_the_readme_and_install_docs(self) -> None:
+        root = SCRIPT.parents[1]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        self.assertIn(generate_site.ROUTER_STEP, " ".join(readme.split()))
+        for doc in ("README.md", "docs/INSTALLATION.md", "docs/COMPATIBILITY.md"):
+            with self.subTest(doc=doc):
+                self.assertIn(f"```text\n{generate_site.ROUTER_LINE}\n```",
+                              (root / doc).read_text(encoding="utf-8"))
 
     def test_route_examples_name_real_skills(self) -> None:
         names = {s.name for s in generate_site.collect_skills()}

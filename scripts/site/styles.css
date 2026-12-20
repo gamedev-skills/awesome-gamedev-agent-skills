@@ -335,6 +335,10 @@ html:not(.has-world) .page-hero{background:linear-gradient(180deg,#1a1330,#2f1f4
 .next{margin-top:16px;font-size:.95rem;color:var(--text-2);max-width:60ch}
 .next a{color:var(--amber-2);text-decoration:underline;text-underline-offset:.2em}
 .next a:hover{color:var(--text)}
+.router-step{margin-top:22px}
+.router-step p{font-size:.95rem;color:var(--text-2);max-width:60ch}
+.router-step .code{margin-top:10px}
+.router-step figcaption span{text-transform:none;letter-spacing:.02em}
 .options{margin-top:14px;font-size:.9rem;color:var(--text-3)}
 .options summary{display:inline-flex;align-items:center;gap:6px;color:var(--text-2)}
 .options summary:hover{color:var(--text)}
@@ -406,7 +410,7 @@ a.ref:hover{color:var(--amber-2);text-decoration-color:var(--amber)}
 .playbook strong code{font-weight:500}
 .playbook a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(255,181,71,.55);text-underline-offset:.2em;transition:text-decoration-color .2s}
 .playbook a:hover{text-decoration-color:var(--amber)}
-.playbook :not(pre)>code,.facts code,.side-install>p code,.prose :not(pre)>code:not(.bundle code),.agent-dir code{padding:.08em .34em;border-radius:5px;background:rgba(255,181,71,.1);color:#ffe2b8;font-size:.86em;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.playbook :not(pre)>code,.facts code,.side-install>p code,.prose :not(pre)>code:not(.bundle code),.agent-dir code,.router-step p code{padding:.08em .34em;border-radius:5px;background:rgba(255,181,71,.1);color:#ffe2b8;font-size:.86em;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .playbook ul,.playbook ol{padding-left:1.35em}
 .playbook li{padding-left:.25em}
 .playbook li+li{margin-top:.55em}
