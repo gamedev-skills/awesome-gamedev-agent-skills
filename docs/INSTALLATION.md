@@ -134,6 +134,13 @@ directories where needed. Use `--copy` for independent copies or `-g` to install
 across projects. Check the result with `npx skills list`. If a skill is missing,
 reopen the project and [check your agent’s directory](COMPATIBILITY.md#where-each-agent-looks-for-skills).
 
+## Agent plugins marketplace
+
+The full `gamedev` bundle (every skill) is listed for any agent in
+[`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json). The per-category bundles stay in the
+Claude Code marketplace below; Codex uses [`.codex-plugin/plugin.json`](../.codex-plugin/plugin.json)
+and the shared `.agents/skills` path.
+
 ## Claude Code plugin
 
 This repository also works as a [Claude Code marketplace](../.claude-plugin/marketplace.json).
