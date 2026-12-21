@@ -113,17 +113,15 @@ def build_waves(spec: dict) -> list[dict]:
 
 
 def required_dps(wave: dict, kill_zone: float) -> tuple[float, float, float]:
-    total_ehp, spawn_time, burst = 0.0, 0.0, 0.0
-    last_crossing = 0.0
+    total_ehp, elapsed, window, burst = 0.0, 0.0, 0.0, 0.0
     for group in wave["groups"]:
         ehp = group["hp"] / (1.0 - group["armor"])
         crossing = kill_zone / group["speed"]
         total_ehp += ehp * group["count"]
-        spawn_time += group["spacing"] * group["count"]
+        last_spawn = elapsed + group["spacing"] * (group["count"] - 1)
+        window = max(window, last_spawn + crossing)
+        elapsed += group["spacing"] * group["count"]
         burst = max(burst, ehp / crossing)
-        last_crossing = crossing
-    spawn_time -= wave["groups"][-1]["spacing"]
-    window = max(spawn_time, 0.0) + last_crossing
     sustained = total_ehp / window
     return max(sustained, burst), sustained, burst
 
