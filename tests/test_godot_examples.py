@@ -172,6 +172,44 @@ class GodotExamplesTests(unittest.TestCase):
         self.assertIn('level.tscn:1: unknown audio bus "FX#2"', log)
         self.assertIn('other.gd:1: unknown audio bus "Music"', log)
 
+    def test_tile_loop_checks_scaled_timing_and_repeated_pixels(self):
+        asset = "godot-tilemap/assets/check_tile_loop.gd"
+        # Three lossless cells, red / green / red. Speed 2 halves each duration.
+        files = {"loop.tres": """\
+            [gd_resource type="TileSet" format=3]
+
+            [sub_resource type="Image" id="Pixels"]
+            data = {
+            "data": PackedByteArray(255, 0, 0, 255, 0, 255, 0, 255, 255, 0, 0, 255),
+            "format": "RGBA8",
+            "height": 1,
+            "mipmaps": false,
+            "width": 3
+            }
+
+            [sub_resource type="ImageTexture" id="Strip"]
+            image = SubResource("Pixels")
+
+            [sub_resource type="TileSetAtlasSource" id="Atlas"]
+            texture = SubResource("Strip")
+            texture_region_size = Vector2i(1, 1)
+            0:0/animation_columns = 3
+            0:0/animation_speed = 2.0
+            0:0/animation_frame_0/duration = 0.2
+            0:0/animation_frame_1/duration = 0.3
+            0:0/animation_frame_2/duration = 0.5
+            0:0/0 = 0
+
+            [resource]
+            tile_size = Vector2i(1, 1)
+            sources/4 = SubResource("Atlas")
+            """}
+        args = ("res://loop.tres", "4", "0", "0", "A:100", "B:150")
+        self.assertIn("matches 3 steps", self.run_asset(asset, files, *args, "A:250"))
+        self.assertIn("Step 3 expected", self.run_asset(asset, files, *args, "A:25", code=1))
+        self.assertIn("duplicates", self.run_asset(asset, files, *args, "C:250", code=1))
+        self.assertIn("no longer repeats", self.run_asset(asset, files, *args, "B:250", code=1))
+
     def test_animation_checker_rejects_missing_scene_and_disconnected_graph(self):
         asset = "godot-animation/assets/test_animation_states.gd"
         self.assertIn("Cannot instantiate", self.run_asset(asset, {}, code=1))

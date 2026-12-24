@@ -138,6 +138,22 @@ func _initialize() -> void:
     quit(1 if failed > 0 else 0)
 ```
 
+### 5. Check an animated atlas after a reimport
+
+If a tile still paints but plays the wrong loop, run `assets/check_tile_loop.gd` after
+import. Use the source ID and atlas column and row your scene **already uses**.
+Write the expected sequence from the original timing plan, independently of the new atlas.
+
+```sh
+godot --headless --path . --script "$SKILL_DIR/assets/check_tile_loop.gd" -- res://tiles/water.tres 0 0 0 A:210 B:140 C:240 B:160 D:250
+```
+
+Set `SKILL_DIR` to the absolute directory of this skill. Each label denotes one distinct
+image. Here the second and fourth steps must have identical pixels but last 140 and 160 ms.
+The check divides frame durations by animation speed. Exit 1 means a mismatch or unusable
+input. Use a lossless, CPU-readable atlas. Matching repetition and timing cannot prove
+the artwork is correct. Check the painted tile visually for substitutions and seams.
+
 ## Gotchas
 
 - **`TileMap` node is deprecated since 4.3.** Use one `TileMapLayer` per layer. Old calls
@@ -176,6 +192,8 @@ func _initialize() -> void:
 - `level-design` / `roguelike` for design practice and grid-based genres.
 
 ## Version notes
+
+Last verified: 2026-12-24 for the atlas loop check on Godot 4.8-stable (headless).
 
 Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
 reference, and its GDScript snippets were compile-checked on a 4.8 headless binary,
