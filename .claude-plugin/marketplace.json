@@ -64,6 +64,7 @@
         "./skills/other-engines/roblox-studio-workflow",
         "./skills/other-engines/roblox-simulator-economy",
         "./skills/disciplines/create-game-assets",
+        "./skills/disciplines/asset-budget",
         "./skills/disciplines/game-visuals",
         "./skills/disciplines/game-ai",
         "./skills/disciplines/procedural-gen",
@@ -222,6 +223,7 @@
       "description": "Cross-engine concepts: art, lighting, effects, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
       "skills": [
         "./skills/disciplines/create-game-assets",
+        "./skills/disciplines/asset-budget",
         "./skills/disciplines/game-visuals",
         "./skills/disciplines/game-ai",
         "./skills/disciplines/procedural-gen",

@@ -1,0 +1,34 @@
+{
+  "ceiling_usd": 1.0,
+  "balance_usd": 12.4,
+  "model": "bytedance/seedream-4.5",
+  "items": [
+    {
+      "item": "player-idle",
+      "quote_usd": 0.02,
+      "max_cost_usd": 0.02,
+      "state": "quoted"
+    },
+    {
+      "item": "player-run",
+      "quote_usd": 0.02,
+      "max_cost_usd": 0.02,
+      "state": "quoted"
+    },
+    {
+      "item": "slime-idle",
+      "quote_usd": 0.02,
+      "max_cost_usd": 0.02,
+      "state": "quoted"
+    }
+  ],
+  "log": [
+    {
+      "item": "player-idle",
+      "quote_usd": 0.02,
+      "max_cost_usd": 0.02,
+      "charged_usd": 0.02,
+      "result": "ok"
+    }
+  ]
+}

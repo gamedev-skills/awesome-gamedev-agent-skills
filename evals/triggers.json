@@ -697,7 +697,7 @@
       "love2d-core"
     ],
     "kind": "should",
-    "notes": "should-trigger puzzle. sokoban + LÖVE"
+    "notes": "should-trigger puzzle. sokoban + L\u00d6VE"
   },
   {
     "id": "puzzle.s3",
@@ -3255,7 +3255,7 @@
     "prompt": "write unit tests for my openresty lua module",
     "expected": [],
     "kind": "none",
-    "notes": "Lua, not LÖVE/Defold"
+    "notes": "Lua, not L\u00d6VE/Defold"
   },
   {
     "id": "none.20",
@@ -3609,5 +3609,41 @@
     "prompt": "Who advances to the last round of a double elimination tournament with eight teams? Explain the bracket.",
     "expected": [],
     "kind": "none"
+  },
+  {
+    "id": "asset-budget.s1",
+    "prompt": "how much will 40 pixel art sprites cost me before i generate them, i have 12 dollars of credit left",
+    "expected": [
+      "asset-budget"
+    ],
+    "kind": "should",
+    "notes": "batch priced before spending, balance named"
+  },
+  {
+    "id": "asset-budget.s2",
+    "prompt": "set a hard ceiling of 2 dollars on this voice line batch and stop when it hits",
+    "expected": [
+      "asset-budget"
+    ],
+    "kind": "should",
+    "notes": "explicit ceiling, stop condition"
+  },
+  {
+    "id": "asset-budget.s3",
+    "prompt": "the quote said 4 cents and i was charged 9, track that and tell me what the batch spent so far",
+    "expected": [
+      "asset-budget"
+    ],
+    "kind": "should",
+    "notes": "reconciliation against quote"
+  },
+  {
+    "id": "asset-budget.n1",
+    "prompt": "the sprites came back with grey checkerboard instead of transparency, fix them",
+    "expected": [
+      "create-game-assets"
+    ],
+    "kind": "near-miss",
+    "notes": "QA of output, not pricing"
   }
 ]
