@@ -1,0 +1,52 @@
+name: Fork GameDev skill validation
+on:
+  push:
+    branches: [gamedev-skills-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate skill entrypoints
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import yaml
+          root = Path('.agents/skills')
+          files = sorted(root.rglob('SKILL.md'))
+          errors = []
+          if len(files) != 83:
+              errors.append(f'Expected 83 skills, found {len(files)}')
+          for p in files:
+              try:
+                  s = p.read_text(encoding='utf-8')
+                  m = re.match(r'^---\s*\n(.*?)\n---\s*\n', s, re.S)
+                  if not m:
+                      raise ValueError('Missing YAML frontmatter')
+                  meta = yaml.safe_load(m.group(1))
+                  if not isinstance(meta, dict) or not all(isinstance(meta.get(k), str) and meta[k].strip() for k in ('name','description')):
+                      raise ValueError('Missing name or description')
+                  if meta['name'] != p.parent.name:
+                      raise ValueError('Name differs from directory')
+                  if not s[m.end():].strip():
+                      raise ValueError('Empty instructions')
+                  print('PASS', p)
+              except Exception as e:
+                  errors.append(f'{p}: {e}')
+          router = root / 'router' / 'SKILL.md'
+          if not router.is_file():
+              errors.append('Router missing')
+          if 'router' not in Path('AGENTS.md').read_text(encoding='utf-8'):
+              errors.append('AGENTS.md router instruction missing')
+          for e in errors:
+              print('FAIL', e)
+          print(f'Checked {len(files)} entrypoints; {len(errors)} errors')
+          raise SystemExit(bool(errors))
+          PY
