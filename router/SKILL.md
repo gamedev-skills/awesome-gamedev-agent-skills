@@ -124,7 +124,7 @@ Names only, for hosts that hide or cut descriptions. Open the one that fits by n
 - **Roblox:** `roblox-luau`, `roblox-studio-workflow`, `roblox-ui`, `roblox-networking`,
   `roblox-characters`, `roblox-physics`, `roblox-datastores`, `roblox-simulator-economy`
 - **Other engines:** `ebitengine-game`, `bevy-ecs`, `defold-core`, `love2d-core`, `pygame-core`
-- **Disciplines:** `game-visuals`, `create-game-assets`, `game-feel`, `camera-systems`,
+- **Disciplines:** `game-visuals`, `create-game-assets`, `asset-budget`, `game-feel`, `camera-systems`,
   `input-systems`, `physics-tuning`, `level-design`, `game-ui-ux`, `audio-design`,
   `shader-programming`, `game-ai`, `ai-behavior-trees-utility-ai`, `procedural-gen`,
   `dialogue-systems`, `save-systems`, `performance-optimization`
