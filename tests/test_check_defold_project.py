@@ -336,6 +336,38 @@ class DefoldProjectCheckerTests(unittest.TestCase):
         self.assertEqual(self.codes(payload, "warnings"), ["path-missing"])
         self.assertIn("custom_resources", payload["warnings"][0]["fix"])
 
+    def test_names_built_at_run_time_are_not_checked(self) -> None:
+        self.edit("main/player.script", "function init(self)\n",
+                  "function init(self)\n"
+                  '\tlocal level = sys.load_resource("/levels/level" .. self.level .. ".json")\n'
+                  '\tlocal kind = require("modules." --[[ folder ]] .. self.kind)\n')
+        _, payload = self.report()
+        self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
+
+    def test_literal_require_next_to_a_concatenation_is_checked(self) -> None:
+        for call in ('require("modules.gone").name .. "x"', 'require "modules.gone" .. "x"'):
+            with self.subTest(call=call):
+                self.write("main/player.script", f"local name = {call}\n")
+                _, payload = self.report()
+                issue = self.assert_only(payload, "errors", "path-missing")
+                self.assertIn("/modules/gone.lua", issue["message"])
+
+    def test_run_time_resource_functions_are_not_checked(self) -> None:
+        self.edit("main/player.script", "function init(self)\n",
+                  "function init(self)\n"
+                  '\tlocal texture = resource.create_texture("/generated.texturec", self.params)\n'
+                  '\tlocal atlas = resource.get_atlas("/main/main.a.texturesetc")\n')
+        _, payload = self.report()
+        self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
+
+    def test_every_resource_property_function_is_checked(self) -> None:
+        for kind in ("atlas", "buffer", "font", "material", "render_target", "texture", "tile_source"):
+            with self.subTest(kind=kind):
+                self.write("main/player.script", f'go.property("res", resource.{kind}("/main/gone.{kind}"))\n')
+                _, payload = self.report()
+                issue = self.assert_only(payload, "errors", "path-missing")
+                self.assertIn(f"/main/gone.{kind}", issue["message"])
+
     # -- skipped folders and .defignore
 
     def test_build_and_hidden_folders_are_skipped(self) -> None:
