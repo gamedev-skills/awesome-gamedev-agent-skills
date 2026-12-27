@@ -90,6 +90,18 @@ class JumpTunerTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     self.assertIn("-> OK", result.stdout)
 
+    def test_log_cut_inside_a_number_keeps_the_real_height(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "jump.csv"
+            write_log(log, height=56, apex_time=0.35)
+            text = log.read_text(encoding="utf-8").rstrip("\n")
+            for cut in (text[:text.rindex(",") + 2], text[:text.rindex(",") + 1] + "-"):
+                with self.subTest(last=cut.rsplit("\n", 1)[1]):
+                    log.write_text(cut, encoding="utf-8")
+                    result = run(JUMP, "--log", log)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("-> OK", result.stdout)
+
     def test_bad_input_exits_2(self):
         self.assertEqual(run(JUMP, "--height", -1).returncode, 2)
         with tempfile.TemporaryDirectory() as tmp:
