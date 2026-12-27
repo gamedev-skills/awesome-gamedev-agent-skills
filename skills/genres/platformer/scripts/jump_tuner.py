@@ -131,14 +131,15 @@ def grace_ticks(seconds: float, dt: float) -> int:
 
 def read_log(path: Path, y_up: bool) -> list[tuple[float, float]]:
     try:
-        with path.open(newline="", encoding="utf-8") as handle:
+        with path.open(newline="", encoding="utf-8-sig") as handle:
             reader = csv.DictReader(handle)
             fields = {name.strip().lower(): name for name in (reader.fieldnames or [])}
             t_key = fields.get("t") or fields.get("time")
             y_key = fields.get("y")
             if not t_key or not y_key:
                 raise ValueError("log needs a header with t (or time) and y columns")
-            rows = [(float(row[t_key]), float(row[y_key])) for row in reader if row.get(y_key)]
+            rows = [(float(row[t_key]), float(row[y_key])) for row in reader
+                    if row.get(t_key) and row.get(y_key)]
     except OSError as error:
         raise ValueError(f"cannot read log: {error}") from error
     if len(rows) < 3:
