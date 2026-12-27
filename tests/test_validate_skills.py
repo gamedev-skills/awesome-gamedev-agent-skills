@@ -233,6 +233,40 @@ class ValidatorTests(unittest.TestCase):
 
         self.assertFalse(any("does not exactly match" in error for error in errors), errors)
 
+    def test_only_bundles_with_the_router_carry_the_exact_session_start_hook(self) -> None:
+        def plugins() -> list[dict]:
+            return [
+                {"name": "gamedev", "skills": ["./router", "./skills/godot/x"], "hooks": validate_skills.router_hook("gamedev")},
+                {"name": "godot", "skills": ["./skills/godot/x"]},
+            ]
+
+        self.assertEqual(validate_skills.validate_hooks(plugins()), [])
+
+        missing = plugins()
+        del missing[0]["hooks"]
+        other_name = plugins()
+        other_name[0]["hooks"] = validate_skills.router_hook("router")
+        no_timeout = plugins()
+        del no_timeout[0]["hooks"]["SessionStart"][0]["hooks"][0]["timeout"]
+        extra = plugins()
+        extra[0]["hooks"]["Stop"] = []
+        on_godot = plugins()
+        on_godot[1]["hooks"] = validate_skills.router_hook("godot")
+        for label, case, name in (
+            ("missing", missing, "gamedev"), ("wrong skill name", other_name, "gamedev"),
+            ("no timeout", no_timeout, "gamedev"), ("second event", extra, "gamedev"),
+            ("bundle without the router", on_godot, "godot"),
+        ):
+            with self.subTest(label):
+                errors = validate_skills.validate_hooks(case)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(f"plugin '{name}'", errors[0])
+
+        path = self.repo_root / "hooks" / "hooks.json"
+        path.parent.mkdir()
+        path.write_text("{}", encoding="utf-8")
+        self.assertIn("every bundle", validate_skills.validate_hooks(plugins())[0])
+
     def write_reference(self, skill: Path, name: str, text: str) -> Path:
         path = skill.parent / "references" / name
         path.parent.mkdir(exist_ok=True)
