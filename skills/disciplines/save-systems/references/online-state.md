@@ -41,6 +41,10 @@ Do not grant locally or infer a grant from a successful HTTP response alone.
   with each read.
 - On a write, compare the supplied revision and update the record plus revision atomically.
   If the revision no longer matches, reject the write and return or reload the current record.
+- Keep the revision a local save is based on next to that save, so a device that was offline or
+  restarted still sends the old one. Fetching the current revision just before writing defeats the check.
+- Give each save an ID and store the last accepted one. A save whose reply was lost is refused on
+  the retry because it already went through; if the stored ID is its own, treat it as accepted.
 - After a conflict, merge only fields with an explicit merge rule or ask the player to choose.
   Never blindly resubmit an old full snapshot with the new revision.
 - Do not let a profile save overwrite currency, daily claims, purchases or other server-owned
@@ -70,10 +74,11 @@ python scripts/check_online_state.py
 The script uses a temporary SQLite database, a controlled UTC clock and separate connections
 for two simulated devices. It checks:
 
-- concurrent distinct claims on the same day grant once; a retry from another device
-  returns the original receipt after midnight; a new day grants again;
+- simultaneous claims from two devices on the same day grant once; the same request sent again
+  after midnight returns its original receipt; a new day grants again;
 - an injected transaction failure rolls back the claim and balance update;
-- stale profile revisions cannot overwrite a winning edit or the reward balance;
+- a stale revision cannot overwrite a newer save, another player's profile or the reward balance,
+  and a save repeated after a lost reply is accepted without being applied twice;
 - invalid or foreign-run scores are rejected, repeated submissions do not increase the
   best score, and a lower verified score cannot replace it.
 
