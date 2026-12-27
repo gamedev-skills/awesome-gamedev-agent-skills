@@ -80,8 +80,21 @@ void OnDisable() => ResetScale();
 
 ## 3. The rest of the feedback menu
 
-- **Flash:** tint the sprite/material white for 1–3 frames on hit (`modulate`/material color),
-  then tween back. Cheap, hugely legible.
+- **Flash:** blend the sprite to white for 1–3 frames on hit, then tween back. Cheap, hugely
+  legible. A tint can't do it: Godot `modulate` and Unity `SpriteRenderer.color` multiply, and
+  white is already their default. Mix toward white in the shader (Godot 4.7–4.8):
+
+  ```glsl
+  shader_type canvas_item;
+  // Per node, so enemies sharing this material don't all flash:
+  // sprite.set_instance_shader_parameter("flash", 1.0)
+  instance uniform float flash : hint_range(0.0, 1.0) = 0.0;
+
+  void fragment() {
+      COLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash);
+  }
+  ```
+
 - **Knockback:** apply an impulse away from the hit normal, clamped and short; let
   `physics-tuning` own stability. Pair with brief control lockout, not a long one.
 - **Number/text pop:** spawn a damage number that rises, fades, and eases out; randomize the

@@ -1,0 +1,18 @@
+name: Suggest a skill or engine
+description: Please ask here before writing one. Many ideas fit better in a skill we already have.
+body:
+  - type: textarea
+    id: gap
+    attributes:
+      label: What should it help with, and what does an agent get wrong today without it?
+      description: A real prompt and what came back is best. Rough is fine.
+    validations:
+      required: true
+  - type: input
+    id: connection
+    attributes:
+      label: Do you make or work on anything it would mention?
+      description: That's fine, just say so. We don't take skills that only work with one paid service or that promote the author's product.
+      placeholder: "No"
+    validations:
+      required: true

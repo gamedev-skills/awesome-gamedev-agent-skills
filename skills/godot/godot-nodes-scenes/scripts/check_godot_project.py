@@ -34,6 +34,10 @@ What it checks:
   ``uid://``), ``[autoload]`` entries and other ``res://`` setting values.
 * ``.gd`` scripts: string-literal paths in ``preload()``, ``load()``,
   ``change_scene_to_file()`` and ``extends "..."`` (warnings).
+* ``.cs`` scripts: paths written out in full in ``GD.Load()``,
+  ``ResourceLoader.Load()``, ``LoadThreadedRequest()`` and
+  ``ChangeSceneToFile()`` (warnings). Skipped: paths built at run time, and
+  paths the same file also uses elsewhere, such as in ``Exists()`` or a save.
 * ``.uid`` and ``.import`` files left behind after their source file was
   moved or deleted (warnings).
 
@@ -66,6 +70,25 @@ SCRIPT_CALL_RE = re.compile(
     r"""\b(preload|load|load_threaded_request|change_scene_to_file)\s*\(\s*(["'])((?:res|uid)://[^"'\n]*)\2\s*\)"""
 )
 EXTENDS_RE = re.compile(r"""^\s*extends\s+(["'])((?:res|uid)://[^"'\n]*)\1""")
+# C# comments and literals. Alternatives are tried in order at each position, so the "//" in a
+# "res://" string is not a comment and a quote in a comment opens no string. Interpolated ($) and
+# raw (""") strings are matched only so that they are skipped.
+CS_TOKEN_RE = re.compile(
+    r"""
+    (?P<comment>//[^\n]*|/\*.*?(?:\*/|\Z))
+    |(?:\$@|@\$)"(?:[^"]|"")*"
+    |@"(?P<verbatim>(?:[^"]|"")*)"
+    |\$*(?P<fence>"{3,}).*?(?P=fence)
+    |\$"(?:[^"\\\n]|\\[^\n])*"
+    |"(?P<plain>(?:[^"\\\n]|\\[^\n])*)"
+    |'(?:[^'\\\n]|\\[^\n])*'
+    """,
+    re.S | re.X,
+)
+CS_CALL_RE = re.compile(
+    r"\b(GD\s*\.\s*Load|ResourceLoader\s*\.\s*Load(?:ThreadedRequest)?|ChangeSceneToFile)"
+    r"\s*(?:<[^;(){}]*>\s*)?\(\s*(?:path\s*:\s*)?\Z"
+)
 TOKEN_RE = re.compile(r'"|\n|[\[\](){}]|\b(?:ExtResource|SubResource)\b')
 REF_RE = re.compile(r'(ExtResource|SubResource)\s*\(\s*(?:"((?:[^"\\]|\\.)*)"|(\d+))\s*\)')
 PROJECT_STRING_RE = re.compile(r'"((?:res|uid)://(?:[^"\\]|\\.)*)"')
@@ -1162,6 +1185,33 @@ class Project:
                 self._check_plain_path(rel, lineno, m.group(3), base_dir, "warning", "script-path-missing",
                                        f"{m.group(1)}()")
 
+    def check_csharp(self, rel: str) -> None:
+        """Check load calls whose whole path argument is one res:// or uid:// literal."""
+        self.files_checked += 1
+        text = self.load(rel)
+        if rel in self.unreadable:
+            self.add_unreadable(rel)
+            return
+        if "://" not in text:
+            return
+        # Blank out comments but keep every offset, so a comment can sit between "(" and the path.
+        code = CS_TOKEN_RE.sub(lambda m: " " * len(m[0]) if m["comment"] else m[0], text)
+        loads: list[tuple[int, str, str]] = []
+        other_uses: set[str] = set()  # an Exists() guard, or a file this script writes itself
+        for m in CS_TOKEN_RE.finditer(code):
+            raw = m["verbatim"] or (m["plain"] or "").replace("\\\\", "/")
+            if not raw.startswith(("res://", "uid://")) or (m["plain"] and "\\" in raw):
+                continue
+            call = CS_CALL_RE.search(code[max(0, m.start() - 300) : m.start()])
+            if call and code[m.end() : m.end() + 300].lstrip()[:1] in (",", ")"):
+                loads.append((m.start(), raw, re.sub(r"\s", "", call.group(1))))
+            else:
+                other_uses.add(raw)
+        for offset, raw, name in loads:
+            if raw not in other_uses:
+                self._check_plain_path(rel, text.count("\n", 0, offset) + 1, raw, "", "warning",
+                                       "script-path-missing", f"{name}()")
+
     def read_project_settings(self) -> None:
         text = self.load("project.godot")
         if re.search(r"^config/use_hidden_project_data_directory\s*=\s*false\s*$", text, re.M):
@@ -1178,6 +1228,8 @@ class Project:
                 self.check_text_resource(rel)
             elif suffix == ".gd":
                 self.check_script(rel)
+            elif suffix == ".cs":
+                self.check_csharp(rel)
             elif suffix in (".import", ".uid"):
                 self.files_checked += 1
 
@@ -1192,7 +1244,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Read-only check of a Godot 4.x project for broken references: missing or "
             "wrong-case res:// paths, unknown or duplicate uids, undeclared ExtResource/SubResource "
             "ids, broken scene trees and signal connections, project.godot main scene and "
-            "autoloads, and literal preload()/load() paths in .gd scripts."
+            "autoloads, and literal load paths in .gd and .cs scripts."
         ),
         epilog=(
             "example:\n"

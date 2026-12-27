@@ -54,7 +54,7 @@ Tunables: deadzone `32–64 px`, look-ahead `40–120 px` eased over `0.2–0.4 
 ## 3. 3D third-person orbit
 
 - **Rig:** an invisible pivot at the character's shoulder/head height; yaw on the pivot, pitch on
-  a child; the camera sits at `-springLength` on local Z.
+  a child; the camera sits `springLength` behind on local Z: `+Z` in Godot, `-Z` in Unity.
 - **Collision:** a spring arm (Godot `SpringArm3D`) or occlusion ray casts from pivot to desired
   camera position and shortens to the first hit so the camera never clips through walls.
 - **Pitch clamp:** ~`[-80°, +45°]` so the camera can't flip or bury into the floor.

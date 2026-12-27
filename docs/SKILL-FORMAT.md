@@ -207,8 +207,8 @@ A new skill is not complete until it is reachable:
 
 1. Add its triggers and composition to `router/references/routing-table.md`. Update
    `router/SKILL.md` for new engines, important overlaps or a change in how to start.
-2. Add it to the complete and category bundles in `.claude-plugin/marketplace.json`.
-3. Update the README catalog and count.
+2. Add its row to the README catalog.
+3. Run `python scripts/sync-catalog.py`. It writes the plugin bundles, the router's name list and the counts.
 4. Add `agents/openai.yaml` when a useful display name and starter prompt can be defined.
 5. Add trigger evals (below).
 6. Run repository validation and tests.

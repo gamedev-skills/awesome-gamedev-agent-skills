@@ -129,7 +129,8 @@ cheap, low-risk way to identify, or players stop using unknown items at all.
 
 - **Run state** (floor, HP, inventory, seed, RNG states, identification table): exists only
   during the run. For strict permadeath, delete or invalidate the run save as soon as it is
-  loaded, and write it again on save-and-quit. Write it atomically (see `save-systems`).
+  loaded, and write it again on save-and-quit. Write it atomically (see `save-systems`), with
+  64-bit seeds and RNG states as text if the format is JSON.
 - **Profile state** (unlocks, best scores, run history, meta currency, difficulty-ladder
   level): persists across deaths. This is what a roguelite spends on meta-progression.
 - Keep them in separate files so a wiped run never touches the profile.

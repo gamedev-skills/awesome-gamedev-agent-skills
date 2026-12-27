@@ -97,6 +97,8 @@ func pop_in(node: Control) -> void:
   `anim_player` is empty or points at the wrong node.
 - **`await anim.animation_finished` never returns** → the clip loops; looping clips do not
   emit it. Await a non-looping clip, or use a Call Method key at the end of the loop.
+- **`Animation not found` for a clip the model has** → the 3D importer cuts a `_loop`, `-loop`,
+  `_cycle` or `-cycle` ending (any case) and makes the clip loop: `Idle_Loop` becomes `Idle`.
 - **`play("run")` does not restart the clip** → playing the clip that is already playing
   continues from the current position. Call `stop()` first or `seek(0.0, true)` to restart.
 - **The tree and code fight** → while an `AnimationTree` is active, `AnimationPlayer.play()`
