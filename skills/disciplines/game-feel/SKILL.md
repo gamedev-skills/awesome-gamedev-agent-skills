@@ -236,7 +236,8 @@ func _exit_tree() -> void:
 
 ## Version notes
 
-Godot examples tested headless on 4.7.2 and 4.8 on 2026-12-14. Unity code needs a project check.
+Godot examples tested headless on 4.7.2 and 4.8 on 2026-12-14, and the flash shader rendered in all
+three 4.8 renderers on 2026-12-27. Unity code needs a project check.
 
 - Godot 4.7–4.8: `SceneTree.create_timer(time_sec, process_always, process_in_physics,
   ignore_time_scale)`, `Tween.set_ignore_time_scale()`, `Camera2D.ignore_rotation` (default

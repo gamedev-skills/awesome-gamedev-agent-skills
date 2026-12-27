@@ -101,6 +101,7 @@ any roguelite, but the deck itself is the character sheet.
   instead of `0..i` gives Sattolo's algorithm, which never leaves a card in place: also biased.
 - Seed the RNG if you want reproducible runs, replays, or deterministic undo, and save the
   generator's **state** (not just the seed) with the run so a reload continues the same sequence.
+  In Godot, save that 64-bit state as text: its JSON rounds integers above 2^53.
 - A small-state PRNG cannot reach every order of a large deck (52 cards have about 2^226
   orderings; a 64-bit state reaches at most 2^64). That is fine for games; it only matters if you
   promise "every shuffle equally likely" for money or tournaments.

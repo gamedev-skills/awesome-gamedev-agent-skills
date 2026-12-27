@@ -76,6 +76,56 @@ func _ready() -> void:
     var scene = load("res://levels/level_%d.tscn" % 1)
 """
 
+CSHARP_BROKEN = r'''using Godot;
+public partial class Level : Node
+{
+    public override void _Ready()
+    {
+        var a = GD.Load<PackedScene>("res://gone.tscn");
+        var b = ResourceLoader.Load<Texture2D>("res://gone.png", "", ResourceLoader.CacheMode.Ignore);
+        string web = "https://example.com"; /* two
+        lines */ ResourceLoader.LoadThreadedRequest("res://gone.tscn");
+        GetTree().ChangeSceneToFile("res://gone.tscn");
+        var c = GD.Load<Godot.Collections.Dictionary<string, int>>(/* "note" */ "res://gone.tres");
+        var d = GD.Load(@"res://player\gone.tscn");
+        var e = GD.Load<PackedScene>("uid://gone00000001");
+        var f = GD.Load<PackedScene>("res://Player/player.tscn");
+    }
+}
+'''
+
+CSHARP_CLEAN = r'''using Godot;
+// GD.Load<PackedScene>("res://gone/line.tscn"); isn't code
+/* GD.Load<PackedScene>("res://gone/block.tscn"); // "
+   ResourceLoader.Load("res://gone/block2.tscn"); */
+public partial class Level : Node
+{
+    const string Verbatim = @"C:\";
+    const string Template = @"
+        GD.Load<PackedScene>(""res://gone/verbatim.tscn"");
+        // it's text";
+    const string Raw = """
+        GD.Load<PackedScene>("res://gone/raw.tscn");
+        """;
+    const char Quote = '"';
+    [Export] public string ScreenshotPath = "res://gone/shot.png";
+
+    public override void _Ready()
+    {
+        int n = 1;
+        var a = GD.Load<PackedScene>($"res://gone/level_{n}.tscn");
+        var b = GD.Load<PackedScene>($@"res://gone/level_{n}.tscn");
+        var c = GD.Load<PackedScene>("res://gone/level_" + n + ".tscn");
+        var d = GD.Load<PackedScene>("res://gone/level_{0}.tscn".Replace("{0}", "1"));
+        if (ResourceLoader.Exists("res://gone/optional.tres")) GD.Load("res://gone/optional.tres");
+        new ConfigFile().Load("res://gone/settings.cfg");
+        GD.Load<PackedScene>("res://player/player.tscn");
+        GD.Load<PackedScene>("res://player\\player.tscn");
+        GD.Load<PackedScene>("uid://player000001");
+    }
+}
+'''
+
 IMPORT_TEMPLATE = """\
 [remap]
 
@@ -486,6 +536,27 @@ script = SubResource("GDScript_1")
         self.assertEqual(code, 0)
         issue = self.assert_only(payload, "warnings", "script-path-missing")
         self.assertEqual((issue["file"], issue["line"]), ("main.gd", 3))
+
+    def test_csharp_load_paths(self) -> None:
+        self.write("Level.cs", CSHARP_BROKEN, newline="\r\n")
+        code, payload = self.report()
+        self.assertEqual(code, 1)
+        case = self.assert_only(payload, "errors", "path-case-mismatch")
+        self.assertEqual((case["file"], case["line"]), ("Level.cs", 14))
+        self.assertEqual([(i["code"], i["file"], i["line"], i["message"].split()[0]) for i in payload["warnings"]], [
+            ("script-path-missing", "Level.cs", 6, "GD.Load()"),
+            ("script-path-missing", "Level.cs", 7, "ResourceLoader.Load()"),
+            ("script-path-missing", "Level.cs", 9, "ResourceLoader.LoadThreadedRequest()"),
+            ("script-path-missing", "Level.cs", 10, "ChangeSceneToFile()"),
+            ("script-path-missing", "Level.cs", 11, "GD.Load()"),
+            ("script-path-missing", "Level.cs", 12, "GD.Load()"),
+            ("script-path-missing", "Level.cs", 13, "GD.Load()"),
+        ])
+
+    def test_csharp_comments_built_strings_and_other_paths_are_not_reported(self) -> None:
+        self.write("Level.cs", CSHARP_CLEAN)
+        code, payload = self.report("--strict")
+        self.assertEqual((code, payload["errors"], payload["warnings"]), (0, [], []))
 
     # -- folders Godot skips, encodings
 
