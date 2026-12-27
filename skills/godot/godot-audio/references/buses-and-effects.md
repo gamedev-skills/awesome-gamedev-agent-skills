@@ -48,7 +48,8 @@ Add `AudioEffect*` resources to a bus (editor or `add_bus_effect`):
 1. Put music on a `Music` bus and add an `AudioEffectCompressor` to it.
 2. Set the compressor's **Sidechain** to the bus whose loudness should trigger ducking
    (e.g. `Voice`). When `Voice` is loud, the compressor lowers `Music`.
-3. Tune threshold/ratio/attack/release for a natural dip and recovery.
+3. Tune threshold/ratio/attack/release for a natural dip and recovery. Start near ratio 1.5:
+   Godot's compressor cuts about twice as many dB as the ratio normally means.
 
 ## Polyphony and interactive music
 

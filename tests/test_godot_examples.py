@@ -484,6 +484,83 @@ class GodotExamplesTests(unittest.TestCase):
             level.free()
         """)
 
+    def test_jump_measurement_is_the_same_for_held_and_just_pressed_jumps(self):
+        script = snippet("skills/disciplines/level-design/SKILL.md", "### 1. Measure the real jump")
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            (project / "project.godot").write_text(
+                "config_version=5\n[input]\n" + "".join(
+                    f'{name}={{\n"deadzone": 0.2,\n"events": []\n}}\n' for name in ("move_right", "jump")),
+                encoding="utf-8")
+            (project / "measure.gd").write_text(script, encoding="utf-8")
+            (project / "player.tscn").write_text(
+                '[gd_scene format=3]\n[ext_resource type="Script" path="res://player.gd" id="1"]\n'
+                '[sub_resource type="RectangleShape2D" id="1"]\nsize = Vector2(24, 40)\n'
+                '[node name="Player" type="CharacterBody2D"]\nscript = ExtResource("1")\n'
+                '[node name="Shape" type="CollisionShape2D" parent="."]\nshape = SubResource("1")\n',
+                encoding="utf-8")
+            for jump, code, expected in [
+                ("Input.is_action_pressed", 0, "JUMP apex=93.6 distance=212.0 airtime=0.883s"),
+                ("Input.is_action_just_pressed", 0, "JUMP apex=93.6 distance=212.0 airtime=0.883s"),
+                ("not InputMap.has_action", 1, "JUMP apex=0.0 distance=0.0"),    # never jumps
+            ]:
+                (project / "player.gd").write_text(textwrap.dedent(f"""
+                    extends CharacterBody2D
+                    func _physics_process(delta):
+                        if not is_on_floor():
+                            velocity.y += 980.0 * delta
+                        elif {jump}("jump"):
+                            velocity.y = -420.0
+                        velocity.x = Input.get_action_strength("move_right") * 240.0
+                        move_and_slide()
+                """), encoding="utf-8")
+                result = subprocess.run(
+                    [ENGINE, "--headless", "--path", directory, "--fixed-fps", "60", "--script", "res://measure.gd"],
+                    capture_output=True, text=True, timeout=30)
+                log = result.stdout + result.stderr
+                self.assertEqual(result.returncode, code, log)
+                self.assertIn(expected, log)
+                self.assertNotIn("ERROR:", log)
+
+    def test_camera_look_ahead_eases_through_a_turn(self):
+        source = snippet("skills/disciplines/camera-systems/SKILL.md", "### 3. Deadzone")
+        self.run_godot({"camera.gd": "extends Node\nvar target: CharacterBody2D\nvar _focus := Vector2.ZERO\nvar _lead := Vector2.ZERO\n"
+                        "var deadzone_half_extents := Vector2(48, 32)\nvar look_ahead_dist := 80.0\n"
+                        "var lead_rate := 10.0\n" + source}, """
+            var camera = load("res://camera.gd").new()
+            camera.target = CharacterBody2D.new()
+            camera.target.velocity = Vector2(300, 0)
+            for i in 120:
+                camera._camera_target(1.0 / 60.0)
+            assert(absf(camera._lead.x - 80.0) < 0.1)
+            var x = camera._camera_target(1.0 / 60.0).x
+            camera.target.velocity.x = -300
+            for i in 120:
+                var next = camera._camera_target(1.0 / 60.0).x
+                assert(next <= x and x - next < 80.0 * 0.5)
+                x = next
+            assert(absf(camera._lead.x + 80.0) < 0.1)
+            camera.target.free()
+            camera.free()
+        """)
+
+    def test_flash_shader_compiles(self):
+        source = snippet("skills/disciplines/game-feel/references/feedback-recipes.md", "- **Flash:**", "glsl")
+        source = textwrap.dedent(source)
+        body = """
+            var sprite = Sprite2D.new()
+            sprite.material = ShaderMaterial.new()
+            sprite.material.shader = load("res://flash.gdshader")
+            root.add_child(sprite)
+            sprite.set_instance_shader_parameter("flash", 1.0)
+            assert(sprite.get_instance_shader_parameter("flash") == 1.0)
+            sprite.free()
+        """
+        self.run_godot({"flash.gdshader": source}, body)
+        # The headless renderer still compiles shader code, so a mistake would have failed above.
+        with self.assertRaisesRegex(GodotDiagnosticError, "Shader compilation failed"):
+            self.run_godot({"flash.gdshader": source.replace("vec3(1.0)", "white")}, body)
+
     def test_deadzone_zero_and_radial_response(self):
         source = snippet("skills/disciplines/input-systems/SKILL.md", "### 2. Analog deadzone")
         self.run_godot({"input.gd": "extends Node\n" + source}, """
@@ -509,6 +586,57 @@ class GodotExamplesTests(unittest.TestCase):
                     assert(value.is_finite() and value == Vector2.ZERO)
                 input.free()
             """)
+
+    def test_sidechain_duck_lowers_the_music_by_about_12_db(self):
+        # Godot's compressor cuts about twice what its ratio suggests. If that changes, so must the skill.
+        source = snippet("skills/disciplines/audio-design/SKILL.md", "### 2. Ducking")
+        self.run_godot({"duck.gd": "extends Node\n" + source}, """
+            for bus in ["Music", "Voice", "MusicDuck"]:
+                AudioServer.add_bus()
+                AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+            var duck = load("res://duck.gd").new()
+            root.add_child(duck)
+            var capture = AudioEffectCapture.new()
+            capture.buffer_length = 2.0
+            AudioServer.add_bus_effect(AudioServer.get_bus_index("Music"), capture)
+            var tone = func(bus, period, peak_db):
+                var wav = AudioStreamWAV.new()
+                wav.format = AudioStreamWAV.FORMAT_16_BITS
+                wav.mix_rate = int(AudioServer.get_mix_rate())
+                wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+                wav.loop_end = period
+                var data = PackedByteArray()
+                data.resize(period * 2)
+                for i in period:
+                    data.encode_s16(i * 2, int(db_to_linear(peak_db) * sin(TAU * i / period) * 32767))
+                wav.data = data
+                var player = AudioStreamPlayer.new()
+                player.stream = wav
+                player.bus = bus
+                root.add_child(player)
+                player.play()
+                return player
+            var level = func():
+                # Count mixed frames, not seconds, so a slow machine only takes longer.
+                for wait in [32768, 8192]:
+                    capture.clear_buffer()
+                    while capture.get_frames_available() < wait:
+                        await process_frame
+                var peak = 0.0
+                for frame in capture.get_buffer(8192):
+                    peak = maxf(peak, absf(frame.x))
+                return linear_to_db(peak)
+            var players = [tone.call("Music", 50, -20.0)]
+            var before = await level.call()
+            players.append(tone.call("Voice", 100, -12.0))
+            var dip = before - await level.call()
+            assert(dip > 11.0 and dip < 13.5, "dip was %.1f dB" % dip)
+            for player in players:
+                player.stop()
+                player.queue_free()
+            duck.free()
+            await create_timer(0.1).timeout
+        """, timeout=40)
 
     def test_audio_preroll_first_beat_and_strict_next_boundary(self):
         source = snippet("skills/disciplines/audio-design/SKILL.md", "### 4. Beat-synced events")

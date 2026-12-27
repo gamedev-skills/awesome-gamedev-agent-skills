@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -68,6 +68,49 @@ test('three.js renders an animated cube again after a WebGL context loss', async
   const before = await capture('smoke.png');
   const after = await capture('smoke-restored.png');
   assert.notDeepEqual(before, after, 'animated scene should advance after the restore');
+});
+
+test('three.js import paths and CDN links in the skills exist in the pinned release', () => {
+  const { version } = JSON.parse(readFileSync(new URL('./node_modules/three/package.json', import.meta.url)));
+  const skills = new URL('../../skills/', import.meta.url);
+  const addons = new Set();
+  for (const file of readdirSync(skills, { recursive: true }).filter(name => name.endsWith('.md'))) {
+    const text = readFileSync(new URL(file.replaceAll('\\', '/'), skills), 'utf8');
+    for (const [, path] of text.matchAll(/three\/addons\/([\w/.-]+\.js)/g)) addons.add(path);
+    for (const [, pin] of text.matchAll(/npm\/three@([\d.]+)\//g)) assert.equal(pin, version, file);
+  }
+  assert.ok(addons.size > 5, 'expected the skills to import addons');
+  for (const path of addons) {
+    assert.ok(existsSync(new URL('./node_modules/three/examples/jsm/' + path, import.meta.url)), path);
+  }
+});
+
+test('three.js ambient and hemisphere lights reflect on metal, as the lighting skill says', async t => {
+  const { url } = await fixture(t, `<script type="module">
+    import * as THREE from 'three';
+    const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true });
+    renderer.setSize(64, 64);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 10);
+    camera.position.z = 3;
+    const metal = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.4 });
+    window.centre = light => {
+      const scene = new THREE.Scene();
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), metal));
+      if (light) scene.add(new THREE[light](0xffffff, 1));
+      renderer.render(scene, camera);
+      const gl = renderer.getContext(), pixel = new Uint8Array(4);
+      gl.readPixels(32, 32, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      return pixel[1];
+    };
+  </script>`);
+  const browser = await chromium.launch({ channel: process.env.PLAYTEST_CHANNEL });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(url);
+  await page.waitForFunction(() => window.centre);
+  assert.equal(await page.evaluate(() => centre()), 0, 'no light and no environment');
+  assert.ok(await page.evaluate(() => centre('AmbientLight')) > 50);
+  assert.ok(await page.evaluate(() => centre('HemisphereLight')) > 50);
 });
 
 const sprite = '<script type="module">' + pixi('### 1. Async') + `

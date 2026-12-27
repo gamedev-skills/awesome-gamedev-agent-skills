@@ -87,7 +87,7 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "web-engines": (
         "Web Game Engine Agent Skills",
-        "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r187.",
+        "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r188.",
     ),
     "other-engines": (
         "Roblox, Bevy, pygame, LÖVE and Defold Agent Skills",
@@ -133,7 +133,7 @@ ENGINES: list[tuple[str, str, str, str, str]] = [
     ("Ebitengine", "2.10.7", "go.mod → ebiten/v2", "ebitengine", "ebitengine-"),
     ("Phaser", "4.3", "package.json → phaser", "web-engines", "phaser-"),
     ("PixiJS", "8.23", "package.json → pixi.js", "web-engines", "pixijs-"),
-    ("three.js", "r187", "package.json → three", "web-engines", "threejs-"),
+    ("three.js", "r188", "package.json → three", "web-engines", "threejs-"),
     ("Roblox", "", "*.rbxl(x) / Rojo project", "other-engines", "roblox-"),
     ("Bevy", "0.20", "Cargo.toml → bevy", "other-engines", "bevy-"),
     ("pygame-ce", "2.5.8", "*.py with import pygame", "other-engines", "pygame-"),
