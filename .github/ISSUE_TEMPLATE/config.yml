@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: I have a game idea
+    url: https://github.com/gamedev-skills/awesome-gamedev-agent-skills#quick-start
+    about: Games aren't built from issues here. Install the skills, then give the idea to your own coding agent.

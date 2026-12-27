@@ -3,7 +3,8 @@ name: godot-export
 description: >
   Exports Godot 4 projects: templates, export_presets.cfg for desktop, Web and Android,
   command-line exports and web COOP/COEP headers. Use on "No export template found", a blank web
-  build, a SharedArrayBuffer error or files missing after export. Not for tests in CI
+  build, a SharedArrayBuffer error, files missing after export, or an exported game that closes
+  or breaks for players with no error in godot.log. Not for tests in CI
   (`godot-gdscript-headless-testing`), store uploads (`steam-publish`, `itch-publish`) or netcode
   (`godot-multiplayer`).
 ---
@@ -36,7 +37,8 @@ read `config/features` in `project.godot` and the CI's Godot version first.
      `grep -nE "SCRIPT ERROR|^ERROR:" run.log`. This catches files the preset's filters left
      out and `res://` writes, because it loads only what was packed.
    - For a Linux or server build, run the binary itself the same way:
-     `./build/linux/game.x86_64 --headless --quit-after 300`.
+     `./build/linux/game.x86_64 --headless --quit-after 300`. Use a debug export for the
+     `SCRIPT ERROR` check: a release binary never prints one.
    - Where possible, launch on the target device. Create a test save, exit and reload
      it in the packaged build. Identify any untested platform, signing or device steps.
 
@@ -69,11 +71,35 @@ func _ready() -> void:
 ### 3. Write paths that survive export
 
 ```gdscript
-const SAVE_PATH := "user://savegame.tres"   # res:// is read-only inside a .pck
+const SAVE_PATH := "user://savegame.json"   # res:// is read-only inside a .pck
 
 func _ready() -> void:
     print(OS.get_user_data_dir())           # where user:// lives on this platform
 ```
+
+### 4. Know what went wrong for players
+
+A release export hides script errors that the editor and debug exports log:
+
+| In GDScript | Editor, debug export | Release export |
+| --- | --- | --- |
+| Engine method on a typed variable that is `null` or freed (`sprite.hide()`) | Logged, the function stops | **The game closes**, nothing logged |
+| Property or script method on `null`, method on an untyped `null`, bad index, missing key | Logged, the function stops | Gives `null`, nothing logged, the next line runs |
+| `assert()` | Logged, the function stops | Removed |
+| `push_error()`, engine errors | Logged | Logged |
+
+A crash also takes the end of the log with it, because a release build writes `print()` output in
+blocks. Before you ship, set these under `[application]` in `project.godot`:
+
+```ini
+config/version="1.0.0"
+run/flush_stdout_on_print=true
+```
+
+Then print the version in an autoload's `_ready()` and one line per important event (level
+loaded, item picked up, save written). Every line now goes to disk at once, so don't print every
+frame. Ask players for the whole `user://logs` folder: the next start renames the crashed
+session's `godot.log`. For testers, send an `--export-debug` build, which logs every script error.
 
 ## Gotchas
 
@@ -97,6 +123,13 @@ func _ready() -> void:
   (itch.io has one), or use the PWA option that adds the headers. `file://` never works.
 - **Web build looks different** → web always uses the Compatibility renderer.
 - **C# project will not export to web** → not supported in Godot 4; see `godot-csharp`.
+- **A player's game closes and `godot.log` shows no error** → a release export says nothing when
+  it crashes: the crash handler and `NOTIFICATION_CRASH` are only in debug builds. An empty log,
+  or one that stops in the middle of a line, usually means a crash, and it came after the last
+  line you can read. Look for a `null` or freed object in the code that runs next (Pattern 4),
+  and test the fix in a release export.
+- **"No errors in the new release logs, so it's fixed"** → release exports never log script errors.
+  Look for the bug's effect in the logs, or give testers a debug export.
 - **Secrets end up in Git** → keystore passwords and encryption keys live in
   `.godot/export_credentials.cfg`, not `export_presets.cfg`. Keep `.godot/` ignored and
   supply secrets in CI through environment variables or a restored file.
@@ -128,6 +161,10 @@ Last verified: 2026-12-16 with the Godot 4.8-stable CLI: a headless pack export 
 project ran with `--main-pack`; with no templates installed, a release export exited 1 with
 "No export template found"; the flags used are in the 4.8 `--help`; and the GDScript snippets
 were compile-checked on 4.8, with errors only for names your project supplies.
+
+Pattern 4 was run on 2026-12-27 with 4.8-stable debug and release exports on Linux. A release
+export that crashed left an empty `godot.log`; with `flush_stdout_on_print` it kept every line.
+Windows and macOS use the same logger code (`core/io/logger.cpp`) but were not run.
 
 - Web *Thread Support* is off by default since 4.3; web exports always use Compatibility.
 - 4.7 adds per-platform template downloads. Confidential export options have lived in

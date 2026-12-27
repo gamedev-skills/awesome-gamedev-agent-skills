@@ -128,6 +128,9 @@ assertion.
 - **Moving a RigidBody by `position`** fights the solver and causes tunnelling or jitter.
   Use impulses, forces, `linear_velocity`, `freeze`, or set `state.transform` in
   `_integrate_forces` (Pattern 1).
+- **A carried body shoots off when unfrozen** → with `FREEZE_MODE_KINEMATIC`, moving it by code
+  sets its velocity, and a teleport sets a huge one. Zero `linear_velocity` and
+  `angular_velocity` right after `freeze = false`, unless you want the throw.
 - **A RigidBody's own `body_entered` never fires** unless `contact_monitor = true` and
   `max_contacts_reported > 0`.
 - **`Area` doesn't fire** when `monitoring` is off on it, `monitorable` is off on the other

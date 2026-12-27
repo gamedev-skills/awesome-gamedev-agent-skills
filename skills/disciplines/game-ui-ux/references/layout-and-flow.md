@@ -47,8 +47,8 @@ anchorMax = ((safe.x + safe.w) / screenW,       (safe.y + safe.h) / screenH)
 ```
 
 - **Godot:** `DisplayServer.get_display_safe_area()` → `Rect2i` in pixels; reapply on
-  `size_changed`. Only Android and iOS implement it; elsewhere it returns the usable screen rect
-  (taskbar excluded), so apply it only when `OS.has_feature("mobile")`.
+  `size_changed`. Android, iOS and, since 4.8, macOS (the notch) implement it; elsewhere it
+  returns the usable screen rect (taskbar excluded), so don't apply it on Windows or Linux.
 - **Unity:** `Screen.safeArea` → `Rect` in pixels; recompute when `Screen.width/height` or
   `Screen.orientation` changes (cache the last applied rect to avoid per-frame work).
 

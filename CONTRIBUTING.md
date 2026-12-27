@@ -1,12 +1,30 @@
 # Contributing
 
-Thanks for your interest in improving **awesome-gamedev-agent-skills**. This collection
-values correct, lean, original skills over volume. Please read this guide and the
-authoring standard in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md) before opening a PR,
-and check your change against the [PR checklist](#pr-checklist-the-rubric).
+Thanks for wanting to help. This collection values correct, lean, original skills over volume.
 
-Planning a new skill or engine? [Open an issue](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new)
-first. Every new skill adds its description to every full install, so we add them sparingly.
+**Fixing something?** Send a PR, no need to ask first. If a skill has a fact wrong and you don't
+have time for a PR, [tell us in one line](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new?template=fix.yml).
+
+**Planning a new skill or engine?** [Open an issue](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/issues/new?template=new-skill.yml)
+and wait for a yes before you write it. Every new skill adds its description to every full install,
+so we add few of them, and many ideas fit better in a skill we already have. Then follow the
+authoring standard in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md) and the
+[PR checklist](#pr-checklist-the-rubric).
+
+One person reviews everything here, so a reply can take a little while.
+
+## Ground rules
+
+- **No skills for one paid service, and no promotion.** We don't take skills that only work with
+  one paid service or that promote the author's product. That includes links added to a skill
+  we already have.
+- **Say if you work on the tool.** You can write about an engine, library or tool you make. Just
+  tell us in the issue or PR.
+- **AI-written PRs are fine** if you ran the result and can answer questions about it yourself.
+- **Everything is written from scratch.** Work from primary documentation (engine and framework docs,
+  language references, platform specs). You may study other skills or projects for general patterns,
+  but never copy their text or code, even if their license allows it. State the engine or runtime
+  version your examples target, check that the code runs, and don't invent APIs.
 
 ## What a skill is
 
@@ -25,13 +43,6 @@ skills/<category>/<skill-name>/
 The directory name **must equal** the skill's `name` frontmatter field.
 
 Start from [`templates/SKILL.template.md`](templates/SKILL.template.md).
-
-## Originality (non-negotiable)
-
-Write everything from scratch from **primary documentation** (engine/framework docs,
-language references, platform specs). You may study other skills or articles for general
-patterns, but never copy their text or code. State the engine/runtime version your
-examples target, and verify code is correct and idiomatic — do not invent APIs.
 
 ## PR checklist (the rubric)
 
@@ -76,6 +87,7 @@ Run the validator before pushing. It checks every `skills/**/SKILL.md` and
 OpenAI UI metadata, JSON assets, router coverage, catalog counts, and plugin manifests:
 
 ```bash
+python scripts/sync-catalog.py    # only when you add, rename or remove a skill
 python scripts/validate-skills.py --strict
 ```
 
@@ -142,22 +154,21 @@ Background reading: Anthropic's
 ## Updating the router when you add a skill
 
 Keep the body of [the router](router/SKILL.md) small. Some hosts show only skill names, or
-cut descriptions from a full install, so the router also keeps a names-only list. When adding
-a skill, update both in the same PR.
+cut descriptions from a full install, so the router also keeps a names-only list.
 
-1. **Routing table and name list.** Add the name, triggers and any engine bindings to
-   [the full table](router/references/routing-table.md), and add the name to the router's
-   **All skills** list. Update the router body if the skill changes a common first move or
-   resolves an important overlap.
+1. **Routing table and README.** Add a row with the name, triggers and any engine bindings to
+   [the full table](router/references/routing-table.md), and a row to the README catalog. Update
+   the router body if the skill changes a common first move or resolves an important overlap.
 2. **Detection.** For a new engine or project-file signal, update the target table
    in the router and [engine detection](router/references/engine-detection.md).
 3. **Composition (genres).** If it's a genre, list the skills it `composes:` so it links out
    instead of re-teaching primitives.
-4. **Re-validate.** Run the validator (it checks `router/SKILL.md` too) and confirm a sample
+4. **Let the script do the rest.** Run `python scripts/sync-catalog.py` and commit what it changes.
+   It writes the plugin bundles, the router's **All skills** list and every skill count. If another
+   skill was merged before yours, merge `main` into your branch and run it again. It also clears
+   merge conflicts in those lists.
+5. **Re-validate.** Run the validator (it checks `router/SKILL.md` too) and confirm a sample
    prompt routes to the new skill.
-5. **Wire distribution.** Add the skill to the complete and category bundles in
-   [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), then update the README
-   catalog/count. The validator checks these connections.
 
 Keep the router lean. Hosts that show descriptions pick mostly by `name` + `description`, so a
 precise description (see [Required frontmatter](docs/SKILL-FORMAT.md#required-frontmatter))
@@ -169,6 +180,7 @@ does most of the routing work.
   `fix: …`, `refactor: …`. Example: `feat(godot): add godot-tilemap skill`.
 - Keep PRs focused — ideally one skill (or one coherent change) per PR.
 - Describe what you added/changed and how you verified the example code.
+- Leave `CHANGELOG.md` alone. We write it at release, and edits there conflict with other PRs.
 
 ## Code of conduct
 

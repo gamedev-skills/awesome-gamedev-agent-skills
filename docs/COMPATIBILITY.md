@@ -36,7 +36,7 @@ For any game-development task, load the `router` skill first and follow the skil
 
 | Agent | Instruction file | Source |
 |---|---|---|
-| Claude Code | `CLAUDE.md` if the project has one, since Claude Code then ignores `AGENTS.md`. Otherwise `AGENTS.md` (2.1.277 or later) | [memory docs](https://code.claude.com/docs/en/memory#agents-md) |
+| Claude Code | Nothing to add if you use [our plugin](INSTALLATION.md#claude-code-plugin). Otherwise `CLAUDE.md` if the project or a folder above it has one, since Claude Code then ignores `AGENTS.md`. If neither does, `AGENTS.md` (2.1.277 or later) | [memory docs](https://code.claude.com/docs/en/memory#agents-md) |
 | Codex | `AGENTS.md` | [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) |
 | Cursor (Grok Build) | `AGENTS.md` | [rules docs](https://docs.grok.com/build/agents-window/rules) |
 | GitHub Copilot | `AGENTS.md` | [repository instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) |

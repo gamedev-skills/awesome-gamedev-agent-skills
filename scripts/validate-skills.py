@@ -8,10 +8,14 @@ runs locally and in CI.
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sync_catalog = importlib.import_module("sync-catalog")
 
 
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -317,7 +321,38 @@ def validate_markdown_links() -> list[str]:
     return errors
 
 
-def validate_marketplace(files: list[Path]) -> list[str]:
+def router_hook(plugin_name: str) -> dict:
+    """The one hook we ship: a line at session start that sends Claude to the router.
+
+    The command goes to sh, Git Bash or PowerShell, whichever the user has, so it stays a plain
+    echo of a single-quoted string with no double quotes, `$` or backslashes. Anything that can
+    exit non-zero shows every user a "hook failed" notice. The timeout is there because the first
+    prompt waits for the hook, for up to ten minutes by default.
+    """
+    line = f"For any game-development task, load the `{plugin_name}:router` skill first and follow the skill it points to."
+    command = {"type": "command", "command": f"echo '{line}'", "timeout": 10}
+    return {"SessionStart": [{"matcher": "startup|clear|compact", "hooks": [command]}]}
+
+
+def validate_hooks(plugins: list[dict]) -> list[str]:
+    path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
+    errors: list[str] = []
+    for plugin in plugins:
+        name = plugin.get("name", "<unnamed>")
+        expected = router_hook(name) if "./router" in plugin.get("skills", []) else None
+        if plugin.get("hooks") != expected:
+            errors.append(
+                f"{_display(path)}: plugin {name!r} must "
+                + (f"have exactly this 'hooks' value: {json.dumps(expected)}" if expected
+                   else "not have 'hooks', because it doesn't include the router")
+            )
+    # The repository root is the plugin folder of every bundle, so this file would load in all of them.
+    if (REPO_ROOT / "hooks" / "hooks.json").exists():
+        errors.append(f"hooks/hooks.json: would run for every bundle; put hooks in {_display(path)} instead")
+    return errors
+
+
+def validate_marketplace() -> list[str]:
     path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -343,36 +378,40 @@ def validate_marketplace(files: list[Path]) -> list[str]:
             if not (target / "SKILL.md").is_file():
                 errors.append(f"{_display(path)}: plugin {plugin_name!r} points to missing skill {skill_path!r}")
 
-    expected_all = {f"./{path.parent.relative_to(REPO_ROOT).as_posix()}" for path in files}
-    if by_name.get("gamedev") != expected_all:
-        missing = sorted(expected_all - by_name.get("gamedev", set()))
-        extra = sorted(by_name.get("gamedev", set()) - expected_all)
-        errors.append(f"{_display(path)}: 'gamedev' bundle mismatch; missing={missing}, extra={extra}")
-
-    category_plugins = {
-        "godot": "godot",
-        "unity": "unity",
-        "unreal": "unreal",
-        "ebitengine": "ebitengine",
-        "web-engines": "web-engines",
-        "other-engines": "other-engines",
-        "disciplines": "disciplines",
-        "genres": "genres",
-        "workflows": "workflows",
-    }
-    for plugin_name, category in category_plugins.items():
-        expected = {
-            f"./{skill.parent.relative_to(REPO_ROOT).as_posix()}"
-            for skill in files
-            # Compare the path under the repo root, not the grandparent folder name:
-            # router/SKILL.md's grandparent is the checkout folder itself, which may
-            # share a category's name.
-            if skill.parent.parent.relative_to(REPO_ROOT).as_posix() == f"skills/{category}"
-        }
-        if by_name.get(plugin_name) != expected:
-            errors.append(f"{_display(path)}: bundle {plugin_name!r} does not exactly match skills/{category}")
     if by_name.get("router") != {"./router"}:
         errors.append(f"{_display(path)}: 'router' bundle must contain only ./router")
+    errors.extend(validate_hooks(plugins))
+    return errors
+
+
+def validate_single_manifest() -> list[str]:
+    """Fail on a second plugin or marketplace file for the whole repo.
+
+    With .claude-plugin/plugin.json, Claude Code refuses to load any bundle in marketplace.json.
+    Codex prefers the other locations and then misses most bundles. A plugin.json deeper in the
+    repo, such as scripts/game-starter/plugin.json, is fine.
+    """
+    allowed = REPO_ROOT / ".claude-plugin" / "marketplace.json"
+    found = {
+        path
+        for folder in ("", ".*/", ".*/plugin*/")
+        for name in ("plugin.json", "*marketplace.json")
+        for path in REPO_ROOT.glob(folder + name)
+    }
+    return [
+        f"{_display(path)}: remove this file. Agents can read it instead of {_display(allowed)}, "
+        "and then the bundles there don't load"
+        for path in sorted(found - {allowed})
+    ]
+
+
+def validate_generated_lists() -> list[str]:
+    stale, errors = sync_catalog.sync(REPO_ROOT, write=False)
+    if stale:
+        errors.append(
+            f"skill lists or counts are out of date in {', '.join(stale)}. "
+            "Run this and commit what it changes: python scripts/sync-catalog.py"
+        )
     return errors
 
 
@@ -380,27 +419,15 @@ def validate_router_and_catalog(files: list[Path]) -> list[str]:
     errors: list[str] = []
     table_path = REPO_ROOT / "router" / "references" / "routing-table.md"
     table = table_path.read_text(encoding="utf-8")
-    router_path = REPO_ROOT / "router" / "SKILL.md"
-    router = router_path.read_text(encoding="utf-8")
-    start = router.find("\n## All skills")
-    end = router.find("\n## ", start + 1)
-    all_skills = router[start:end if end != -1 else None] if start != -1 else ""
-    if not all_skills:
-        errors.append(f"{_display(router_path)}: missing the 'All skills' name list")
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     for path in files:
         if path.parent.name == "router":
             continue
         name = path.parent.name
         if f"`{name}`" not in table:
             errors.append(f"{_display(table_path)}: missing routed skill `{name}`")
-        if all_skills and f"`{name}`" not in all_skills:
-            errors.append(f"{_display(router_path)}: 'All skills' list is missing `{name}`")
-
-    count = len(files) - 1
-    readme_path = REPO_ROOT / "README.md"
-    readme = readme_path.read_text(encoding="utf-8")
-    if f"{count} skills" not in readme:
-        errors.append(f"{_display(readme_path)}: catalog must state the current count ({count} skills)")
+        if f"({_display(path)})" not in readme:
+            errors.append(f"README.md: the catalog has no row that links to {_display(path)}")
     return errors
 
 
@@ -423,7 +450,9 @@ def main(argv: list[str] | None = None) -> int:
     errors.extend(validate_unique_names(files))
     errors.extend(validate_json_assets())
     errors.extend(validate_markdown_links())
-    errors.extend(validate_marketplace(files))
+    errors.extend(validate_marketplace())
+    errors.extend(validate_single_manifest())
+    errors.extend(validate_generated_lists())
     errors.extend(validate_router_and_catalog(files))
 
     print(f"Validated {len(files)} skill file(s) and repository wiring.")

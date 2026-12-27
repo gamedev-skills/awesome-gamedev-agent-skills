@@ -127,7 +127,7 @@ card that is being played back into the draw pile.
   `0..i`. Use Fisher-Yates with an inclusive upper bound and check the engine's range
   convention (refs §6).
 - **Replays and undo drift** → shuffle uses the engine's global RNG, which particles and AI
-  also consume. Give the deck its own seeded generator and save its state.
+  also consume. Give the deck its own seeded generator and save its state (as text in JSON).
 - **"The shuffle is streaky"** → players misread true randomness. A shuffled deck is already a
   bag randomiser; resist hidden pity rules in deck draws, and add visible tools instead
   (scry, mulligan, retain).
