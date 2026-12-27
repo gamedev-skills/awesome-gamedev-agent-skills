@@ -174,6 +174,13 @@ Say which path you used.
   when the NPC stops for good.
 - **Agent size does not match the baked agent type.** It gets stuck in gaps or floats. Keep
   the agent's type, radius and height consistent with the surface's agent type.
+  With several agent types, check that `agent.agentTypeID` equals `surface.agentTypeID`, and
+  query with a `NavMeshQueryFilter` that sets both `agentTypeID` and `areaMask`.
+- **Everyone takes the door, or nobody avoids the water.** Mark the area with a
+  `NavMeshModifier` or `NavMeshModifierVolume` and re-bake. Block it for one agent with
+  `agent.areaMask &= ~(1 << NavMesh.GetAreaFromName("Door"))`, or make it less attractive with
+  `agent.SetAreaCost(NavMesh.GetAreaFromName("Water"), 3f)` (at least 1). The lookup returns -1
+  for an unknown name. A cost changes the route, not the speed, and disabling the agent resets it.
 - **`OffMeshLink` in old scenes.** Deprecated in AI Navigation 2.0 and gone from the Add
   Component menu. Replace it with `NavMeshLink`, which adds Transform endpoints and an
   `activated` flag.
@@ -213,6 +220,8 @@ No Unity Editor was run.
 - Runtime API checked in the Unity C# reference source at tags 6000.3.28f1 and 6000.7.0f1,
   `Modules/AI/` (`NavMesh.CalculateTriangulation`, `CalculatePath`, `SamplePosition`,
   `NavMeshAgent.isOnNavMesh`).
+- Areas, costs and agent types were checked on 2026-12-27 against Unity's docs, not in an Editor:
+  https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0/manual/AreasAndCosts.html
 - Unity 6.7 makes the experimental jobs API `UnityEngine.Experimental.AI` (`NavMeshQuery`,
   `NavMeshWorld`) obsolete. Its replacement is `Unity.AI.Navigation.LowLevel` (`NavWorld`,
   `NavQueryBuffer`), with renamed types and no automatic upgrade; wrap version-specific code

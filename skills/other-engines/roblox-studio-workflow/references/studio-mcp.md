@@ -15,7 +15,8 @@ trust the client.
   `roblox-get-started` skill, which installs and connects Studio. Hand setup, sign-in, and "tools
   missing" problems to it when it is installed; otherwise give the user the manual steps above.
 - Every call takes a `studio_id`. Call `list_roblox_studios` first and pick the place by name and
-  place ID; an empty list means Studio is closed, no place is open, or the setting is off.
+  place ID; an empty list means Studio is closed, no place is open, or the setting is off. If
+  several places are open and the request doesn't say which, ask before changing anything.
 - Connected clients can read and change every open place. Ask the user to save or publish a
   version before large edits; not every change can be undone from Studio.
 - External clients act under per-game **MCP Permissions** that only the user can change (**MCP** at

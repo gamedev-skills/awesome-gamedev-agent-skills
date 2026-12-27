@@ -105,7 +105,8 @@ class SyncCatalogTests(unittest.TestCase):
 
         self.assertEqual(self.run_script()[0], 0)
         self.assert_catalog_is_right()
-        self.assertIn("### Other engines — 14 ([`skills/other-engines/`]", self.read("README.md"))
+        count = sum(path.startswith("./skills/other-engines/") for path in self.skill_paths())
+        self.assertIn(f"### Other engines — {count} ([`skills/other-engines/`]", self.read("README.md"))
         router = self.read("router/SKILL.md")
         self.assertRegex(router, r"- \*\*Roblox:\*\* [^*]*`roblox-teleport`\n")
         self.assertRegex(router, r"- \*\*Other engines:\*\* [^*]*`pico8-core`\n")
