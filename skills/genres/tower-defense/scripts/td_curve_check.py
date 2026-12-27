@@ -6,15 +6,16 @@ wave the player spends gold on the reference tower, then the tool compares the D
 demands with the DPS the player owns. The ratio is the wave's pressure:
 
   pressure = required DPS / (owned DPS x efficiency)
-  required = max(total effective HP / time the wave spends in the kill zone,
-                 toughest single enemy's effective HP / its own crossing time)
+  required = the largest value, over any stretch of the wave, of
+             effective HP of the enemies that enter and leave the kill zone in it / its length
 
-A pressure above 1.0 means the wave leaks even with perfect placement (an ERROR, a "wall").
-A run of 3 or more waves below the band's lower edge after the opening waves means the economy
-outgrew the HP curve (a WARNING, "trivial"). It is a curve check, not a simulation: it
-ignores range overlap, targeting, splash, slows and upgrades (efficiency, default 0.6, stands in
-for coverage, overkill and retargeting losses; measure it in a playtest as damage dealt divided
-by owned DPS x wave duration), so use it to catch runaway curves, then tune by play.
+A pressure above 1.0 means the wave leaks even with perfect placement (an ERROR, a "wall"). A run
+of 3 or more waves below the band's lower edge after the opening waves means the economy outgrew
+the HP curve (a WARNING, "trivial"). It is a curve check, not a simulation: it ignores range
+overlap, targeting, splash (a swarm meant for splash towers reads harder than it plays), slows and
+upgrades (efficiency, default 0.6, stands in for coverage, overkill and retargeting losses; measure
+it in a playtest as damage dealt divided by owned DPS x wave duration), so use it to catch runaway
+curves, then tune by play.
 
 Exit codes: 0 = no errors (and no warnings with --strict), 1 = errors, or warnings with
 --strict, 2 = missing or invalid spec. Standard library only; no network.
@@ -113,19 +114,37 @@ def build_waves(spec: dict) -> list[dict]:
 
 
 def required_dps(wave: dict, kill_zone: float) -> tuple[float, float, float]:
-    total_ehp, spawn_time, burst = 0.0, 0.0, 0.0
-    last_crossing = 0.0
+    """Return (required, sustained, burst) DPS.
+
+    An enemy has to die between entering and leaving the kill zone, so the worst stretch of the wave
+    sets the need. sustained covers the whole wave, burst its toughest single enemy, and a dense
+    group between slow ones can need more than both.
+    """
+    if len(wave["groups"]) == 1:  # the worst stretch is one enemy or the whole wave
+        group = wave["groups"][0]
+        ehp = group["hp"] / (1.0 - group["armor"])
+        crossing = kill_zone / group["speed"]
+        burst = ehp / crossing
+        sustained = ehp * group["count"] / (group["spacing"] * (group["count"] - 1) + crossing)
+        return max(sustained, burst), sustained, burst
+    enemies, spawn, burst = [], 0.0, 0.0
     for group in wave["groups"]:
         ehp = group["hp"] / (1.0 - group["armor"])
         crossing = kill_zone / group["speed"]
-        total_ehp += ehp * group["count"]
-        spawn_time += group["spacing"] * group["count"]
         burst = max(burst, ehp / crossing)
-        last_crossing = crossing
-    spawn_time -= wave["groups"][-1]["spacing"]
-    window = max(spawn_time, 0.0) + last_crossing
-    sustained = total_ehp / window
-    return max(sustained, burst), sustained, burst
+        for _ in range(group["count"]):
+            enemies.append((spawn + crossing, spawn, ehp))
+            spawn += group["spacing"]
+    enemies.sort()
+    sustained = sum(ehp for _, _, ehp in enemies) / enemies[-1][0]
+    need = max(sustained, burst)
+    for start in {enter for _, enter, _ in enemies}:
+        total = 0.0
+        for leave, enter, ehp in enemies:
+            if enter >= start:
+                total += ehp
+                need = max(need, total / (leave - start))
+    return need, sustained, burst
 
 
 def analyse(spec: dict, band: tuple[float, float]) -> dict:
@@ -214,9 +233,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: spec not found: {args.spec}", file=sys.stderr)
         return 2
     try:
-        spec = json.loads(args.spec.read_text(encoding="utf-8"))
+        spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
         result = analyse(spec, args.band)
-    except (json.JSONDecodeError, SpecError) as error:
+    except ValueError as error:  # bad JSON, bad values or an encoding such as UTF-16
         print(f"error: invalid spec: {error}", file=sys.stderr)
         return 2
 
