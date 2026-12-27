@@ -22,9 +22,11 @@ What it checks:
   extension and it contains no ``#`` or ``:``, so game object ids and URLs
   are left alone.
 * In ``.script``, ``.gui_script``, ``.render_script`` and ``.lua`` files:
-  literal ``require "a.b"`` modules (``/a/b.lua``) and literal
-  ``resource.*("/path")`` properties; ``sys.load_resource("/path")`` is a
-  warning because it reads custom resources at run time. Comments are ignored.
+  literal ``require "a.b"`` modules (``/a/b.lua``) and literal resource
+  properties such as ``resource.atlas("/path")``; ``sys.load_resource("/path")``
+  is a warning because it reads custom resources at run time. Comments, other
+  ``resource.*`` functions (they take run-time paths) and names built with
+  ``..`` in ``require`` and ``sys.load_resource`` are ignored.
 * Paths whose letter case differs from the file on disk. This can work on
   Windows and macOS and break on Linux and in CI.
 
@@ -77,8 +79,13 @@ DEFAULT_GAME_BINDING = "/input/game.input_bindingc"
 QUOTED_PATH_RE = re.compile(r'\\*"(/[^"\\\n]+)\\*"')
 # Matched against masked code (string contents blanked); each ends at a string's opening quote.
 REQUIRE_RE = re.compile(r"""(?<![\w.:])require\s*\(?\s*["']""")
-RESOURCE_CALL_RE = re.compile(r"""\bresource\.[a-z_]+\s*\(\s*["']""")
+# Only the resource property functions name project files. Others, such as resource.create_texture(),
+# take run-time paths that Bob never looks up.
+RESOURCE_CALL_RE = re.compile(
+    r"""\bresource\.(?:atlas|buffer|font|material|render_target|texture|tile_source)\s*\(\s*["']"""
+)
 LOAD_RESOURCE_RE = re.compile(r"""\bsys\.load_resource\s*\(\s*["']""")
+CONCAT_RE = re.compile(r"\s*\.\.")
 EXT_RE = re.compile(r"\.[A-Za-z0-9_]+$")
 INCLUDE_DIRS_SPLIT_RE = re.compile(r"[,\s]+")  # Bob splits include_dirs on commas or whitespace
 
@@ -379,7 +386,13 @@ class Project:
                 if value is not None:
                     yield m, value
 
+        def built_at_run_time(m: re.Match[str], value: str) -> bool:
+            """True for ``f("a" .. b)``. In ``f "a" .. b`` the argument is still the literal."""
+            return "(" in m.group() and CONCAT_RE.match(code, m.end() + len(value) + 1) is not None
+
         for m, module in literal_args(REQUIRE_RE):
+            if built_at_run_time(m, module):
+                continue
             module = module.strip()
             if module.startswith("builtins."):
                 continue
@@ -395,7 +408,7 @@ class Project:
             if path.startswith("/"):
                 self.refs.append(Ref(rel, line_of(code, m.start()), path, "resource-property", "error"))
         for m, path in literal_args(LOAD_RESOURCE_RE):
-            if path.startswith("/"):
+            if path.startswith("/") and not built_at_run_time(m, path):
                 self.refs.append(Ref(rel, line_of(code, m.start()), path, "load-resource", "warning"))
 
     # -- game.project

@@ -52,7 +52,7 @@ func capture_state() -> Dictionary:
         "player": { "hp": player.hp, "pos": [player.position.x, player.position.y] },
         "inventory": player.inventory.to_array(),  # ids + counts, not Item nodes
         "flags": world.flags,
-        "seed": world.seed,                        # regenerate procedural content
+        "seed": str(world.seed),                   # text: JSON rounds integers above 2^53
     }
 
 func apply_state(data: Dictionary) -> void:        # rebuild from data; no live references
@@ -60,6 +60,7 @@ func apply_state(data: Dictionary) -> void:        # rebuild from data; no live 
     player.position = Vector2(data["player"]["pos"][0], data["player"]["pos"][1])
     player.inventory.from_array(data["inventory"])
     world.flags = data["flags"]
+    world.seed = int(data["seed"])                 # then regenerate procedural content
 ```
 
 ### 2. Atomic, crash-safe write (temp + rename)
