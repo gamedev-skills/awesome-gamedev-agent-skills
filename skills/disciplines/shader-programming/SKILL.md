@@ -185,7 +185,7 @@ Last verified: 2026-11-30.
   under `#version 330`, and under `#version 300 es` once uniform initializers are removed; with
   initializers the ES compile fails with "cannot initialize this type of qualifier"
   (https://github.com/KhronosGroup/glslang/releases/tag/16.6.0).
-- three.js r187 (npm 0.187.0): `WebGPURenderer` runs node materials only.
+- three.js r188 (npm 0.188.0, checked 2026-12-27): `WebGPURenderer` runs node materials only.
 - PixiJS 8.23.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
   `vertex` and `fragment`; `defaultFilterVert` is exported from `src/filters/index.ts`
   (https://github.com/pixijs/pixijs/tree/v8.23.0/src/filters).
