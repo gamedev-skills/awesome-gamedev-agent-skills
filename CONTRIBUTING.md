@@ -11,7 +11,7 @@ so we add few of them, and many ideas fit better in a skill we already have. The
 authoring standard in [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md) and the
 [PR checklist](#pr-checklist-the-rubric).
 
-One person reviews everything here, so a reply can take a week or two.
+One person reviews everything here, so a reply can take a little while.
 
 ## Ground rules
 
