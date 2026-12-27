@@ -489,6 +489,15 @@
     "notes": "should-trigger save-systems. migration"
   },
   {
+    "id": "save-systems.s4",
+    "prompt": "our login bonus pays out twice when someone taps claim on their phone and tablet at the same time. unity client, small node server",
+    "expected": [
+      "save-systems"
+    ],
+    "kind": "should",
+    "notes": "should-trigger save-systems. one grant per player per day on a server"
+  },
+  {
     "id": "save-systems.nm",
     "prompt": "roblox DataStore SetAsync keeps throwing 'request was throttled' when lots of players leave at once",
     "expected": [

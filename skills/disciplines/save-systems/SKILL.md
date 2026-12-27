@@ -1,11 +1,11 @@
 ---
 name: save-systems
 description: >
-  Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave,
-  atomic writes and versioned migration. Use for save/load or a continue button, or saves that
-  corrupt after a crash or break after a patch. Not for Roblox DataStores (`roblox-datastores`),
-  data assets (`godot-resources`, `unity-scriptableobjects`) or genre save screens (`rpg`,
-  `visual-novel`).
+  Engine-neutral save and load (Godot and Python code): what to serialize, slots, autosave, atomic
+  writes, versioned migration. Use for save/load, a continue button, saves that corrupt after a crash
+  or break after a patch, saves from two devices, daily rewards, leaderboard scores. Not for
+  `roblox-datastores`, data assets (`godot-resources`, `unity-scriptableobjects`) or genre screens
+  (`rpg`, `visual-novel`).
 ---
 
 # Save systems
@@ -213,6 +213,8 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 
 ## References
 
+- `references/online-state.md`: read when saving across devices, granting daily rewards, or
+  validating leaderboard scores; includes a local transaction and conflict check.
 - `references/versioning-and-migration.md`: read when evolving a schema (additive, rename and
   removal migrations), keeping a save corpus, rotating backups, choosing JSON vs binary,
   writing load-time validation, finding where saves live per engine, or setting up Steam Cloud.
