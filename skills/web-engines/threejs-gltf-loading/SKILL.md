@@ -1,7 +1,7 @@
 ---
 name: threejs-gltf-loading
 description: >
-  Loads glTF/GLB models into three.js r187 and plays their animations: GLTFLoader, DRACO, Meshopt
+  Loads glTF/GLB models into three.js r188 and plays their animations: GLTFLoader, DRACO, Meshopt
   and KTX2 decoders, AnimationMixer cross-fades and SkeletonUtils clones. Use when a model is
   invisible or tiny, decoder files 404, animations never play, or clones share one skeleton. Not
   for scene setup (`threejs-scene-setup`) or lighting (`threejs-materials-lighting`).
@@ -10,7 +10,7 @@ description: >
 # three.js glTF loading
 
 Loads `.gltf` / `.glb` models, including compressed geometry (DRACO, Meshopt) and textures
-(KTX2), and plays their animation clips. Patterns target **r187**; an existing project keeps
+(KTX2), and plays their animation clips. Patterns target **r188**; an existing project keeps
 its pinned release unless the user asks to upgrade. glTF is the runtime format to default
 to: OBJ has no scene graph or animation, and FBX is heavy to parse in a browser.
 
@@ -203,19 +203,21 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 
 ## Version notes
 
-Last verified: 2026-11-30 against three r187 (npm `three@0.187.0`, published 2026-10-30) and
-`@gltf-transform/cli` 4.5.1.
+Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21).
+`@gltf-transform/cli` 4.5.1 was checked 2026-11-30 and is still the latest release.
 
 - r185: `DRACOLoader` and `KTX2Loader` default to their bundled decoder folders;
   `DRACO_GLTF_CONFIG` added; `DRACOLoader.setDecoderConfig()` deprecated (removal planned
   for r194). r183: `KHR_meshopt_compression` supported next to `EXT_meshopt_compression`.
   r181: `KTX2Loader.detectSupportAsync()` deprecated.
+- r188 ships the same DRACO and Basis decoder files as r187 and needs no change here. The
+  patterns loaded DRACO, KTX2 with Meshopt, and an animated, cloned character on both.
 - gltf-transform 4.5.1 `optimize` defaults: `--compress meshopt`, `--flatten true`,
   `--join true`, `--join-named true`, `--instance true` (`--instance-min 5`),
   `--simplify true`, `--texture-compress auto`, `--texture-size 2048`.
   `--texture-compress ktx2` needs the `ktx` command from KTX-Software 4.4.0 or newer on
   `PATH`.
-- Sources: [r187 release notes](https://github.com/mrdoob/three.js/releases/tag/r187),
-  [r187 DRACOLoader.js](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/DRACOLoader.js),
-  [r187 GLTFLoader.js](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/GLTFLoader.js),
+- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
+  [r188 DRACOLoader.js](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/loaders/DRACOLoader.js),
+  [r188 GLTFLoader.js](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/loaders/GLTFLoader.js),
   [glTF Transform CLI](https://gltf-transform.dev/cli), `npx @gltf-transform/cli optimize --help`.

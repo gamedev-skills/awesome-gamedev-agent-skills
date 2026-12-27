@@ -77,7 +77,7 @@ jobs:
           python -m unittest tests.test_check_godot_project tests.test_check_unity_project
           tests.test_check_steam_build tests.test_check_ebitengine tests.test_check_defold_project
           tests.test_check_unity_build_size tests.test_build_report tests.test_game_loop
-          tests.test_unity_results tests.test_session_start_hook -v
+          tests.test_unity_results tests.test_sync_catalog tests.test_session_start_hook -v
 
   browser:
     name: Game Loop and browser engines

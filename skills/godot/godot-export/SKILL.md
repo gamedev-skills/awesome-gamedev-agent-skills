@@ -69,7 +69,7 @@ func _ready() -> void:
 ### 3. Write paths that survive export
 
 ```gdscript
-const SAVE_PATH := "user://savegame.tres"   # res:// is read-only inside a .pck
+const SAVE_PATH := "user://savegame.json"   # res:// is read-only inside a .pck
 
 func _ready() -> void:
     print(OS.get_user_data_dir())           # where user:// lives on this platform

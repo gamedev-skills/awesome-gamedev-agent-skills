@@ -44,7 +44,7 @@ GITHUB_TREE = f"{REPO_URL}/tree/main"
 SKILLS_ADD = f"npx skills add {REPO_SLUG}"
 INSTALL_CMD = f"{SKILLS_ADD} -y"
 PLUGIN_MARKETPLACE = "awesome-gamedev-agent-skills"
-# Claude Code users get this first: the plugin adds the router line itself (see docs/INSTALLATION.md).
+# For Claude Code: the plugin adds the router line itself (see docs/INSTALLATION.md).
 PLUGIN_CMD = f"claude plugin install gamedev --marketplace {REPO_SLUG}"
 SITE_NAME = "awesome-gamedev-agent-skills"
 # The line users add to their instruction file so the agent opens the router first, and the
@@ -89,7 +89,7 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "web-engines": (
         "Web Game Engine Agent Skills",
-        "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r187.",
+        "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r188.",
     ),
     "other-engines": (
         "Roblox, Bevy, pygame, LÖVE and Defold Agent Skills",
@@ -135,7 +135,7 @@ ENGINES: list[tuple[str, str, str, str, str]] = [
     ("Ebitengine", "2.10.7", "go.mod → ebiten/v2", "ebitengine", "ebitengine-"),
     ("Phaser", "4.3", "package.json → phaser", "web-engines", "phaser-"),
     ("PixiJS", "8.23", "package.json → pixi.js", "web-engines", "pixijs-"),
-    ("three.js", "r187", "package.json → three", "web-engines", "threejs-"),
+    ("three.js", "r188", "package.json → three", "web-engines", "threejs-"),
     ("Roblox", "", "*.rbxl(x) / Rojo project", "other-engines", "roblox-"),
     ("Bevy", "0.20", "Cargo.toml → bevy", "other-engines", "bevy-"),
     ("pygame-ce", "2.5.8", "*.py with import pygame", "other-engines", "pygame-"),
@@ -606,12 +606,11 @@ def router_step(slug: str = "", display: str = "") -> str:
     return f'<div class="router-step"><p>{text}</p>{block}</div>'
 
 
-def plugin_step() -> str:
-    """The Claude Code plugin command, shown above the install box."""
+def plugin_step(lead: str) -> str:
+    """The Claude Code plugin command, introduced by ``lead``."""
     return (
-        '<div class="router-step"><p class="next">In Claude Code, install the plugin. It also adds one line to the start '
-        "of each session so Claude picks the right skill without being told "
-        f'(<a href="{GITHUB_BLOB}/docs/INSTALLATION.md#the-line-the-plugin-adds">the line and how to turn it off</a>).</p>'
+        f'<div class="router-step"><p class="next">{lead} '
+        f'(<a href="{GITHUB_BLOB}/docs/INSTALLATION.md#the-line-the-plugin-adds">what it adds and how to turn it off</a>).</p>'
         f'{cmd_block([PLUGIN_CMD], "Claude Code")}</div>'
     )
 
@@ -1471,7 +1470,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
     plugin_html = ""
     if chips:
         plugin_html = f"""<details id="plugin" class="options"><summary>Claude Code plugin bundles {icon("chev", "ico chev")}</summary>
-<p>The <code>gamedev</code> plugin above includes everything. For a smaller install, add the marketplace, then the <code>router</code> and your engine.</p>
+<p>The <code>gamedev</code> plugin includes everything. For a smaller install, add the marketplace, then the <code>router</code> and your engine.</p>
 {cmd_block([f"claude plugin marketplace add {REPO_SLUG}"], "Claude Code")}
 <p class="bundles-hint">Click a bundle to copy its install command.</p>
 <div class="bundles">{chips}</div></details>"""
@@ -1483,10 +1482,9 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 {breadcrumb([("Skills", "../#skills"), ("Install", "")])}
 <h1>Install</h1>
 <p class="lead">Install {total} game development skills and the router in your project.</p>
-{plugin_step()}
-<p class="next">In any other agent, run this in your project folder.</p>
 {install_box()}
 {router_step()}
+{plugin_step("Using Claude Code? You can install the plugin instead. It adds that line for you at the start of each session")}
 <p class="next">Requires Node.js 22.20+. <a href="{base_url}/downloads/gamedev-skills.zip" download>Download the project ZIP</a> to start without a terminal. Unzip it and open <b>My Game</b> in your coding agent.</p>
 <details class="options"><summary>Options {icon("chev", "ico chev")}</summary>
 <dl>
@@ -1528,7 +1526,8 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
         plugin_html = ""
         if slug == "claude-code":
             plugin_html = (
-                f'{plugin_step()}\n<p class="next">Or copy the skills into one project instead.</p>\n'
+                plugin_step("Install the plugin. It also adds one line to the start of each session so Claude picks the right skill without being told")
+                + '\n<p class="next">Or copy the skills into one project instead.</p>\n'
             )
             note_html += (
                 "<p>Already have lots of skills? Claude Code only lists skill descriptions up to a budget. "

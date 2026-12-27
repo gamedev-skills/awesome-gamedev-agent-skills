@@ -69,6 +69,27 @@ class JumpTunerTests(unittest.TestCase):
             self.assertEqual(wrong.returncode, 1)
             self.assertIn("ERROR: apex height", wrong.stdout)
 
+    def test_log_with_a_byte_order_mark_is_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "jump.csv"
+            write_log(log, height=56, apex_time=0.35)
+            log.write_text(log.read_text(encoding="utf-8"), encoding="utf-8-sig")
+            result = run(JUMP, "--log", log)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("-> OK", result.stdout)
+
+    def test_cut_off_last_row_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "jump.csv"
+            write_log(log, height=56, apex_time=0.35)
+            rows = [line.split(",") for line in log.read_text(encoding="utf-8").splitlines()]
+            for last in ("99.5", "99.5,"):
+                with self.subTest(last=last):
+                    log.write_text("\n".join(f"{y},{t}" for t, y in rows) + f"\n{last}", encoding="utf-8")
+                    result = run(JUMP, "--log", log)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("-> OK", result.stdout)
+
     def test_bad_input_exits_2(self):
         self.assertEqual(run(JUMP, "--height", -1).returncode, 2)
         with tempfile.TemporaryDirectory() as tmp:

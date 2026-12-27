@@ -19,23 +19,22 @@ and [other agents](#agent-compatibility).
 choose an engine, build a playable game and refine it through playtests. In an
 existing project, it keeps your engine and version.
 
-**In Claude Code**, install the plugin. It also adds one line to the start of each session, so
-Claude picks the right skill without being told ([the line and how to turn it off](docs/INSTALLATION.md#the-line-the-plugin-adds)).
+Run this in your project folder.
 
 ```bash
-claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
-**In Codex, Cursor and other agents**, run this in your project folder. It installs the
-skills and adds the same line to your project's `AGENTS.md`.
+Then add this line to your project's `AGENTS.md` so your agent picks the right skill
+without being told. Gemini CLI reads `GEMINI.md` instead, and Claude Code reads `CLAUDE.md`
+instead when the project or a folder above it has one.
 
-```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -y &&
-  printf '\n%s\n' 'For any game-development task, load the `router` skill first and follow the skill it points to.' >> AGENTS.md
+```text
+For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
 
 <details>
-<summary>On Windows or in Gemini CLI, paste this to your coding agent instead</summary>
+<summary>Or paste this to your coding agent to do both</summary>
 
 ```text
 Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
@@ -48,6 +47,13 @@ For any game-development task, load the `router` skill first and follow the skil
 Then start a new chat.
 
 </details>
+
+**Using Claude Code?** You can install the plugin instead. It adds that line for you at the start
+of each session ([what it adds and how to turn it off](docs/INSTALLATION.md#the-line-the-plugin-adds)).
+
+```bash
+claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+```
 
 [Quick start](#quick-start) · [How Game Loop works](#game-loop) ·
 [Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
@@ -101,13 +107,7 @@ Open-source game development skills for AI coding agents. Created and maintained
 
 ## Quick start
 
-In Claude Code, install the plugin. There is nothing else to set up.
-
-```bash
-claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
-```
-
-In any other agent, run this in your project folder:
+Run this in your project folder:
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
@@ -120,6 +120,9 @@ instead when the project or a folder above it has one.
 ```text
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
+
+In Claude Code, the [plugin](docs/INSTALLATION.md#claude-code-plugin) does both steps:
+`claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills`.
 
 Open the folder in your agent and describe what you want. You don't need to name a
 skill. If your agent doesn't pick one up, type `/router` (or `/game-loop` for a whole
@@ -334,7 +337,7 @@ are in the [version guide](docs/VERSION-SUPPORT.md).
 |-------|-------|
 | [`ebitengine-game`](skills/ebitengine/ebitengine-game/SKILL.md) | Go 2D games: play-and-retry loop, input, pixel-art scaling, text, audio, tests, desktop, WASM and mobile builds |
 
-#### Web engines — 7 ([`skills/web-engines/`](skills/web-engines/)) · Phaser 4.3 · PixiJS 8.23 · three.js r187
+#### Web engines — 7 ([`skills/web-engines/`](skills/web-engines/)) · Phaser 4.3 · PixiJS 8.23 · three.js r188
 
 | Skill | Scope |
 |-------|-------|
@@ -342,7 +345,7 @@ are in the [version guide](docs/VERSION-SUPPORT.md).
 | [`phaser-core`](skills/web-engines/phaser-core/SKILL.md) | Phaser 4.3 (and pinned 3.90): Game config, Scene lifecycle, loader, Phaser 3 to 4 migration |
 | [`phaser-arcade-physics`](skills/web-engines/phaser-arcade-physics/SKILL.md) | Arcade Physics: bodies, velocity, gravity, colliders vs overlaps, groups, bullet pools |
 | [`pixijs-rendering`](skills/web-engines/pixijs-rendering/SKILL.md) | PixiJS 8.23 for games: async init, `Assets`, `Container`/`Sprite` scene graph, pointer drag, v7 to v8 |
-| [`threejs-scene-setup`](skills/web-engines/threejs-scene-setup/SKILL.md) | three.js r187 scene, camera, renderer, `setAnimationLoop`, resize, `OrbitControls`, `WebGPURenderer` |
+| [`threejs-scene-setup`](skills/web-engines/threejs-scene-setup/SKILL.md) | three.js r188 scene, camera, renderer, `setAnimationLoop`, resize, `OrbitControls`, `WebGPURenderer` |
 | [`threejs-gltf-loading`](skills/web-engines/threejs-gltf-loading/SKILL.md) | glTF/GLB loading with DRACO, Meshopt and KTX2, `AnimationMixer` cross-fades, `SkeletonUtils` clones |
 | [`threejs-materials-lighting`](skills/web-engines/threejs-materials-lighting/SKILL.md) | Standard, physical and unlit materials, lights, shadows, HDR environments, tone mapping |
 
