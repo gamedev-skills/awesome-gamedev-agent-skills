@@ -38,8 +38,8 @@ matches glTF's PBR model, and is the safe choice for imported assets.
 
 | Light | Direction/shape | Casts shadows | Notes |
 |-------|-----------------|:-------------:|-------|
-| `AmbientLight(color, intensity)` | uniform, everywhere | no | flat fill; no form |
-| `HemisphereLight(sky, ground, intensity)` | sky-to-ground gradient | no | great cheap outdoor fill |
+| `AmbientLight(color, intensity)` | uniform, everywhere | no | flat fill; no form; reflects on PBR materials since r188 |
+| `HemisphereLight(sky, ground, intensity)` | sky-to-ground gradient | no | great cheap outdoor fill; reflects on PBR materials since r188 |
 | `DirectionalLight(color, intensity)` | parallel rays (sun) | yes (orthographic) | the usual key/shadow light |
 | `PointLight(color, intensity, distance, decay)` | omni from a point | yes (6× cost) | bulbs, torches |
 | `SpotLight(color, intensity, distance, angle, penumbra, decay)` | cone | yes (perspective) | flashlights, stage |
@@ -49,7 +49,8 @@ Since r155 physically correct lighting is the default; the old switch
 (`physicallyCorrectLights`, later `useLegacyLights`) no longer exists in current
 releases, so old tutorial intensities look too dark. Practical starting
 intensities: key `DirectionalLight` 2–3,
-`HemisphereLight`/`AmbientLight` fill ≈ 0.5–1.5. `PointLight`/`SpotLight` use
+`HemisphereLight`/`AmbientLight` fill ≈ 0.5–1.5, or none to 0.5 next to an environment
+map, because since r188 the fill adds its own reflection on top. `PointLight`/`SpotLight` use
 inverse-square `decay` (default 2), so they fall off fast — increase intensity or
 reduce `decay` if a lamp seems too dim.
 
@@ -99,7 +100,8 @@ pmrem.dispose();  // the generated texture stays valid
 `RoomEnvironment` was repositioned in r183, so a project upgraded across that
 release lights slightly differently; re-check exposure and `scene.environmentIntensity`.
 r187 rebuilt PMREMs on cube render targets and removed `CubeUVReflectionMapping`, so
-IBL also shifts slightly when upgrading across r187; the code above is unchanged.
+IBL also shifts slightly when upgrading across r187. r188 shifts rough metals a little
+again. The code above is unchanged.
 
 `PMREMGenerator` pre-filters any environment (HDR, RoomEnvironment, or a rendered
 scene) into the mip-mapped format PBR materials sample for reflections at varying

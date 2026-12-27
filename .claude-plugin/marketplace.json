@@ -184,7 +184,7 @@
       "name": "web-engines",
       "source": "./",
       "strict": false,
-      "description": "Browser game playtesting, Phaser 4.3, PixiJS 8.23 and three.js r187.",
+      "description": "Browser game playtesting, Phaser 4.3, PixiJS 8.23 and three.js r188.",
       "skills": [
         "./skills/web-engines/web-game-playtest",
         "./skills/web-engines/phaser-core",

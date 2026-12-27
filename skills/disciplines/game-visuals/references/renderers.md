@@ -1,7 +1,8 @@
 # Lighting and effects by renderer
 
 Use the row for the running project. Verify it in the build the player opens. An editor
-preview may use another quality level or graphics API. Sources checked 2026-12-14.
+preview may use another quality level or graphics API. Sources checked 2026-12-14
+(three.js 2026-12-27).
 
 ## Contents
 
@@ -82,11 +83,12 @@ inspect motion trails.
 
 ## Browser and 2D games
 
-In three.js r187, check a well-lit `MeshStandardMaterial` with a suitable environment
+In three.js r188, check a well-lit `MeshStandardMaterial` with a suitable environment
 before adding passes. Roughness controls the spread of reflections. A wet road is
 usually a dielectric with a smooth water layer. Turning the road metallic changes
-the material. Consider `Reflector` for a flat mirror and budget for another view.
-For bloom, inspect highlights before the final output transform. A `Raycaster` used
+the material. Since r188 ambient and hemisphere lights reflect too, so lower that fill if
+a dark wet road looks too bright. Consider `Reflector` for a flat mirror and budget for
+another view. For bloom, inspect highlights before the final output transform. A `Raycaster` used
 for object picking says nothing about how pixels are rendered.
 
 For Canvas, Phaser or PixiJS, a cropped, vertically flipped drawing below the shoreline,
@@ -95,8 +97,8 @@ fireflies and cap transparent layers. On slow phones, cache the static scenery, 
 the water or glow layer resolution and preserve the input rate.
 
 [Standard material](https://threejs.org/docs/#MeshStandardMaterial)
-· [Reflector](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/objects/Reflector.js)
-· [Bloom pass](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/postprocessing/UnrealBloomPass.js)
+· [Reflector](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/objects/Reflector.js)
+· [Bloom pass](https://github.com/mrdoob/three.js/blob/r188/examples/jsm/postprocessing/UnrealBloomPass.js)
 
 ## Roblox Studio
 
