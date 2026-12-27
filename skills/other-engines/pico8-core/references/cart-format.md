@@ -60,35 +60,55 @@ __gfx__
 
 - Every name, number, string, operator and opening bracket is one token; `?` counts as one.
 - Free: `,` `.` `:` `;` `::`, closing brackets, `end`, `local` and comments.
-- A `-` or `~` written straight against a number, where it cannot be a subtraction, is part of
-  the number: `a=-1` is 3 tokens and `b=2-1` is 5.
+- A `-` or `~` written straight against a number is part of it, so `a=-1` is 3 tokens, when it
+  comes after an operator, an opening bracket, a comma or a keyword such as `return` or `and`.
+  It is a token of its own after a value (`b=2-1` is 5), after `..`, `;`, `#`, `@`, `$` and `in`,
+  and with a space before the number (`a=- 1` is 4).
+- `<<` and `>>` count twice when exactly one character and a `=` follow: `x=a>>1==b` is 8 tokens,
+  `x=a>>1 ==b` is 7.
 
 Over 8192 tokens, `run` stops with `program too large` and `8193 / 8192 tokens`.
 
 ## Counting characters
 
-`INFO` counts every character of the code, including `-->8` lines, the blank lines before the
-first data section, and a glyph such as ⬅️ as one character. For `#include`, it removes the
-whole line (indentation too) and adds the inserted code: a `.lua` file plus 2 characters, and 1
-more when the `#include` is the last line of the code; a whole `.p8`, its tabs joined with no
-line break.
+`INFO` counts every character of the code, including `-->8` lines and the blank lines before the
+first data section, but not the last line break. A character of PICO-8's own set, such as ⬅️, ♥
+or あ, is one; any other character outside ASCII counts as its bytes in UTF-8 (é is 2, → is 3).
 
-The 65535-character load limit applies to the code as written in the file
-(`LOADED NAME.P8 (N CHARS)` shows that count, `#include` lines and all). Included code does not
-count toward it, but when the cart runs, the program with its included code is cut off at 65535
-characters.
+An `#include` line, indentation too, is replaced by the code of the file and a line break:
+
+| Included file | What is inserted |
+|---|---|
+| Starts with the `pico-8 cartridge` line, whatever its name | the code of its tabs, joined with no line break |
+| `.lua` | its text and 2 line breaks |
+| Any other text file, such as a `.p8` without the header line | its text and 1 line break |
+
+There are three limits:
+
+- 65535 for the code as written in the file, `#include` lines and all, or the cart does not load
+  (`could not load: code size > 64k`). `LOADED NAME.P8 (N CHARS)` shows that count.
+- 65536 for the program with its included code, or `run` stops with `program exceeds char limit`.
+- 65535 for the code above an `#include` and the included file together, or PICO-8 stops with
+  `#include file too long`. With no code above it, the file is cut off there without an error.
 
 ## #include
 
-- `#include file.lua` on its own line, indented or not, inserts the file. An `#include` inside a
-  long string or a comment is ignored.
-- Paths are relative to the cart and use `/` (`#include lib/player.lua`). Quotes give
+- `#include file.lua` on its own line, indented or not, inserts the file. The rest of the line is
+  the name, so `#include file.lua -- player` does not find it. `#INCLUDE`, `# include`, a tab
+  before the name and code earlier on the line all stop with `unexpected symbol near '#'`. An
+  `#include` inside a string or a comment is ignored.
+- Paths are relative to the cart and use `/` (`#include lib/player.lua`); one that starts with
+  `/` is relative to the folder PICO-8 keeps its carts in. Quotes give
   `could not #include file: "inc.lua"` and `try without the quotes`; a missing file gives
   `could not #include file: nope.lua`.
 - `#include lib.p8` inserts every code tab of that cart, joined with no line break between them.
   `#include lib.p8:1` inserts tab 1 only, and a tab that does not exist gives
-  `could not find tab 5`. A `.p8.png` cart can be included too; the checker cannot read its
-  code, so its tokens and characters are not in the `NOTE`.
+  `could not find tab 5`. The number is hex: tab 10 is `:a`, and `:10` inserts nothing, without
+  an error. Tabs work the same in a `.lua` file, but not in other text files.
+- A tab starts after a line that is exactly `-->8`. With a space in it, or as the first or last
+  line of the code, it is an ordinary comment.
+- A `.p8.png` cart can be included too; the checker cannot read its code, so its tokens and
+  characters are not in the `NOTE`.
 - Included files are read on every `run`, so edits to them show without a new `load`.
 - An `#include` inside an included file is not processed: the cart stops with `unexpected symbol
   near '#'` on that line.

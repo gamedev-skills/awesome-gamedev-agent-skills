@@ -40,10 +40,10 @@ below.
    will not load, more than 8192 tokens or 65535 characters, standard-library calls, code
    PICO-8 cannot parse (unclosed strings, comments and brackets, stray characters), `#include`
    problems, and `cartdata` problems: no call, a `dget` or `dset` just above the call, or a bad
-   id. Warnings cover `//` written as division, tabs that an `#include` runs together,
-   included code past 65535 characters, `\` in `#include` paths, malformed data rows and sfx
-   notes PICO-8 cannot store. The `NOTE` line gives tokens and characters as PICO-8's `INFO`
-   counts them. Re-run until it exits 0.
+   id. Warnings cover `//` written as division, tabs that an `#include` runs together, `\` in
+   `#include` paths, malformed data rows, sfx notes PICO-8 cannot store, and files it could not
+   read. The `NOTE` line gives tokens and characters as PICO-8's `INFO` counts them. Re-run
+   until it exits 0.
 4. **Run it in PICO-8.** Ask the user to `load` the cart in the PICO-8 console, type `info` and
    `run`, and report the counts and any error text. Error lines count from the top of their
    tab: line 1 of tab 0 is the line after `__lua__` (`line 26 (tab 0)` is file line 29 in a cart
@@ -156,6 +156,7 @@ another cart's. A second `cartdata` call switches to that id's numbers without a
 | `math.sin(r)`, `math.cos(r)` | `sin(t)`, `cos(t)` take turns (0-1), and `sin` is inverted: `sin(0.25)` is -1 |
 | `math.atan2(y, x)` | `atan2(dx, dy)` in turns: `atan2(1,0)` is 0, `atan2(0,-1)` is 0.25 |
 | `string.sub`, `string.byte`, `string.char` | `sub(s,i,j)`, `ord(s,i)`, `chr(n)`; `#s` is the length |
+| `s:len()`, `s:sub(1,2)`, `s:upper()` | strings have no methods: `#s`, `sub(s,1,2)`; `s[1]` is the first character |
 | `tonumber(s)`, `string.format` | `tonum(s)`; join with `..` (numbers convert) or `tostr(n)` |
 | `table.insert(t, i, v)`, `table.remove(t, i)` | `add(t,v,i)`, `deli(t,i)`; `add(t,v)` appends, `del(t,v)` removes the value v |
 | `table.sort` | none: write a short insertion sort |
@@ -165,6 +166,7 @@ another cart's. A second `cartdata` call switches to that id's numbers without a
 | `os.time()`, `os.date()` | `time()` (seconds since the cart started), `stat(80)`-`stat(85)` UTC and `stat(90)`-`stat(95)` local date and time |
 
 - Numbers are 16.16 fixed point: `32767+1` is -32768 and `0x7fff.ffff` is the largest value.
+  There are no exponents: `1e3` is a syntax error.
 - `\` divides and floors (`7\2` is 3, `-7\2` is -4), and `-7 % 3` is 2.
 - `//` starts a comment, so `x=7//2` sets x to 7 without an error.
 - Bitwise operators replace `bit32`: `& | ^^ ~ << >> >>>` (`^^` is xor; `-8>>1` is -4,
@@ -179,21 +181,27 @@ another cart's. A second `cartdata` call switches to that id's numbers without a
 - **`program too large`** when the cart runs → more than 8192 tokens, counting `#include`
   files. Shorten code or move data into the sprite sheet or map; the checker's `NOTE` and
   `INFO` both show the count.
-- **`could not load: code size > 64k`** → the cart's own code is over 65535 characters. With
-  `#include` files the cart still loads, but code past 65535 characters is cut off, which shows
-  up as a syntax error in an included file: keep the total under the limit.
-- **`attempt to index global 'math' (a nil value)`** or **`attempt to call global 'require'
-  (a nil value)`** → Lua 5.x code. Use the [PICO-8 Lua](#pico-8-lua) globals and `#include`.
+- **`could not load: code size > 64k`** → the cart's own code is over 65535 characters.
+  Code in `#include` files does not count towards that, but the cart then stops when it runs:
+  **`program exceeds char limit`** when the total is over 65536, or **`#include file too long`**
+  when a file does not fit after the code above it. Splitting a cart into files does not raise
+  the limit.
+- **`attempt to index global 'math' (a nil value)`**, **`attempt to call global 'require'
+  (a nil value)`** or **`attempt to call method 'sub' (a nil value)`** → Lua 5.x code. Use the
+  [PICO-8 Lua](#pico-8-lua) globals and `#include`.
 - **A value is wrong but nothing errors, e.g. `x=7//2` sets x to 7** → `//` starts a comment
   in PICO-8. Write `7\2`.
 - **`could not #include file: "inc.lua"` and `try without the quotes`** → write
-  `#include inc.lua`, with no quotes; paths are relative to the cart and use `/`.
+  `#include inc.lua`, with no quotes and no comment after it; paths are relative to the cart and
+  use `/`.
 - **`unexpected symbol near '#'` on an `#include` line** → the `#include` is inside an included
-  file, and includes are not nested. Move it into the cart itself.
+  file, and includes are not nested: move it into the cart itself. Or it is not written as
+  `#include name`, in lower case and on a line of its own.
 - **After `#include lib.p8`, one tab's code runs into the next (a syntax error, or code that
-  never runs)** → a whole `.p8` is inserted with its tabs joined and no line break
-  between them, so a `--` comment at the end of one tab swallows the next tab's first line. End
-  each tab with an empty line, or include tabs one at a time (`#include lib.p8:1`).
+  never runs)** → a whole `.p8`, or a `.lua` file with `-->8` lines, is inserted with its tabs
+  joined and no line break between them, so a `--` comment at the end of one tab swallows the
+  next tab's first line. End each tab with an empty line, or include tabs one at a time
+  (`#include lib.p8:1`).
 - **`dget called before cartdata()`** (or `dset`) → call `cartdata` in `_init`, before any
   `dget` or `dset`.
 - **`cart data id: bad char`**, **`bad cart data id`** → the id has a character outside `a-z`,
