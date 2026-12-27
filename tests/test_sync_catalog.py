@@ -32,7 +32,8 @@ class SyncCatalogTests(unittest.TestCase):
         self.root = Path(temp_dir.name)
         for name in sync_catalog.FILES:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(REPO_ROOT / name, self.root / name)
+            # A Windows checkout has CRLF. Copy as LF, which is what the repository stores.
+            self.write(name, (REPO_ROOT / name).read_text(encoding="utf-8"))
         for path in (REPO_ROOT / "skills").glob("*/*/SKILL.md"):
             self.add_skill(path.parent.parent.name, path.parent.name)
         self.total = len(self.skill_paths())
