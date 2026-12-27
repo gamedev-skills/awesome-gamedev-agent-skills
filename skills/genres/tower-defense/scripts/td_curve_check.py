@@ -120,6 +120,13 @@ def required_dps(wave: dict, kill_zone: float) -> tuple[float, float, float]:
     sets the need. sustained covers the whole wave, burst its toughest single enemy, and a dense
     group between slow ones can need more than both.
     """
+    if len(wave["groups"]) == 1:  # the worst stretch is one enemy or the whole wave
+        group = wave["groups"][0]
+        ehp = group["hp"] / (1.0 - group["armor"])
+        crossing = kill_zone / group["speed"]
+        burst = ehp / crossing
+        sustained = ehp * group["count"] / (group["spacing"] * (group["count"] - 1) + crossing)
+        return max(sustained, burst), sustained, burst
     enemies, spawn, burst = [], 0.0, 0.0
     for group in wave["groups"]:
         ehp = group["hp"] / (1.0 - group["armor"])
@@ -131,13 +138,12 @@ def required_dps(wave: dict, kill_zone: float) -> tuple[float, float, float]:
     enemies.sort()
     sustained = sum(ehp for _, _, ehp in enemies) / enemies[-1][0]
     need = max(sustained, burst)
-    if len(wave["groups"]) > 1:  # for one group the worst stretch is one enemy or the whole wave
-        for start in {enter for _, enter, _ in enemies}:
-            total = 0.0
-            for leave, enter, ehp in enemies:
-                if enter >= start:
-                    total += ehp
-                    need = max(need, total / (leave - start))
+    for start in {enter for _, enter, _ in enemies}:
+        total = 0.0
+        for leave, enter, ehp in enemies:
+            if enter >= start:
+                total += ehp
+                need = max(need, total / (leave - start))
     return need, sustained, burst
 
 
