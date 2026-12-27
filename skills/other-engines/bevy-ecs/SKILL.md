@@ -174,6 +174,8 @@ and `.single(world)`. States need `bevy::state::app::StatesPlugin` next to `Mini
   `SystemSet`s, 0.20 weak ordering and schedule shuffling, `States` with `DespawnOnExit`,
   change detection and summary ticks, the `Commands` lifecycle and `despawn_all`, exclusive
   `&mut World` systems, and message/observer syntax.
+- Read `references/recording-footage.md` when the user wants a video, GIF or trailer clip of the
+  game: a recorder that steps Bevy's clock one video frame at a time so motion stays even.
 
 ## Related skills
 
