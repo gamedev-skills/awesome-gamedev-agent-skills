@@ -194,8 +194,8 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 - **In-place writes** corrupt saves on a crash or power loss. Write a temp file, keep a `.bak`.
 - **Godot JSON turns every number into a float**: `version` 3 loads as `3.0`, so
   `MIGRATIONS.has(data["version"])` is false, whole-Dictionary `==` against the original fails,
-  and integers above 2^53 (64-bit ids, big seeds) lose digits. Convert with `int()`, store big ids
-  as strings, or wrap the state with `JSON.from_native()` / `JSON.to_native()`.
+  and integers above 2^53 (64-bit ids, big seeds, `rng.state`) lose digits. Convert with `int()`,
+  store big ones as strings, or wrap the state with `JSON.from_native()` / `JSON.to_native()`.
 - **`JSON.parse_string` on a corrupt file** logs an engine error and returns `null`. Use a
   `JSON` instance and `parse()` when you need the error line and message for the player or log.
 - **Loading objects from save files.** Godot `str_to_var` or `get_var` with objects allowed, a
