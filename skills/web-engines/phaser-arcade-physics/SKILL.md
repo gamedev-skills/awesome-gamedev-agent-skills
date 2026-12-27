@@ -171,6 +171,15 @@ try {
   platforms static, immovable (`setImmovable(true)`) or non-pushable (`setPushable(false)`).
 - **The player shoves platforms around** → they are dynamic bodies; use a `staticGroup`, or
   `setImmovable(true)` for moving platforms.
+- **The player slides off a moving platform** → a tween moves the sprite, not its body, so
+  riders are left behind. In a `this.physics.world.on('worldstep', (dt) => ...)` listener call
+  `platform.body.setVelocityX((nextX - platform.body.center.x) / dt)`. Arcade then carries the
+  rider, so don't move the player as well. A tween with `setDirectControl()` drops riders when
+  the game runs below 60 fps. In a physics group also pass `frictionX: 1`; the default is 0.
+- **An overlap with a tilemap layer fires everywhere** → it reports every tile under the
+  body, empty ones (`index` -1) included. Check `tile.index` or a property in the callback.
+- **Bounce or gravity settings vanish** → adding a sprite to a physics group resets its body
+  to the group's config. Put the values in the config, or set them after adding.
 - **A static body moved but collides at the old spot** → static bodies do not follow their
   game object. Call `body.updateFromGameObject()` (or `refreshBody()` on the object).
 - **Fast bullets pass through thin walls** → Arcade has no swept collision, so a body that
@@ -203,7 +212,8 @@ try {
 
 ## Version notes
 
-Last verified: 2026-12-14 against Phaser 4.3.0.
+Last verified: 2026-12-14 against Phaser 4.3.0. The moving-platform, tilemap-overlap and
+group-default gotchas were run in 4.3.0 on 2026-12-27.
 
 - 4.3 can separate group collisions in a different order. For simultaneous pickups, collect
   unique pairs, then resolve ties by a stable game ID if the order changes the outcome.
