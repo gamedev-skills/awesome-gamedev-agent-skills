@@ -1,6 +1,6 @@
 # Input
 
-API baseline: Ebitengine v2.10.6. Snippets are patterns to adapt, with the
+API baseline: Ebitengine v2.10.7. Snippets are patterns to adapt, with the
 project's imports, initialization and validation.
 
 ## Contents
@@ -244,5 +244,5 @@ Keyboard events reach the game only while its canvas or iframe has focus. Ask th
 player to click or tap the game first (a title screen does this naturally), and
 avoid browser shortcuts (Ctrl+W, F5) as game controls.
 
-Source contracts: [input APIs](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/input.go)
-and [tick-based edge helpers](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/inpututil/inpututil.go).
+Source contracts: [input APIs](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/input.go)
+and [tick-based edge helpers](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/inpututil/inpututil.go).

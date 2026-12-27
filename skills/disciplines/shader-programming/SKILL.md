@@ -40,7 +40,8 @@ per-pixel cost in a profiler (`performance-optimization`).
    uniform is cheap.
 5. **Keep texture samples few**; they are usually the main cost.
 6. **Compile before looking** (see "Check it").
-7. **Ask for a visual check on the target device** with specific questions.
+7. **Inspect it in motion.** Compare the effect in a rendered scene on an available
+   target. Check edges against light and dark backgrounds. Name any untested device.
 
 ## Patterns
 
@@ -130,9 +131,10 @@ void main() {
    shows no edge colour and at 1 discards everything; a vignette at `strength` 0 leaves the image
    unchanged. Read the maths off the code, or render a test quad in the engine and read pixels
    back.
-3. **Ask the user to look on the target hardware** and report specific things: "Does the dissolve
-   show specks at 0? Is the outline cut off at the sprite edge? Does the effect shimmer or band on
-   your phone? Is the texture upside down?" Desktop drivers forgive things mobile GPUs do not.
+3. **Compare frames on the target hardware** where available. Check dissolve at 0
+   and 1, sprite-edge clipping, texture orientation and shimmer during motion. Report
+   desktop and phone results separately. A desktop capture cannot establish mobile GPU
+   compatibility.
 
 ## Gotchas
 
@@ -169,6 +171,7 @@ void main() {
 
 ## Related skills
 
+- `game-visuals` can help translate a desired look into an effect and compare it in motion.
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
 - `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.

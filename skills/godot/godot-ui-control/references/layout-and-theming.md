@@ -1,4 +1,4 @@
-# Control layout & theming reference (Godot 4.7)
+# Control layout & theming reference (Godot 4.x)
 
 Depth companion to `godot-ui-control`.
 

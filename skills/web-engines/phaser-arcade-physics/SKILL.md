@@ -12,7 +12,7 @@ description: >
 
 Moves and collides sprites with Phaser's Arcade engine: axis-aligned rectangles and circles,
 no rotation in collision, no joints. That is enough for most platformers, shooters and
-top-down games, and it is fast. New projects target **Phaser 4.2**; check the installed major
+top-down games, and it is fast. New projects target **Phaser 4.3**. Check the installed version
 before editing an existing project. If the game needs hinges, springs, slopes or rotated
 polygons, Matter physics is the separate engine for that, and its bodies never collide with
 Arcade bodies.
@@ -95,7 +95,8 @@ update() {
   const onGround = this.player.body.blocked.down; // same as body.onFloor()
   const dir = (this.cursors.right.isDown ? 1 : 0) - (this.cursors.left.isDown ? 1 : 0);
   this.player.setVelocityX(dir * 160);
-  if (this.cursors.up.isDown && onGround) this.player.setVelocityY(-450);
+  const jumpPressed = Phaser.Input.Keyboard.JustDown(this.cursors.up);
+  if (jumpPressed && onGround) this.player.setVelocityY(-450);
 }
 ```
 
@@ -138,28 +139,31 @@ update() {
 ## Verify
 
 1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. Probe the running game. If `phaser-core`'s headless smoke script is in use, put this body
-   in its `page.evaluate(() => { ... })` after a two-second wait, adjusting the scene key and
-   object names:
+2. In the running game wait for a landing, press and **hold** jump, then confirm a
+   single takeoff and a stable landing. With a test-only `window.game` in Playwright:
 
 ```js
-const s = window.game.scene.getScene('play');
-return {
-  bodies: s.physics.world.bodies.size,          // dynamic bodies alive
-  staticBodies: s.physics.world.staticBodies.size,
-  playerOnFloor: s.player.body.blocked.down,    // true once the player has landed
-  playerY: Math.round(s.player.y),
-};
+const grounded = () => window.game?.scene.getScene('play')?.player?.body?.blocked.down;
+await page.waitForFunction(grounded);
+await page.keyboard.down('ArrowUp');
+try {
+  await page.waitForFunction(() => window.game.scene.getScene('play').player.body.velocity.y < 0);
+  await page.waitForFunction(grounded);
+  await page.waitForFunction(() => window.game.scene.getScene('play').player.body.velocity.y === 0);
+} finally {
+  await page.keyboard.up('ArrowUp');
+}
 ```
 
-   Expect `playerOnFloor: true` and a `playerY` resting on the ground for a platformer, and a
-   body count that stays flat while firing (the pool is recycling).
-3. With `debug: true`, take a screenshot and check that hitboxes sit on the art. Without
-   browser automation, ask the user to run with `debug: true` and report whether the outlines
-   match the sprites and where the player stops.
+3. Watch the hitboxes with `debug: true`. Trigger more shots than the pool size and verify
+   the group size levels off and an inactive member can be fired again. Inspect the debug
+   capture for mismatched outlines, then switch debug off.
 
 ## Gotchas
 
+- **Holding jump causes another jump on landing** → read `JustDown` every update before
+  the ground check. Short-circuiting with `onGround && JustDown(key)` can leave an airborne
+  press unconsumed until landing. Implement an explicit time window for buffered jumps.
 - **Sprite ignores physics** → it was made with `this.add.sprite`, so it has no body. Use
   `this.physics.add.sprite` or `this.physics.add.existing(obj)`.
 - **`onFloor()` is always false** → nothing to land on: add the `collider` with the ground,
@@ -199,12 +203,17 @@ return {
 
 ## Version notes
 
-Last verified: 2026-11-30 against Phaser 4.2.1 (npm `latest`, published 2026-07-09).
+Last verified: 2026-12-14 against Phaser 4.3.0.
 
-- Checked in the v4.2.1 source: `arcade.fps` defaults to 60 and `fixedStep` to true; bodies,
+- 4.3 can separate group collisions in a different order. For simultaneous pickups, collect
+  unique pairs, then resolve ties by a stable game ID if the order changes the outcome.
+  Group factories now honor the config passed alongside existing children. Recheck inherited
+  body settings. The new Matter resting thresholds have no effect on Arcade.
+- Checked in the v4.3.0 source: `arcade.fps` defaults to 60 and `fixedStep` to true; bodies,
   static bodies and static groups start in category 1 with mask 1; a dynamic group's mask is
   `2147483647` (bits 0–30), so the 32nd category `nextCategory()` allows (bit 31) is outside
   it; drag applies only at zero acceleration.
-- Sources: [Arcade World.js](https://github.com/phaserjs/phaser/blob/v4.2.1/src/physics/arcade/World.js),
-  [Arcade Body.js](https://github.com/phaserjs/phaser/blob/v4.2.1/src/physics/arcade/Body.js),
+- Sources: [Arcade World.js](https://github.com/phaserjs/phaser/blob/v4.3.0/src/physics/arcade/World.js),
+  [Arcade Body.js](https://github.com/phaserjs/phaser/blob/v4.3.0/src/physics/arcade/Body.js),
+  [4.3 changes](https://github.com/phaserjs/phaser/releases/tag/v4.3.0),
   `npm view phaser dist-tags`.

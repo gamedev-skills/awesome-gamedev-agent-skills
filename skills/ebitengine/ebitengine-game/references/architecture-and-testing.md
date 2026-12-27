@@ -1,6 +1,6 @@
 # Architecture and testing
 
-API baseline: Ebitengine v2.10.6. Snippets illustrate patterns to adapt; a
+API baseline: Ebitengine v2.10.7. Snippets illustrate patterns to adapt; a
 production project must supply imports, initialization and validation.
 
 ## Contents
@@ -317,5 +317,5 @@ func savePNG(screen *ebiten.Image, path string) error {
 - Errors returned from `Update` stop the game and come back from `RunGame`; return
   wrapped errors instead of `log.Fatal` deep inside scenes.
 
-Source contracts: [game loop and focus policy](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/run.go)
+Source contracts: [game loop and focus policy](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/run.go)
 and [Go file replacement guarantees](https://pkg.go.dev/os#Rename).

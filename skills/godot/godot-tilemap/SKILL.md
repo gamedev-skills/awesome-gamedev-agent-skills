@@ -1,16 +1,16 @@
 ---
 name: godot-tilemap
 description: >
-  Godot 4.7 tile maps with TileMapLayer and TileSet: atlas sources, data layers, terrain
+  Godot 4 tile maps with TileMapLayer and TileSet: atlas sources, data layers, terrain
   autotiling and set_cell or local_to_map at runtime. Use for 2D tile levels in Godot, tiles with
   no collision, a click on the wrong cell or porting a deprecated TileMap. Not for Unity
   (`unity-tilemap-2d`), tile art (`create-game-assets`) or generation (`procedural-gen`).
 ---
 
-# Godot TileMap (4.7 TileMapLayer)
+# Godot TileMap (4.x TileMapLayer)
 
 Author tile levels with `TileMapLayer` + `TileSet`, attach per-tile collision and data,
-autotile with terrains, and edit cells at runtime. Targets **Godot 4.7**, where
+autotile with terrains, and edit cells at runtime. Targets **Godot 4.8**, where
 `TileMapLayer` replaces the deprecated `TileMap` node (see Version notes).
 
 ## When to use
@@ -27,17 +27,15 @@ design practice → `level-design`; 3D grids → `godot-3d-essentials` (GridMap)
 
 1. **One `TileMapLayer` per layer** (background, walls, foreground), grouped under a
    `Node2D`. All layers share one `TileSet` saved as an external `.tres`.
-2. **Build the TileSet.** The TileSet editor is click-only, so when you cannot drive the
-   editor, generate the `.tres` with a headless tool script (Pattern 1) and keep that
-   script in the repo. Otherwise, ask the user to make the change in the editor and
-   report the source id, atlas coordinates and layer names.
+2. **Build the TileSet.** With a connected editor use the TileSet panel. Otherwise,
+   generate the `.tres` with a headless tool script (Pattern 1). Read back the source ID,
+   atlas coordinates and layer names to verify the saved resource.
 3. **Add data layers on the TileSet**: physics layers (collision polygons plus their
    collision layer/mask bits), navigation layers, occlusion, and typed custom data layers
    (`damage: int`, `is_ladder: bool`).
 4. **Place tiles from code** with `set_cell`, `set_cells_terrain_connect` or
    `set_cells_terrain_path`. The cells in a `.tscn` are an encoded `tile_map_data`
-   byte array, so never edit them by hand; write a generator script or ask the user to
-   paint in the editor.
+   byte array. Use a generator script or the editor's painting tools.
 5. **Per-layer collision/navigation** are on by default (`collision_enabled` /
    `navigation_enabled` = `true` on each `TileMapLayer`); turn them off on decorative layers
    that should not collide or carry navigation.
@@ -47,9 +45,9 @@ design practice → `level-design`; 3D grids → `godot-3d-essentials` (GridMap)
    - Prove the tiles behave with a headless test (Pattern 4): on a fresh checkout run
      `godot --headless --path . --import` first so the tile texture is imported, then
      `godot --headless --path . --script res://tests/test_tiles.gd`, and read the exit
-     code. With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run
-     it and paste the output. For a visual check, ask the user to run
-     `godot --path . --debug-collisions` and report whether walls show shapes.
+     code. For a visual check use `godot --path . --debug-collisions` and inspect
+     seams and wall shapes. With no editor available, report which checks ran and which
+     tiles still need an engine test.
 
 ## Patterns
 
@@ -179,13 +177,15 @@ func _initialize() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
+reference, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the 4.8 class reference).
 
 - `TileMap` has been deprecated in favor of `TileMapLayer` since 4.3.
 - `TileMapLayer.tile_map_data` is stored as a `PackedByteArray` in scenes.
 
-Sources: [TileMapLayer @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/TileMapLayer.xml),
-[TileSet @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/TileSet.xml),
-[TileSetAtlasSource @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/TileSetAtlasSource.xml),
-[tile_map_layer.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/2d/tile_map_layer.cpp),
+Sources: [TileMapLayer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileMapLayer.xml),
+[TileSet @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileSet.xml),
+[TileSetAtlasSource @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileSetAtlasSource.xml),
+[tile_map_layer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/tile_map_layer.cpp),
 [Using TileMaps](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html).

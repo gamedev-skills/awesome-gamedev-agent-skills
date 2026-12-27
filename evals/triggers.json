@@ -2965,6 +2965,7 @@
     "id": "combo.15",
     "prompt": "build a 2D puzzle game in Go with Ebitengine, sokoban style with undo",
     "expected": [
+      "game-loop",
       "ebitengine-game",
       "puzzle"
     ],
@@ -3262,5 +3263,351 @@
     "expected": [],
     "kind": "none",
     "notes": "'level up'/'game studio' trap"
+  },
+  {
+    "id": "game-loop.s1",
+    "prompt": "make me a game. surprise me",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.s2",
+    "prompt": "i cant code. can you make a whole cozy game about finding lost cats and keep trying it until it plays well on my phone?",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.s3",
+    "prompt": "Use Game Loop on this game with Ultra effort. keep the best version as you go, you decide what needs work.",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.s4",
+    "prompt": "resume the arcade run from my Game Loop journal, finish the levels and replay them",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.nm",
+    "prompt": "fix the update loop in my pygame project, movement slows when fps drops",
+    "expected": [
+      "pygame-core"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-loop.nm2",
+    "prompt": "how would I start learning game development? just give me advice, no code",
+    "expected": [],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-loop.nm3",
+    "prompt": "make a tiny throwaway greybox to find out if this mechanic is fun, then decide whether to keep it",
+    "expected": [
+      "prototype-fast"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "web-game-playtest.s1",
+    "prompt": "playtest my browser game in Chromium, tap start, score, restart and show screenshots",
+    "expected": [
+      "web-game-playtest"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "web-game-playtest.s2",
+    "prompt": "the canvas in my web game boots but sometimes ignores input. can you reproduce it with a repeatable Playwright test?",
+    "expected": [
+      "web-game-playtest"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "web-game-playtest.s3",
+    "prompt": "verify this browser game on a narrow phone, play through a loss and check for console errors",
+    "expected": [
+      "web-game-playtest"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "web-game-playtest.nm",
+    "prompt": "use playwright to test the checkout form on my bookstore site",
+    "expected": [],
+    "kind": "near-miss"
+  },
+  {
+    "id": "web-game-playtest.nm2",
+    "prompt": "help me set up the Phaser loader and fix the order my scenes start",
+    "expected": [
+      "phaser-core"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "prototype-fast.nm2",
+    "prompt": "make a complete polished game in one go. you pick the idea, playtest it and keep improving it yourself",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "combo.loop-browser",
+    "prompt": "Use Game Loop to make a tiny browser game and use Playwright to play it and capture a replay",
+    "expected": [
+      "game-loop",
+      "web-game-playtest"
+    ],
+    "kind": "combo"
+  },
+  {
+    "id": "combo.loop-godot",
+    "prompt": "Use Game Loop on my Godot platformer. Keep retuning CharacterBody2D movement each time you play a level.",
+    "expected": [
+      "game-loop",
+      "godot-2d-movement",
+      "platformer"
+    ],
+    "kind": "combo"
+  },
+  {
+    "id": "none.game-title",
+    "prompt": "what are the rules of the board game go? no coding or game design",
+    "expected": [],
+    "kind": "none"
+  },
+  {
+    "id": "game-loop.s5",
+    "prompt": "make me a game",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.s6",
+    "prompt": "I want a tiny game I can open from one HTML file on my laptop. Make it feel expensive. You pick what happens.",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.s7",
+    "prompt": "I want a game, ultra realistic graphics and just 2 passes. Choose the engine, play it and give me the result.",
+    "expected": [
+      "game-loop"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.nm4",
+    "prompt": "I'm just learning. Is a browser or an editor easier for my first game? Just compare.",
+    "expected": [],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-loop.nm5",
+    "prompt": "My music loop has a click at the seam. How do I make a seamless loop in a game?",
+    "expected": [
+      "audio-design"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "web-game-playtest.s4",
+    "prompt": "Play this offline HTML game with keyboard input and verify I can restart with no network",
+    "expected": [
+      "web-game-playtest"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-loop.nm6",
+    "prompt": "Suggest an idea for a small game I can finish in a weekend. No implementation yet.",
+    "expected": [],
+    "kind": "near-miss"
+  },
+  {
+    "id": "combo.loop-unreal",
+    "prompt": "Make me a playable game about a traveling carnival with Game Loop in Unreal Engine. Use C++ GameMode and Character classes. Play and refine it.",
+    "expected": [
+      "game-loop",
+      "unreal-cpp-gameplay"
+    ],
+    "kind": "combo"
+  },
+  {
+    "id": "game-visuals.s1",
+    "prompt": "My game's alley looks dry even in the rain. Can the signs leave little streaks of color in the puddles as I walk?",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.s2",
+    "prompt": "when sunlight hits the red carpet i want a bit of red on the white walls, that global elimination thing",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.s3",
+    "prompt": "my little island is too still. give it some floating sparks in the shade, like fireflies, but keep the collectibles easy to spot",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.s4",
+    "prompt": "I'd love that shiny ray traced look in my racing game on older phones. Work with my current engine.",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.s5",
+    "prompt": "The game needs actual hardware ray traced reflections on supported PCs. Help me check if this pipeline can do it.",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.s6",
+    "prompt": "Wish the light in my 2D platform game's forest came through the leaves in little beams with dust dancing in them",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.s7",
+    "prompt": "make the club scene cinematic. the neon is bright but the floor stays black. i'm using Unity URP",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.s8",
+    "prompt": "the little coins in my game are supposed to sparkle only as you turn. they look like plastic disks now",
+    "expected": [
+      "game-visuals"
+    ],
+    "kind": "should"
+  },
+  {
+    "id": "game-visuals.nm",
+    "prompt": "The floor sparkles as the camera moves and it looks terrible. Help me correct the GLSL shader math for normal map aliasing.",
+    "expected": [
+      "shader-programming"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-visuals.nm2",
+    "prompt": "draw a 16x16 pixel sprite sheet of four sparkle frames with transparent background for my game",
+    "expected": [
+      "create-game-assets"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-visuals.nm3",
+    "prompt": "Why is this Niagara emitter disappearing whenever I look away from its spawn point? Check the GPU bounds.",
+    "expected": [
+      "unreal-niagara"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-visuals.nm4",
+    "prompt": "my match-3 swap feels unresponsive because the whole grid locks after each move. tune the feedback and easing only",
+    "expected": [
+      "game-feel"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-visuals.nm5",
+    "prompt": "How do I raycast from my Unity player to the ground without hitting its own capsule?",
+    "expected": [
+      "unity-physics"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "game-visuals.nm6",
+    "prompt": "in godot my kid's game has no sound, the volume slider says max. check buses and AudioStreamPlayer",
+    "expected": [
+      "godot-audio"
+    ],
+    "kind": "near-miss"
+  },
+  {
+    "id": "combo.visual-loop",
+    "prompt": "Make me a game about exploring a flooded city. I want the windows to ripple in the water below. You can pick the controls, play it and keep making it better.",
+    "expected": [
+      "game-loop",
+      "game-visuals"
+    ],
+    "kind": "combo"
+  },
+  {
+    "id": "combo.visual-three",
+    "prompt": "three.js game, I want convincing wet roads after rain. Can you tune my MeshStandardMaterial and environment lighting for that mood?",
+    "expected": [
+      "game-visuals",
+      "threejs-materials-lighting"
+    ],
+    "kind": "combo"
+  },
+  {
+    "id": "combo.visual-godot",
+    "prompt": "my Godot 4 3D dungeon feels flat. make torchlight fill the room using WorldEnvironment and improve the wall materials",
+    "expected": [
+      "game-visuals",
+      "godot-3d-essentials"
+    ],
+    "kind": "combo"
+  },
+  {
+    "id": "combo.visual-performance",
+    "prompt": "the glitter in my game's snow looks great but frame time spikes when the snow fills the screen. Profile it and keep that look.",
+    "expected": [
+      "game-visuals",
+      "performance-optimization"
+    ],
+    "kind": "combo"
+  },
+  {
+    "id": "none.visual-photo",
+    "prompt": "make the water sparkle in this vacation photo for my family album",
+    "expected": [],
+    "kind": "none"
+  },
+  {
+    "id": "none.elimination",
+    "prompt": "Who advances to the last round of a double elimination tournament with eight teams? Explain the bracket.",
+    "expected": [],
+    "kind": "none"
   }
 ]

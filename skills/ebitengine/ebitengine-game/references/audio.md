@@ -1,7 +1,7 @@
 # Audio
 
 Ebitengine v2.10, package `github.com/hajimehoshi/ebiten/v2/audio` with the
-`wav`, `vorbis` and `mp3` decoders. API baseline: v2.10.6. Snippets require the
+`wav`, `vorbis` and `mp3` decoders. API baseline: v2.10.7. Snippets require the
 project's imports and error handling around their callers.
 
 ## Contents
@@ -181,5 +181,5 @@ many contacts, but sustained ambience and soft UI feedback need different
 envelopes. Check clipping, repeated playback, music masking and the loop join
 by ear when playback is available; mark unlistened audio explicitly.
 
-Source contracts: [players and lifecycle](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/audio/audio.go)
-and [loop lengths and seam blending](https://github.com/hajimehoshi/ebiten/blob/v2.10.6/audio/loop.go).
+Source contracts: [players and lifecycle](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/audio/audio.go)
+and [loop lengths and seam blending](https://github.com/hajimehoshi/ebiten/blob/v2.10.7/audio/loop.go).

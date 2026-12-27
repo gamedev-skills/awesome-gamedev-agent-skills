@@ -1,6 +1,6 @@
 # Profiling and budgets
 
-Targets Godot 4.7, Unity 6.3 LTS and Unreal 5.8.
+Targets Godot 4.8, Unity 6.3 LTS and Unreal 5.9.
 
 Contents:
 1. CPU-vs-GPU triage
@@ -31,7 +31,7 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
 
 ## 2. Per-engine profiler quick start
 
-**Godot 4.7**
+**Godot 4.8**
 - Editor: **Debugger ▸ Profiler** (per-function script + physics time, frame time), **Debugger ▸
   Visual Profiler** (CPU and GPU time spent on rendering — the Profiler tab does not show GPU cost),
   and the **Monitors** tab (FPS, draw calls, video/static memory, object/node counts).
@@ -56,7 +56,7 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
 - **Project Auditor** (`com.unity.project-auditor` package) statically flags costly code and
   settings before you profile.
 
-**Unreal 5.8**
+**Unreal 5.9**
 - Console: `stat unit` (Frame / Game / Draw / RHIT / GPU ms — Game is the game thread, Draw the
   render thread, both CPU), `stat fps`, `stat scenerendering` (draw calls, primitives),
   `stat game`, `stat gpu`, `stat hitches` (logs frames over `t.HitchFrameTimeThreshold`).

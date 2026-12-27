@@ -8,11 +8,11 @@ The skill collection, organized by category:
 | Unity | [`unity/`](unity/) | Unity (C#, GameObjects, prefabs) |
 | Unreal | [`unreal/`](unreal/) | Unreal Engine (C++, Blueprints) |
 | Ebitengine | [`ebitengine/`](ebitengine/) | Go 2D games, input, rendering, audio, testing and builds |
-| Web engines | [`web-engines/`](web-engines/) | Phaser, PixiJS, three.js |
+| Web engines | [`web-engines/`](web-engines/) | Phaser, PixiJS, three.js and browser playtests |
 | Other engines | [`other-engines/`](other-engines/) | Bevy, pygame-ce, LÖVE, Defold, Roblox |
 | Disciplines | [`disciplines/`](disciplines/) | Cross-engine craft (game art, AI, physics, audio, shaders, …) |
 | Genres | [`genres/`](genres/) | Genre mechanics (platformer, RPG, shooter, …) |
-| Workflows | [`workflows/`](workflows/) | Prototyping, game jams, and shipping |
+| Workflows | [`workflows/`](workflows/) | Game Loop, prototyping, game jams and shipping |
 
 Each skill is a folder with a `SKILL.md`. The folder name must equal the skill's
 `name` frontmatter field. The master router lives in [`../router/`](../router/).

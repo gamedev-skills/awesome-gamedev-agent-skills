@@ -1,8 +1,9 @@
-# 2D physics patterns (Unity 6.3 LTS, Rigidbody2D)
+# 2D physics patterns (Unity 6.7 and 6.3 LTS, Rigidbody2D)
 
 Depth for `unity-physics`. All types are in `UnityEngine`. Checked against the 6000.3
 Scripting API (`Rigidbody2D`, `Physics2D`, `ContactFilter2D`, `PlatformEffector2D`) and the
-C# reference source at tag 6000.3.28f1.
+C# reference source at tag 6000.3.28f1. None of them is newly obsolete or removed in the
+source at tag 6000.7.0f1.
 
 ## Contents
 

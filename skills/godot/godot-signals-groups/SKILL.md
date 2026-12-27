@@ -1,7 +1,7 @@
 ---
 name: godot-signals-groups
 description: >
-  Godot 4.7 signals and node groups: typed signals, connect() with Callables, one-shot and
+  Godot 4 signals and node groups: typed signals, connect() with Callables, one-shot and
   deferred connections, event-bus autoloads and call_group broadcasts. Use when nodes must talk
   without hard references, a handler fires twice or never, or the log says "already connected".
   Not for GDScript syntax (`godot-gdscript`) or autoload setup (`godot-nodes-scenes`).
@@ -10,7 +10,7 @@ description: >
 # Godot Signals & Groups (4.x)
 
 Decouple nodes with signals and act on many nodes at once with groups, instead of
-hard-coding references between scenes. Targets **Godot 4.7** (see Version notes).
+hard-coding references between scenes. Targets **Godot 4.8** (see Version notes).
 
 ## When to use
 
@@ -57,8 +57,8 @@ autoload registration → `godot-nodes-scenes`.
      grep -nE "^ *(SCRIPT ERROR|ERROR):" run.log   # signal errors print as ERROR: lines
      ```
 
-     With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run it and
-     paste `run.log`.
+     Trace a specific emission, receiver and effect. Reload the scene and check the count.
+     Duplicate connections and stale listeners often surface only on the second run.
 
 ## Patterns
 
@@ -175,14 +175,16 @@ state it should change.
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18).
+Last verified: 2026-12-16 against Godot 4.8-stable: its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, the timeout helper included, and the
+messages below match the 4.8 source.
 
 - Variadic rest parameters (`..._args`), used by the reference's timeout helper, exist
   since GDScript 4.5.
-- The "already connected" and "Method expected N argument(s)" messages match 4.7.2's
+- The "already connected" and "Method expected N argument(s)" messages match 4.8's
   `object.cpp` and `variant.cpp`.
 
-Sources: [object.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/core/object/object.cpp),
-[variant.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/core/variant/variant.cpp),
-[Signal @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/Signal.xml),
+Sources: [object.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/core/object/object.cpp),
+[variant.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/core/variant/variant.cpp),
+[Signal @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Signal.xml),
 [Using signals](https://docs.godotengine.org/en/stable/getting_started/step_by_step/signals.html).

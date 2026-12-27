@@ -1,7 +1,8 @@
 # Web (WebGL / WebGPU) builds
 
 Read this when the target is a browser: itch.io, a game portal, your own site. Pass
-`--platform WebGL` to the checker. Checked against the Unity 6000.3 manual (2026-11).
+`--platform WebGL` to the checker. Checked against the Unity 6000.3 manual (2026-11); the 6.7
+note in step 3 against the 6000.7 manual and release notes (2026-12).
 
 ## What is limited
 
@@ -38,7 +39,13 @@ ls -l path/to/WebBuild/Build/
    ([Optimize Web for mobile](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/building-distribution/web-optimization-mobile)).
    It is a user build setting kept under `Library/`, not in `ProjectSettings/` (Unity's own
    `optimize-web` skill notes the same), so a CI machine does not inherit it from your Editor: set
-   it in the build script that makes the release.
+   it in the build script that makes the release. Unity 6.7 adds **Maximum Size Reduction**
+   (`WasmCodeOptimization.DiskSizeMax`) and **Maximum Size Reduction with LTO**
+   (`DiskSizeMaxLTO`, the one Unity suggests for shipping builds). Unity measured Maximum
+   Size Reduction at about 28.5% less code than the default Shorter Build Time setting, with
+   frames about 5% slower. Try it when code is
+   a large share of the download, and check the frame time after
+   ([6000.7 Web build settings](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/webgl/building-distribution/web-build-settings)).
 4. **Code size**: Strip Engine Code on and API Compatibility Level = .NET Standard. Enable
    Exceptions = None saves the most, but then any thrown exception aborts the player, so use it
    only when the game and its plugins never rely on catching exceptions; otherwise keep

@@ -1,7 +1,7 @@
 # Publishing and platforms
 
 Read for requested packaging/distribution work. These recipes target the
-v2.10.6 starter. Ebitengine's pure-Go desktop backend does not make every game's
+v2.10.7 starter. Ebitengine's pure-Go desktop backend does not make every game's
 SDKs/dependencies portable or establish runtime/store compatibility.
 Build commands are in the project-and-builds reference and automation in the
 ci-and-release reference.

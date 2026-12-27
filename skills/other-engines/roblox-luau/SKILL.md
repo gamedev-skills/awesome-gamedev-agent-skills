@@ -1,11 +1,10 @@
 ---
 name: roblox-luau
 description: >
-  Roblox Luau scripting and code structure: services, Instances, Script vs LocalScript vs
-  ModuleScript, the task library and typed Luau, with selene and luau-lsp checks. Use when a
-  LocalScript does not run, a client gets nil after joining or wait() needs replacing. Not for
-  remotes (`roblox-networking`), saving (`roblox-datastores`) or live-place edits
-  (`roblox-studio-workflow`).
+  Writes and debugs Roblox Luau scripts, services and modules. Use for LocalScript
+  execution, task scheduling, nil after joining, typed Luau, selene or luau-lsp errors.
+  Not for remotes (`roblox-networking`), saving (`roblox-datastores`), place structure,
+  tags, attributes or choosing where to put instances (`roblox-studio-workflow`).
 ---
 
 # Roblox Luau scripting
@@ -31,8 +30,8 @@ validation belong to `roblox-networking`.
    shared between server and client.
 7. **Check before reporting.** Run the project's static tools (below). With the Studio MCP server
    connected, `start_stop_play`, exercise the change with `execute_luau` on the matching datamodel,
-   then read `get_console_output` and report any new error or warning. Without it, ask the user to
-   press Play and paste the Output, from both the server and client views when both sides changed.
+   then read `get_console_output` and report any new error or warning. Without it, run available
+   offline tests and identify any client or server behavior that still needs Play mode.
 
 ### Static checks the agent can run
 
@@ -182,7 +181,7 @@ per-context divergence.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Roblox API notes verified 2026-11-30. Local tool versions checked 2026-12-14.
 
 - Luau's New Type Solver reached general release in November 2025 for nocheck and non-strict
   scripts. Strict-mode places opt in with `Workspace.UseNewLuauTypeSolver = Enabled`;
@@ -190,7 +189,13 @@ Last verified: 2026-11-30.
 - `SignalBehavior.Default` currently behaves as `Immediate`; Roblox states it will become
   `Deferred`.
 - `Player:LoadCharacter()` is deprecated in favour of `LoadCharacterAsync()`.
-- Tool versions checked: Rojo 7.7.1, selene 0.32.0, luau-lsp 1.70.1, Luau 0.748.
+- Tool versions checked: Rojo 7.7.1, selene 0.33.0, luau-lsp 1.71.0, Luau 0.750.
+- [selene 0.33.0](https://github.com/Kampfkarren/selene/releases/tag/0.33.0) parses
+  `while local` and `while const`. For a syntax error confined to lint, check the parser version.
+- [luau-lsp 1.71.0](https://github.com/JohnnyMorganz/luau-lsp/releases/tag/1.71.0)
+  switched `analyze` to the new solver by default. Check pinned CI and Studio settings
+  before changing code to silence a new diagnostic. Compare with
+  `--flag:LuauSolverV2=false` if reproducing an older solver's result.
 - To re-check an API: append `.md` to its Creator Hub URL, or start from
   `https://create.roblox.com/docs/llms.txt`.
 

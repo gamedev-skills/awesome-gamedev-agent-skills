@@ -125,11 +125,10 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 ## Verify
 
 1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. Probe the lighting state in the running page. Expose `renderer` and `scene` on `window`
-   (`Object.assign(window, { renderer, scene })`). Then pass this expression to Playwright's
-   `page.evaluate` as a string, so it runs in the page and not in Node (the smoke script in
-   `threejs-scene-setup` works), or ask the user to paste it into the browser console and
-   report the output:
+2. Probe the running **test build**. Make `renderer` and `scene` available to a temporary
+   test entry point (`Object.assign(window, { renderer, scene })`). After scene loading,
+   run the expression below through Playwright `page.evaluate`. Inspect the returned
+   values alongside a rendered frame. Keep test globals out of the release build.
 
 ```js
 (() => {
@@ -191,8 +190,10 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 
 ## Related skills
 
+- `game-visuals` can help identify which highlight, reflection or shadow the player wants.
 - `threejs-scene-setup`: renderer, camera and loop.
-- `threejs-gltf-loading`: models arrive with PBR materials this skill tunes.
+- For a black imported model, use `threejs-gltf-loading` to inspect the mesh materials in
+  `gltf.scene`. Try a known light and environment before replacing the original textures.
 - `shader-programming`: custom shader effects as a technique.
 
 ## Version notes

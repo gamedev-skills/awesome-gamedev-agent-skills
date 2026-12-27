@@ -41,7 +41,7 @@ smoothing (`camera-systems`), CPU cost of the simulation (`performance-optimizat
    per object, bounce and friction in a physics material.
 6. **Stabilize stacks and joints** with modest mass ratios, more solver iterations and sleeping.
 7. **Plan the layer matrix** as a named table: what each layer is, and what it scans.
-8. **Run the checks** below, then ask the user to judge feel with specific questions.
+8. **Run the checks** below, then evaluate motion in the game.
 
 ## Patterns
 
@@ -172,10 +172,10 @@ is reading the frame `dt`.
    the positions must match.
 3. Grep for forces, `velocity` writes and `move_and_slide` in `_process` / `Update`; move them
    to the fixed step.
-4. Ask the user to play at a capped low frame rate and at an uncapped high one (Godot
-   `--max-fps 30`, then `--disable-vsync`), throw the fastest object at the thinnest wall, stack
-   ten crates and push them, and report any jitter, pass-through or explosion, and whether the
-   motion feels floaty or heavy. Feel is their call; the numbers above are yours.
+4. Replay the same scene at low and high render rates (Godot `--max-fps 30`, then
+   `--disable-vsync`). Compare the actual rates. Test a fast object against a thin
+   boundary and push a stack of crates. Record missed contacts, penetration or jitter.
+   Separate those observations from a player’s judgment about weight.
 
 ## Gotchas
 

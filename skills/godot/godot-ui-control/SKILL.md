@@ -1,18 +1,18 @@
 ---
 name: godot-ui-control
 description: >
-  Godot 4.7 Control-node API for menus and HUDs: anchors, Containers, Theme and StyleBox, focus
+  Godot 4 Control-node API for menus and HUDs: anchors, Containers, Theme and StyleBox, focus
   neighbours and stretch settings, with a headless layout check. Use when Godot UI overlaps or
   drifts on resize, buttons ignore the gamepad, or an invisible panel swallows clicks. Not for
-  engine-neutral UI rules (`game-ui-ux`; load both) or rebinding (`input-systems`).
+  screen flow between menus (`game-ui-ux`) or rebinding (`input-systems`).
 ---
 
 # Godot UI / Control nodes (4.x)
 
 Lay out responsive UI with `Control` anchors and `Container` nodes, style it with a
 `Theme`, make it navigable by keyboard and gamepad, and prove the layout holds at more
-than one screen size. Targets **Godot 4.7** (see Version notes). Design rules (what a good
-HUD or menu needs) live in `game-ui-ux`; load both for engine UI work.
+than one screen size. Targets **Godot 4.8** (see Version notes). For design across screens,
+such as restoring focus after closing settings, see `game-ui-ux`.
 
 ## When to use
 
@@ -62,11 +62,15 @@ HUD or menu needs) live in `game-ui-ux`; load both for engine UI work.
    - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>` if you edited
      `.tscn`/`.tres` files (themes, StyleBoxes, fonts).
    - For a picture, on a machine with a GPU (not `--headless`), capture frames and look
-     at them: `godot --path . --resolution 2560x1080 --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
-     writes numbered PNGs next to that path. Repeat at 1280x720.
-   - With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run these
-     and paste the output or screenshots. Ask the user to try the menu with a gamepad
-     and report any button that cannot be reached.
+     at them. Movie Maker takes the frame size from Window Width/Height Override, not
+     `--resolution`, and crops any other window shape to fit. Put the size in an
+     `override.cfg` next to `project.godot` (`[display]`,
+     `window/size/window_width_override=2560`, `window/size/window_height_override=1080`),
+     run `godot --path . --write-movie $OUT/menu.png --quit-after 3 --scene res://ui/main_menu.tscn`
+     (it writes numbered PNGs next to that path), repeat at 1280x720, then delete `override.cfg`.
+   - Exercise focus in Play mode using `ui_down`, `ui_right` and `ui_accept` as
+     applicable. Open and dismiss a modal, then check `gui_get_focus_owner()` on
+     the viewport. Recorded actions test menu behavior. Report any untested hardware.
 
 ## Patterns
 
@@ -184,15 +188,30 @@ container) when the menu scrolls.
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+New projects default to Balloon focus navigation. Check `gui/common/auto_focus_strategy`
+before comparing an upgraded menu with a new one. Test keyboard and gamepad paths.
+Alt+Enter now maps to `ui_toggle_fullscreen`. Remove duplicate fullscreen handlers or
+disable `display/window/size/enable_toggle_fullscreen_shortcut` if you need your own.
+
+Last verified: 2026-12-16 against Godot 4.8-stable: the notes below match the 4.8 class
+reference, `main.cpp` and `--help`, and its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies (API cheat sheets were checked name by name against the
+4.8 class reference).
 
 - `Control.offset_transform_*` and the `VirtualJoystick` node are new in 4.7.
 - Default base size is 1152x648 and default stretch mode is `disabled`, aspect `keep`.
-- `--write-movie` with a `.png` path writes an image sequence; `--resolution` requests the
-  window size.
+- `--write-movie` with a `.png` path writes an image sequence (`menu00000000.png`, ...). The
+  frame size is the base size, replaced by Window Width/Height Override unless stretch mode
+  is `viewport`. `--resolution` only sizes the window, and Movie Maker crops and scales a
+  window of another shape to the frame size (`main.cpp`, `movie_writer.cpp`). On 4.8,
+  `--resolution 2560x1080` gave 1152x648 frames with the right edge cropped off, and an
+  `override.cfg` with the overrides gave 2560x1080 frames.
 
-Sources: [Control @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/Control.xml),
-[ProjectSettings @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/ProjectSettings.xml),
-[main.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp),
+Sources: [Control @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/Control.xml),
+[ProjectSettings @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/ProjectSettings.xml),
+[main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp),
+[movie_writer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/movie_writer/movie_writer.cpp),
 [Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html),
 [Godot 4.7 release](https://godotengine.org/releases/4.7).

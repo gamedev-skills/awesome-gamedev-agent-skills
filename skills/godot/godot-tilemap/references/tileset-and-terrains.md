@@ -1,4 +1,4 @@
-# TileSet & terrains reference (Godot 4.7)
+# TileSet & terrains reference (Godot 4.x)
 
 Depth companion to `godot-tilemap`.
 

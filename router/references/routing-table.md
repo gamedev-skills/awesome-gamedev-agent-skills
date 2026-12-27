@@ -2,14 +2,14 @@
 
 ## Contents
 
-- [Engine skills](#engine-skills): [Godot](#godot-skillsgodot-target-godot-47--read-after-projectgodot-is-detected) ·
-  [Unity](#unity-skillsunity-target-unity-63-lts--60003) ·
-  [Unreal](#unreal-skillsunreal-target-ue-58) ·
-  [Ebitengine](#ebitengine-skillsebitengine-target-v2106--go-125) ·
+- [Engine skills](#engine-skills): [Godot](#godot-skillsgodot-target-godot-48--read-after-projectgodot-is-detected) ·
+  [Unity](#unity-skillsunity-target-unity-67-lts--60007-existing-projects-63-lts) ·
+  [Unreal](#unreal-skillsunreal-target-ue-59) ·
+  [Ebitengine](#ebitengine-skillsebitengine-target-v2107--go-125) ·
   [Web engines](#web-engines-skillsweb-engines--detected-from-packagejson--imports) ·
   [Other engines](#other-engines-skillsother-engines)
-- [Disciplines](#disciplines-skillsdisciplines--cross-engine-concepts-load-with-the-engine-skill)
-- [Genres](#genres-skillsgenres--whole-game-templates-load-with-the-engine-skill)
+- [Disciplines](#disciplines-skillsdisciplines--cross-engine-concepts)
+- [Genres](#genres-skillsgenres--whole-game-templates)
 - [Workflows](#workflows-skillsworkflows--process--shipping-engine-independent)
 - [Keyword traps with no owner](#keyword-traps-with-no-owner)
 - [Binding gaps](#binding-gaps-be-honest-do-not-fabricate-a-skill)
@@ -17,12 +17,13 @@
 The exhaustive `task → category → skill` lookup the router body summarizes. Every name here is
 a real folder at `skills/<category>/<name>/SKILL.md`. Trigger words (`says:`) and file signals
 (`files:`) are the cues that should select each skill. `*` in a binding is filled with the
-**detected** engine (router body §1); where an engine lacks the exact skill, see "Binding gaps".
-When two skills both match, the router's ownership table (§3c) decides who leads.
+**target** engine. See "Binding gaps" if it lacks a specialist. When two skills match, start
+with the current problem. The last column lists possible companions. Add one when its
+part of the work comes up.
 
 ## Engine skills
 
-### Godot (`skills/godot/`, target Godot 4.7) — read after `project.godot` is detected
+### Godot (`skills/godot/`, target Godot 4.8) — read after `project.godot` is detected
 
 | Skill | Pick it when the request says / file signal |
 |-------|---------------------------------------------|
@@ -32,7 +33,7 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `godot-2d-movement` | "2D movement", `CharacterBody2D`, `move_and_slide`, top-down 8-direction, slopes, one-way platforms, `is_on_floor()` always false |
 | `godot-tilemap` | "tilemap", "tileset", terrain autotiling, `TileMapLayer`, "TileSet in code", `tile_map_data`, `set_cell`/`local_to_map`, porting `TileMap`; tileset `*.tres` |
 | `godot-physics` | "RigidBody", "Area2D", `body_entered` never fires, "collision layer/mask", "raycast hits itself", Jolt (2D + 3D) |
-| `godot-ui-control` | Godot UI, "Control node", anchors, Containers, Theme/StyleBox, focus neighbours, panel swallows clicks (load `game-ui-ux` too) |
+| `godot-ui-control` | Godot UI, "Control node", anchors, Containers, Theme/StyleBox, focus neighbours, panel swallows clicks |
 | `godot-animation` | `AnimationPlayer`, `AnimationTree`, `travel()` does nothing, `AnimatedSprite2D`, `Tween`, "Animation not found" |
 | `godot-shaders` | "Godot shader", "gdshader", `SHADER ERROR`, "headless shader compile", ShaderMaterial uniforms from GDScript; `*.gdshader` |
 | `godot-3d-essentials` | "3D", `Camera3D`, `WorldEnvironment`, scene renders black or washed out, invisible mesh, `GridMap`; `Node3D` |
@@ -43,7 +44,7 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `godot-csharp` | "Godot C#", "GodotSharp", `[Export]`/`[Signal]`, porting GDScript to C#; `*.cs` + `*.csproj` in a Godot project |
 | `godot-gdscript-headless-testing` | "headless test", Godot tests in CI, GitHub Actions for `.gd` tests, `godot --headless --script`, run exits 0 despite `SCRIPT ERROR` |
 
-### Unity (`skills/unity/`, target Unity 6.3 LTS / 6000.3)
+### Unity (`skills/unity/`, target Unity 6.7 LTS / 6000.7, existing projects 6.3 LTS)
 
 | Skill | Pick it when |
 |-------|--------------|
@@ -57,7 +58,7 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `unity-build-pipeline` | "build Unity", Build Profiles, player settings, IL2CPP vs Mono, code stripping, `BuildPipeline.BuildPlayer`, CI/headless builds, Addressables |
 | `unity-build-size` | "build too big", "reduce build size", "size limit", APK/AAB/IPA or WebGL build too large, itch/Steam download size, huge `sharedassets*.assets.resS`, glTF/GLB textures in a build |
 
-### Unreal (`skills/unreal/`, target UE 5.8)
+### Unreal (`skills/unreal/`, target UE 5.9)
 
 | Skill | Pick it when |
 |-------|--------------|
@@ -68,7 +69,7 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `unreal-niagara` | "Niagara", Unreal particles, muzzle flash, User parameters, effect vanishes at screen edge (bounds); `NS_`/`NE_` |
 | `unreal-packaging` | "package Unreal", Shipping build, cook, pak/IoStore, `RunUAT BuildCookRun`, "black screen in packaged build", "BUILD FAILED", map missing in build |
 
-### Ebitengine (`skills/ebitengine/`, target v2.10.6 / Go 1.25+)
+### Ebitengine (`skills/ebitengine/`, target v2.10.7 / Go 1.25+)
 
 | Skill | Pick it when |
 |-------|--------------|
@@ -78,6 +79,7 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 
 | Skill | Pick it when |
 |-------|--------------|
+| `web-game-playtest` | Playwright smoke test of a browser game, exercise canvas input and replay, verify screenshots and errors. Works without a known engine. |
 | `phaser-core` | "Phaser", Game config, Scene lifecycle, loader, assets undefined in `create`, black screen, HUD scene behind the game, Phaser 3 → 4 migration; dep `phaser` |
 | `phaser-arcade-physics` | "Arcade Physics", collider vs overlap, `onFloor()` always false, bullet pools, Phaser platformer or top-down controller |
 | `pixijs-rendering` | PixiJS **game or playable ad**, async `Application.init`, `Assets`, blank canvas, clicks not firing, drag stops at the sprite edge, v7 → v8 migration; dep `pixi.js`. Not for dashboards or charts. |
@@ -92,25 +94,26 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `bevy-ecs` | "Bevy", ECS components/systems/`Query`/`Commands`, schedules, States, observers, B0001 query conflict, pre-0.20 code (`EventReader`, `SpriteBundle`); `Cargo.toml` dep `bevy` |
 | `pygame-core` | "pygame", pygame-ce, event-update-draw loop, delta time, Sprite groups, "not responding" window, pygame vs pygame-ce conflict; `import pygame` |
 | `love2d-core` | "LÖVE", "love2d", `love.update(dt)`, `conf.lua`, blue error screen, blurry pixel art, speed tied to frame rate; `main.lua`/`conf.lua`/`*.love` |
-| `defold-core` | "Defold", collection/game object, `msg.post`, `on_input` never fires, `acquire_input_focus`, `factory.create`, collection proxy never loads, "could not be found when dispatching message", `bob.jar`; `game.project` + `*.collection`/`*.go`/`*.script` (target Defold 1.14.1) |
+| `defold-core` | "Defold", collection/game object, `msg.post`, `on_input` never fires, `acquire_input_focus`, `factory.create`, collection proxy never loads, "could not be found when dispatching message", `bob.jar`; `game.project` + `*.collection`/`*.go`/`*.script` (target Defold 1.14.2) |
 | `roblox-luau` | "Roblox", "Luau", services, Script vs LocalScript vs ModuleScript, LocalScript does not run, `task` library, replacing `wait()`, typed Luau, selene/luau-lsp; `*.luau` + `*.rbxl(x)` / Rojo |
 | `roblox-datastores` | "DataStore", lost player data, `UpdateAsync` vs `SetAsync`, session locking, items duplicate after teleport, "too many requests", `OrderedDataStore` leaderboard |
-| `roblox-ui` | Roblox HUD/shop/settings menu, `ScreenGui`, `PlayerGui`, `ResetOnSpawn`, `UDim2`, UI clips on phones, StyleSheet, gamepad selection, touch controls (load `game-ui-ux` too) |
+| `roblox-ui` | Roblox HUD/shop/settings menu, `ScreenGui`, `PlayerGui`, `ResetOnSpawn`, `UDim2`, UI clips on phones, StyleSheet, gamepad selection, touch controls |
 | `roblox-networking` | Roblox remotes, replication, server authority, hit validation, hitreg, `RemoteEvent`/`RemoteFunction`/`UnreliableRemoteEvent`, exploiters spam remotes or gain items, rate limits |
 | `roblox-characters` | Roblox character, `CharacterAdded`, respawn breaks a script, `Humanoid`, R6/R15, `Animator`, animations not replicating, Tools, sprint fights the Humanoid |
 | `roblox-physics` | Roblox assemblies, constraints, collision groups, `Raycast`/`Shapecast` API, ray hits the shooter, unreliable `Touched`, network ownership, replacing BodyMovers |
-| `roblox-studio-workflow` | edit/inspect/test an existing place or Rojo project, Studio MCP (`execute_luau`), Server & Clients test, report what was tested. Studio MCP setup or "tools missing" → Roblox's official `roblox-get-started` |
+| `roblox-studio-workflow` | edit/inspect/test a place or Rojo project, instance placement, tags and Attributes, Studio MCP (`execute_luau`), Server & Clients test, report what was tested. Studio MCP setup or "tools missing" → Roblox's official `roblox-get-started` |
 | `roblox-simulator-economy` | Roblox simulator/tycoon/clicker/idle economy, upgrade cost curve, `baseCost`, buy max, income per second, rebirth pacing, offline earnings, big-number suffixes, "1000K" display bug, unearned currency, paid eggs/crates odds; pairs with `roblox-networking` + `roblox-datastores` |
 
-## Disciplines (`skills/disciplines/`) — cross-engine concepts, load **with** the engine skill
+## Disciplines (`skills/disciplines/`) — cross-engine concepts
 
 | Concept skill | `says:` triggers | Pairs with (engine API skill) |
 |---------------|------------------|-------------------------------|
 | `create-game-assets` | art direction, style guide, sprite/sprite sheet, pixel art, tileset art, texture, icon, AI-generated art, fake transparency, Steam AI disclosure | engine importer/rendering skill; installed `imagegen` for raster generation when available |
+| `game-visuals` | lighting, “make it sparkle”, wet streets, color bleeding between surfaces, ray tracing, soft shadows, atmospheric depth, realistic vs stylized rendering | `godot-3d-essentials` / `threejs-materials-lighting` / `unreal-niagara` for a relevant API. For a known technical bug start with the matching specialist. |
 | `game-ai` | enemy/NPC AI, FSM/state machine, patrol and chase, steering, A* pathfinding, perception ("sees through walls"), stuck on corners, FSM vs BT vs utility vs GOAP choice | `unity-navmesh` / `unreal-behavior-trees` / Godot nav (`godot-nodes-scenes` + `godot-physics`) |
 | `ai-behavior-trees-utility-ai` | behavior tree code (engine-neutral), blackboard, reactive composites, selector/sequence/parallel, decorator, utility AI, response curve, consideration, AI restarts its action every frame or flip-flops | `game-ai` (model choice) / `unreal-behavior-trees` (UE BT, EQS, StateTree assets) |
 | `procedural-gen` | procedural generation, seeded RNG, dungeon generator, rooms and corridors, BSP, cellular caves, wave function collapse (WFC), Perlin/simplex noise terrain, loot tables, same seed gives different maps | engine tilemap/grid: `godot-tilemap` / `unity-tilemap-2d` / `godot-3d-essentials` |
-| `dialogue-systems` | dialogue system, branching dialogue, Yarn Spinner, Ink, conversation tree, barks, dialogue dead-ends; `*.yarn`/`*.ink` | engine UI: `godot-ui-control` / Unity UI |
+| `dialogue-systems` | dialogue system, branching dialogue, Yarn Spinner, Ink, conversation tree, bark triggers, dialogue dead-ends; `*.yarn`/`*.ink` | engine UI: `godot-ui-control` / Unity UI |
 | `save-systems` | save/load (route here first), save slots, continue button, autosave, atomic writes, corrupt saves after a crash, saves broken after a patch, versioned migration; `save*.json`/`*.sav` | `roblox-datastores` / Godot IO / engine serialization |
 | `audio-design` | mixing, bus layout, volume sliders in decibels, loudness, ducking, adaptive music, repetitive footsteps, beat sync design, mix clips or pumps | `godot-audio` / Unity AudioMixer / FMOD/Wwise |
 | `shader-programming` | how an effect works (dissolve, outline, fresnel rim, post effects), GLSL ↔ HLSL porting, specks or mobile shimmer; `*.shader`/`*.hlsl`. One-engine shader work needs only the engine skill. | `godot-shaders` / `threejs-materials-lighting` / `pixijs-rendering` |
@@ -119,14 +122,14 @@ When two skills both match, the router's ownership table (§3c) decides who lead
 | `input-systems` | input mapping, named actions, rebind menu with conflict checks, controller support, stick deadzone/drift, WASD on AZERTY, dropped press, generic input buffering | `unity-input-system` / `unreal-enhanced-input` / Godot InputMap |
 | `game-feel` | game feel, juice, trauma screen shake, hit-stop, eased tweens, squash & stretch, knockback, "flat", "weightless", "make it punchy" | engine animation/tween (`godot-animation`/`unity-animation`) + `camera-systems` (follow) + `audio-design` |
 | `camera-systems` | camera follow, deadzone, look-ahead, camera bounds, third-person orbit, first-person look, split-screen, Cinemachine 3, camera lag/jitter, clips through walls | `godot-2d-movement`/`godot-3d-essentials` / Unity Cinemachine 3 / Godot `Camera2D`/`Camera3D` |
-| `game-ui-ux` | HUD, health bar, main/pause/settings menu, inventory screen layout, anchors, UI scaling, ultrawide/phone breakage, safe area, gamepad focus, event-driven HUD, accessibility minimums | `godot-ui-control` / `roblox-ui` / Unity UI (UGUI/UI Toolkit); load both |
-| `performance-optimization` | low/dropping FPS, stutter, "stutter the first time an effect appears", "phone slows after minutes", CPU- vs GPU-bound, draw calls, pooling, GC spikes, profile | engine profiler (Godot Monitors / Unity Profiler / Unreal `stat unit` / Roblox MicroProfiler) + `physics-tuning` |
+| `game-ui-ux` | HUD, health bar, main/pause/settings menu, inventory screen layout, anchors, UI scaling, ultrawide/phone breakage, safe area, gamepad focus, event-driven HUD, accessibility minimums | `godot-ui-control` / `roblox-ui` / Unity UI (UGUI/UI Toolkit). For a single widget API fix, start with the engine guide. |
+| `performance-optimization` | low FPS, stutter on first use, phone slows after minutes, CPU or GPU limits, draw calls, pooling, GC spikes, profiling | Profile in the target engine. Add `game-visuals` to preserve a look, `physics-tuning` for a simulation issue. |
 
-## Genres (`skills/genres/`) — whole-game templates, load **with** the engine skill
+## Genres (`skills/genres/`) — whole-game templates
 
 | Genre skill | `says:` triggers | composes (bind `*` to the detected engine) |
 |-------------|------------------|---------------------------------------------|
-| `platformer` | platformer, Mario- or Celeste-like, jump feel, **coyote time, jump buffer, variable jump height** (owner), fall gravity, corner correction, wall jump, one-way platforms, checkpoints, "floaty" or "laggy" jump | engine movement (`godot-2d-movement` / `phaser-arcade-physics` / `unity-physics`) + `level-design` + `camera-systems` + `game-feel` |
+| `platformer` | platformer, Mario- or Celeste-like, jump feel, **coyote time, jump buffer, variable jump height** (owner), fall gravity, corner correction, wall jump, one-way platforms, checkpoints, teaching jumps and dashes, "floaty" or "laggy" jump | engine movement (`godot-2d-movement` / `phaser-arcade-physics` / `unity-physics`) + `level-design` + `camera-systems` + `game-feel` |
 | `roguelike` | roguelike, roguelite, NetHack- or Hades-style, run structure, permadeath, meta-progression, seeded/daily runs, turn order, field of view, runs feel cheap | `procedural-gen` (generation and loot tables) + `godot-tilemap`/`unity-tilemap-2d` + `game-ai` + `save-systems` (run vs meta saves) |
 | `rpg` | RPG, JRPG, Diablo-style looter, stats with modifiers, XP curve, damage formula, items, equipment slots, rarity, affixes, quests, stats wrong after unequipping | `godot-resources`/`unity-scriptableobjects` + `dialogue-systems` + `save-systems` + `game-ui-ux` |
 | `fps-shooter` | FPS, Doom- or Counter-Strike-like, hitscan vs projectiles, time-to-kill, damage falloff, recoil, ADS sensitivity, lag-compensated hits, guns feel weak, shots not registering | `godot-3d-essentials`/`unreal-cpp-gameplay` + `input-systems` + `game-ai` + `camera-systems` + `game-feel` |
@@ -145,14 +148,15 @@ gives no detail.
 | Workflow skill | `says:` / `files:` triggers |
 |----------------|------------------------------|
 | `game-jam` | game jam, 48-hour game, Ludum Dare, GMTK, Global Game Jam, Brackeys, itch.io jam, jam rules, "we're behind, what do we cut" |
-| `prototype-fast` | "prototype this", "just get something playable", "rough it in", "is this fun", greybox a mechanic, keep or kill the prototype |
+| `game-loop` | "make me a game", "surprise me", "build and playtest it yourself", autonomous game iteration, Ultra effort. Leads whole-game delivery and calls specialists one phase at a time. Frame loops and single fixes stay with the engine. |
+| `prototype-fast` | "prototype this", "just get something playable to test an idea", "rough it in", "is this fun", greybox a mechanic, keep or kill the prototype |
 | `steam-publish` | publish on Steam, SteamPipe, depots, `app_build` `.vdf`, `steamcmd` upload, ContentBuilder, beta branch, SetLive, store review, Coming Soon, Steam Deck Verified, "Failed to get application info"; `steam_appid.txt` |
 | `itch-publish` | upload to itch, `butler push`, channels, HTML5 game downloads instead of playing, blank or 403 web build, "invalid target", `--userversion`; `.itch.toml` |
 | `game-docs` | GDD, game design doc, spec out / write up a feature, update or sync the GDD or design docs, record a design decision, split a GDD into features; an existing GDD (`GDD.md`, `features/*/design.md`). Only when asked for docs or a GDD already exists, never for a plain "make a game" |
 
 ## Keyword traps with no owner
 
-Answer with a one-line pointer and say there is no skill; do not route to a near match.
+Use project evidence and the relevant vendor documentation. Explain the gap when it matters.
 
 - **Steamworks SDK in game code** (`SteamAPI_Init`, achievements, stats, overlay, lobbies, Steam
   Input): use the engine binding — GodotSteam, Steamworks.NET or Facepunch.Steamworks,

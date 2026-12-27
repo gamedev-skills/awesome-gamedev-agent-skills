@@ -1,0 +1,14 @@
+{
+  "name": "gamedev-browser-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=2"
+  },
+  "devDependencies": {
+    "phaser": "4.3.0",
+    "pixi.js": "8.23.0",
+    "playwright": "1.66.0",
+    "three": "0.187.0"
+  }
+}

@@ -1,4 +1,4 @@
-# 2D controller recipes (Godot 4.7)
+# 2D controller recipes (Godot 4.x)
 
 Depth companion to `godot-2d-movement`. Coyote time, jump buffering and variable jump height
 live in the `platformer` skill.

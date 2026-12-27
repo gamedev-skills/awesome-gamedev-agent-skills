@@ -1,8 +1,7 @@
-# Build and run with Bob (Defold 1.14.1)
+# Build and run with Bob (Defold 1.14.x)
 
-Bob (`bob.jar`) is Defold's command-line builder. Everything here was run with Bob 1.14.1
-(sha1 `ee283d4dad9fa451dd6399d83602e1dc25133681`) and OpenJDK 25 on Linux x86_64; commands,
-flags and the error messages quoted are from those runs or from the official
+Bob (`bob.jar`) is Defold's command-line builder. The examples use Java 25. The headless
+project was built and run on Windows and Linux with 1.14.2. See the
 [Bob manual](https://defold.com/manuals/bob/) and
 [automated testing manual](https://defold.com/manuals/automated-testing/).
 
@@ -22,9 +21,13 @@ flags and the error messages quoted are from those runs or from the official
 - **bob.jar:** use the release the project is built with. Current stable release info is at
   [d.defold.com/stable/info.json](https://d.defold.com/stable/info.json) (version and sha1).
   Download by version from the GitHub release assets
-  (`https://github.com/defold/defold/releases/download/1.14.1/bob.jar`) or by sha1
+  (`https://github.com/defold/defold/releases/download/1.14.2/bob.jar`) or by sha1
   (`https://d.defold.com/archive/stable/<sha1>/bob/bob.jar`).
 - **Check it:** `java -jar bob.jar --version` prints the version, sha1 and channel.
+- **Linux runners.** The 1.14.2 headless bundle still links to OpenAL. If Bob succeeds
+  and the game exits with status 127, check the log for a missing shared library.
+  On Ubuntu, `libopenal1` provides `libopenal.so.1`. For a runner without an audio device,
+  set `ALSOFT_DRIVERS=null` for the test process. This cannot verify audible sound.
 
 ## Commands
 
@@ -107,6 +110,7 @@ function init(self)
 end
 
 function update(self, dt)
+	if not self.loaded then return end
 	self.time = self.time + dt
 	if self.time >= self.seconds then
 		print("SMOKE done")
@@ -118,6 +122,7 @@ function on_message(self, message_id, message, sender)
 	if message_id == PROXY_LOADED then
 		msg.post(sender, "init")
 		msg.post(sender, "enable")
+		self.loaded = true
 	end
 end
 ```
@@ -125,10 +130,16 @@ end
 The main collection's `name` must differ from `smoke`, since both worlds are loaded at once.
 
 ```sh
+set -eu
+out=$(mktemp -d)
+echo "Smoke output in $out"
 java -jar bob.jar --root . --settings test/smoke.settings --platform x86_64-linux \
-  --variant headless --archive --bundle-output ../smoke-bundle resolve build bundle
-timeout 30 "../smoke-bundle/Defold Core Example/DefoldCoreExample.x86_64" > run.log 2>&1
-grep -q "SMOKE done" run.log && ! grep -q "ERROR:" run.log && echo PASS
+  --variant headless --archive --bundle-output "$out" resolve build bundle
+log="$out/run.log"
+timeout 30 "$out/Defold Core Example/DefoldCoreExample.x86_64" > "$log" 2>&1
+grep -q "SMOKE done" "$log"
+if grep "ERROR:" "$log"; then exit 1; fi
+echo PASS
 ```
 
 Judge the run by the log, not only the exit status:
@@ -165,10 +176,10 @@ timeout, and make sure it has exited before the next run.
 
 ## Beyond the core
 
-The headless engine has no input devices and draws nothing, so for input, rendering and
-layout ask the user to run the editor (**Project ▸ Build**) or a debug bundle for their
-platform (for example `--platform x86_64-win32 --variant debug`) and report what they see. For the next subsystems, read the
-official manuals:
+The headless engine has no input devices and draws nothing. Use the editor (**Project ▸
+Build**) or a debug bundle for the target platform (for example
+`--platform x86_64-win32 --variant debug`) for visual and input checks. Report which
+tests you ran. For the next subsystems, read the official manuals:
 
 - GUI scenes and `.gui_script`: [GUI](https://defold.com/manuals/gui/) — a GUI script uses
   `gui.*` functions instead of `go.*` and acquires input focus the same way.

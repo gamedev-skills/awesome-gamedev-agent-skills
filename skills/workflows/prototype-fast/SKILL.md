@@ -1,18 +1,18 @@
 ---
 name: prototype-fast
 description: >
-  Builds a throwaway playable prototype in about an hour to answer one question, usually "is this
-  mechanic fun?": a one-question brief, a greybox, a debug HUD, a playtest and a keep, kill or
-  retune call. Use for "prototype this", "just get something playable" or whether to keep
-  prototype code. Not for a timed jam (`game-jam`) or level blockouts (`level-design`).
+  Builds a quick throwaway prototype to answer one question, usually "is this mechanic
+  fun?", or scopes a vertical slice for a pitch. Use for "prototype this", a quick
+  playable test of one idea, a greybox or whether to keep prototype code. Not for
+  "make me a game" or a whole game (game-loop), jam deadlines (game-jam) or level
+  blockouts (level-design).
 ---
 
 # Prototype Fast
 
 Get a mechanic playable fast to learn whether it is worth building. The output is a
-**decision** (keep, kill or retune) written down in the repo, not a product. The agent writes
-the brief, builds the smallest thing that answers it, instruments it, and asks the user to play;
-the user's report decides.
+**decision** (keep, kill or retune) written in `BRIEF.md`, not a product. A pitch slice
+can also demonstrate target quality.
 
 ## When to use
 
@@ -25,25 +25,41 @@ validated feature (engine or genre skill).
 
 ## Workflow
 
-1. **Write the brief first** to `prototypes/<idea>/BRIEF.md` (Pattern 1) and confirm it with the
-   user: one question, the core verb, keep and kill signals, a timebox. Two questions means two
-   prototypes; one that tests everything decides nothing.
-2. **Default to throwaway.** Hard-code values, one file is fine, no architecture. Choose "keep"
-   structure only when the user says the code will grow, because prototypes that pretend to be
-   production code rot into the shipping codebase.
-3. **Contain it.** Build in `prototypes/<idea>/` (a separate project or folder the main game
-   never imports) or on a throwaway branch.
-4. **Greybox everything but the verb.** Boxes, circles, capsules, the engine's default font,
-   no audio or one debug beep. Spend nothing on what the question does not depend on.
-5. **Instrument the question.** Draw a debug HUD with the values being judged (speed, jump
-   height, timing window, time to first success) and expose the tuning values as named
-   constants at the top of the file, so a retune is a one-line change.
-6. **Run it yourself first** (Verify), then **ask the user to play** without explanation and
-   report: did they do the core verb unprompted, how long it took, did they replay, what felt
-   off. If someone else can play, ask the user to watch them and report the same.
-7. **Make the call against the brief** and append it to `BRIEF.md`: keep (schedule a rewrite in
-   the real project), kill (one line on what was learned), or retune (change one constant and
-   play again).
+1. **Write the brief first** to `prototypes/<idea>/BRIEF.md` (Pattern 1): the uncertainty
+   that could change the design, the core verb, keep and kill signals and the user's
+   timebox. Confirm it with the user unless their request already states the question.
+   Two questions means two prototypes. One that tests everything decides nothing.
+2. **Default to throwaway, and contain it.** Build in `prototypes/<idea>/` (in Unity,
+   `Assets/Prototypes/<idea>/`) or a test scene the main game never imports. Hard-code
+   values as named constants (step 4). One file is fine. Add structure only when
+   the user says the code will grow, and then follow the existing architecture. Prototypes
+   that pretend to be production code rot into the shipping codebase.
+3. **Greybox everything but the verb.** Boxes, capsules, the engine's default font, no
+   audio or one debug beep. If the question depends on music, lighting or a camera, make
+   that part real too.
+4. **Instrument the question.** Show the values being judged (speed, timing window, time
+   to first success) in a debug HUD or trace. Put tuning values in named constants at the
+   top of the file, so a retune is a one-line change.
+5. **Run it yourself first** (Verify). Try the mechanic, make a deliberate mistake, then
+   retry. A self-test shows whether the mechanic works, not whether others want to replay it.
+6. **Get an uncoached playtest.** Ask the user to play without explanation and report: did
+   they do the core verb unprompted, how long did it take, did they replay, what felt off?
+   If someone else can play, ask the user to watch them and report the same.
+7. **Make the call against the brief** and add the RESULT line to `BRIEF.md`: keep (plan a
+   rewrite in the real project), kill (one line on what was learned) or retune (change one
+   constant and play again). Without a playtest yet, mark the result provisional.
+
+### When the goal is a vertical slice
+
+A publisher looking at one minute of play needs to see the game's promise and how well
+the team can deliver it. Choose a representative stretch with a decision, a consequence
+and a payoff. Make the controls, signature mechanic, camera, feedback and intended look
+real. One authored encounter can stand in for procedural levels. Mock a shop preview
+or skip the world map if neither matters. Label any staged content in the pitch notes.
+
+Test the slice from a cold launch through the payoff and a retry. Check performance on the
+presentation machine. A linear demo should still respond to mistakes. If planning is all
+the user requested, explain what to show and what to cut without creating a project.
 
 ## Patterns
 
@@ -93,10 +109,11 @@ Run these yourself before handing the prototype to the user:
    server on `127.0.0.1`) with no errors in the log or console.
 2. The loop completes: start, perform the verb, succeed or fail, restart. Drive it with a
    scripted input or a short automated run where the engine allows; otherwise play it once.
-3. The debug HUD shows the values named in the brief and they change as expected.
-4. `git status` (or a search for imports) shows nothing outside `prototypes/<idea>/` changed
+3. The debug HUD or trace shows the values named in the brief, and they change as expected.
+4. `git status` (or a search for imports) shows nothing outside the prototype folder changed
    and the main game does not import it.
-5. `BRIEF.md` has a RESULT line after the user's playtest.
+5. `BRIEF.md` has a RESULT line with the evidence: final after the user's playtest, or
+   marked provisional with what still needs a player.
 
 ## Gotchas
 
@@ -111,8 +128,9 @@ Run these yourself before handing the prototype to the user:
 - **Prototyping inside the real codebase.** It tangles experiments with shipping systems and
   makes the spike expensive to delete.
 - **Only the author playtests.** The author knows the controls and the intent. One uncoached
-  player reveals more in two minutes than an hour of self-play, so always ask the user for a
-  report rather than judging it yourself.
+  player reveals more in two minutes than an hour of self-play, so ask for that report
+  rather than judging fun yourself. Until it arrives, separate mechanical observations from
+  guesses about what a new player would do.
 
 ## Related skills
 

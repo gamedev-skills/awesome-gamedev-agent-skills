@@ -1,10 +1,10 @@
 ---
 name: dialogue-systems
 description: >
-  Builds engine-neutral branching dialogue with Ink, Yarn Spinner or a small JSON graph runner:
-  lines, choices, conditions, variables and localization IDs. Use for NPC conversations, dialogue
-  trees, barks, .ink or .yarn files, or dialogue that dead-ends. Not for visual-novel backlog and
-  skip (`visual-novel`), quests (`rpg`) or text box widgets (`godot-ui-control`, `game-ui-ux`).
+  Implements branching dialogue in Ink, Yarn Spinner or JSON. Use for conversation
+  trees, choices, conditions, variables, localization IDs, bark triggers, .ink or
+  .yarn files, or dead ends. Not for writing lines of dialogue alone, visual-novel
+  backlog and skip (`visual-novel`), quests (`rpg`) or text box widgets (`game-ui-ux`).
 ---
 
 # Dialogue systems

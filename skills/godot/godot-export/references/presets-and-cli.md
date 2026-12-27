@@ -1,4 +1,4 @@
-# Export presets & CLI reference (Godot 4.7)
+# Export presets & CLI reference (Godot 4.x)
 
 Depth companion to `godot-export`.
 
@@ -28,7 +28,7 @@ application/product_name="My Game"
 codesign/enable=false
 ```
 
-Godot 4.7 stores ordinary, shareable export settings in `export_presets.cfg` and
+Godot 4.x stores ordinary, shareable export settings in `export_presets.cfg` and
 confidential options (keystore passwords, encryption keys) in
 `.godot/export_credentials.cfg`. Keep the credentials file out of version control;
 provide it securely or inject the required secrets in CI rather than committing them.

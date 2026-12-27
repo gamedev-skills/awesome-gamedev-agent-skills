@@ -30,22 +30,28 @@ joints, shaders and networking beyond pointers; portable design owned by related
 3. **Simulate in steps.** Scale motion by `dt`; for physics, collisions or replays use the
    fixed-step accumulator below.
 4. **Wrap world drawing in `push`/`pop`** and draw the HUD after `pop`, in screen space.
-5. **Verify.** Add the `--frames` check below and run it under a timeout; read the output
-   and open the screenshot in the save directory. Report what you ran. Input feel and sound
-   need a person: ask the user to play briefly and report speed, controls and audio.
+5. **Verify.** Run the example under a timeout. Read its output and open the screenshot
+   in the save directory. Check actual controls and audio where supported. Be specific
+   about what you ran and any untested hardware.
 
-## Pattern: conf.lua with an error-exit hook
+## A runnable example
+
+In a new folder, save the first block as `conf.lua` and the second as `main.lua`. Use the
+left and right keys. The example draws its own sprite and uses a separate save identity.
+
+### conf.lua with an error-exit hook
 
 ```lua
 function love.conf(t)
     t.version = "11.5"               -- warns when run on another LÖVE version
-    t.identity = "my-game"           -- save folder name; set it before the first release
+    t.identity = "love-skill-demo"           -- save folder name; set it before the first release
     t.window.width, t.window.height = 960, 540
 end
 
 -- Under --frames, print errors and exit 1 instead of showing the blue error screen.
 -- conf.lua runs before main.lua, so this also catches syntax errors in main.lua.
-if arg and table.concat(arg, " "):find("--frames", 1, true) then
+local argv = table.concat(arg or {}, " ")
+if argv:find("--frames", 1, true) or argv:find("--shot", 1, true) then
     function love.errorhandler(msg)
         print("ERROR: " .. tostring(msg) .. debug.traceback("", 2))
         return function() return 1 end
@@ -53,72 +59,81 @@ if arg and table.concat(arg, " "):find("--frames", 1, true) then
 end
 ```
 
-## Pattern: fixed step and a scripted run
+### main.lua with a fixed step and a scripted run
 
 ```lua
 local STEP = 1 / 60
 local acc = 0
 local check = { frames = nil, shot = nil, count = 0 }
-local player
+local W, H = 320, 180
+local player, canvas
+local cam = { x = 0, y = 0 }
 
 function love.load(args)             -- args: command-line arguments after the game folder
     for i, a in ipairs(args) do
-        if a == "--frames" then check.frames = tonumber(args[i + 1]) end
-        if a == "--shot" then check.shot = args[i + 1] end
+        if a == "--frames" then
+            local n = tonumber(args[i + 1])
+            assert(n and n > 0 and n % 1 == 0, "expected positive --frames count")
+            check.frames = n
+        elseif a == "--shot" then
+            check.shot = assert(args[i + 1], "missing screenshot filename")
+        end
     end
-    love.graphics.setDefaultFilter("nearest", "nearest")  -- before any newImage/newCanvas
+    assert(not check.shot or check.frames, "--shot needs --frames")
+    love.graphics.setDefaultFilter("nearest", "nearest")
+    canvas = love.graphics.newCanvas(W, H)
     player = { x = 100, y = 100, speed = 120 }            -- pixels per second
 end
 
 local function step(dt)
     local dx = (love.keyboard.isDown("right") and 1 or 0)
              - (love.keyboard.isDown("left") and 1 or 0)
-    player.x = player.x + dx * player.speed * dt
+    player.x = math.max(8, math.min(W - 8, player.x + dx * player.speed * dt))
 end
 
 function love.update(dt)
+    if check.frames == check.count then
+        print("RUN OK frames=" .. check.count .. " save=" .. love.filesystem.getSaveDirectory())
+        check.frames = nil
+        love.event.quit(0)
+        return
+    end
+    if check.frames then dt = STEP end  -- repeatable scripted run
     acc = acc + math.min(dt, 0.25)   -- clamp stalls so the loop cannot spiral
     while acc >= STEP do
         step(STEP)
         acc = acc - STEP
     end
     check.count = check.count + 1
-    if check.frames and check.count == check.frames and check.shot then
-        love.graphics.captureScreenshot(check.shot)       -- saved in the save directory
-    elseif check.frames and check.count > check.frames then
-        print("RUN OK frames=" .. check.frames .. " save=" .. love.filesystem.getSaveDirectory())
-        love.event.quit(0)
-    end
 end
-```
-
-Use `love.keypressed(key, scancode, isrepeat)` for one-off actions and
-`love.keyboard.isDown` inside `step` for held movement.
-
-## Pattern: pixel-art canvas and camera
-
-```lua
-local W, H = 320, 180
-local canvas                         -- create in love.load, after setDefaultFilter
 
 function love.draw()
     love.graphics.setCanvas(canvas)
     love.graphics.clear(0.1, 0.1, 0.12)
     love.graphics.push()
     love.graphics.translate(-math.floor(cam.x), -math.floor(cam.y))  -- whole pixels
-    drawWorld()
+    love.graphics.setColor(1, 0.7, 0.25)
+    love.graphics.circle("fill", math.floor(player.x), math.floor(player.y), 8)
     love.graphics.pop()              -- every push needs a pop, even on an early return
-    drawHud()                        -- screen space, after pop
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.print("Move with left and right", 8, 8)  -- screen space
     love.graphics.setCanvas()
 
     local w, h = love.graphics.getDimensions()
     local s = math.max(1, math.floor(math.min(w / W, h / H)))  -- integer scale only
     love.graphics.draw(canvas, math.floor((w - W * s) / 2), math.floor((h - H * s) / 2), 0, s, s)
+    if check.frames == check.count and check.shot then
+        love.graphics.captureScreenshot(check.shot)
+    end
 end
 ```
 
-Save with `love.filesystem.write("save.lua", text)` and read back with
-`love.filesystem.read` or `love.filesystem.load`; files land in the save directory.
+Use `love.keypressed(key, scancode, isrepeat)` for one-off actions. Sample
+`love.keyboard.isDown` inside `step` for held movement. Keep the direction keys
+released for a stationary capture. For a replay, drive `step` from a fixed input trace.
+
+For saves, write data with `love.filesystem.write("save.json", text)`. Read it with
+`love.filesystem.read` and use your project's JSON decoder. Avoid executing saved data.
 
 ## The check to run
 
@@ -181,7 +196,8 @@ cannot open a sound device there, point `ALSA_CONFIG_PATH` at a file containing
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Example tested 2026-12-14 on Linux with the 11.5 AppImage, offscreen SDL driver and
+null audio. The tests check screenshot output and nonzero exits for bad input or code.
 
 - LÖVE 11.5 (2023-12-03) is the latest stable release; 12.0 has no stable release yet.
 - The patterns, the check commands and the behaviour in Gotchas (filters, `require`

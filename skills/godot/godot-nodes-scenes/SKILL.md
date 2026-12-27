@@ -1,7 +1,7 @@
 ---
 name: godot-nodes-scenes
 description: >
-  Godot 4.7 scene-tree structure: reusable .tscn scenes, instantiate(), autoloads and a checker
+  Godot 4 scene-tree structure: reusable .tscn scenes, instantiate(), autoloads and a checker
   for broken res:// paths and uids. Use when spawning bullets or enemies, or on "Node not found",
   "previously freed instance" or scenes broken after files moved, even if the user only says the
   project broke. Not for GDScript syntax (`godot-gdscript`) or signals (`godot-signals-groups`).
@@ -10,7 +10,7 @@ description: >
 # Godot Nodes & Scenes (4.x)
 
 Compose games from small scenes, instance them at runtime, and reach nodes without
-crashing on freed or missing ones. Targets **Godot 4.7** (see Version notes).
+crashing on freed or missing ones. Targets **Godot 4.8** (see Version notes).
 
 ## When to use
 
@@ -62,9 +62,9 @@ decoupling → `godot-signals-groups`; physics bodies/collisions → `godot-phys
      grep -nE "^ *(SCRIPT ERROR|ERROR):" run.log # no output = pass
      ```
 
-     Godot exits 0 even after script errors, so the log is the signal. With no binary,
-     ask the user to run those lines and paste `run.log`. For lasting tests, use
-     `godot-gdscript-headless-testing`.
+     Godot can exit 0 even after script errors. Confirm a known scene-ready marker and
+     check the log. If only the static project checker ran, name the unverified scene.
+     For lasting tests use `godot-gdscript-headless-testing`.
 
 ## Patterns
 
@@ -167,14 +167,16 @@ func go_to_level_2() -> void:
 
 ## Version notes
 
-Last verified: 2026-11-30 against Godot 4.7.2-stable (released 2026-08-18), the current
-stable release.
+Last verified: 2026-12-16 on Godot 4.8-stable, the current stable release: the instancing
+example passes the repo's headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, and the notes below match the 4.8 class
+reference and CLI.
 
 - `SceneTree.scene_changed` exists since 4.5; `change_scene_to_node()` since 4.6.
 - `.uid` sidecar files for scripts and shaders since 4.4.
-- `--scene`, `--fixed-fps`, `--quit-after` and `--import` are listed in the 4.7.2 CLI.
+- `--scene`, `--fixed-fps`, `--quit-after` and `--import` are listed in the 4.8 CLI.
 
 Sources: [Godot releases](https://github.com/godotengine/godot/releases),
-[main.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/main/main.cpp),
-[SceneTree class reference @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/doc/classes/SceneTree.xml),
+[main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp),
+[SceneTree class reference @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/SceneTree.xml),
 [Singletons (Autoload)](https://docs.godotengine.org/en/stable/tutorials/scripting/singletons_autoload.html).

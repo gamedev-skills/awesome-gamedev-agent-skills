@@ -1,4 +1,4 @@
-# Godot Shading Language reference (Godot 4.7)
+# Godot Shading Language reference (Godot 4.x)
 
 Depth companion to `godot-shaders`. The language is GLSL-like with engine built-ins.
 

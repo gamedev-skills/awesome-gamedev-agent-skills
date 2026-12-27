@@ -1,11 +1,9 @@
 # Engine detection — full project fingerprint
 
-The router body carries the primary signal per engine; this file holds the **complete**
-fingerprint table, the disambiguation rules, and the secondary signals. Detection is
-**exclusive**: identify one engine for the target project. A custom/proprietary engine can be
-known without a catalog skill; use the router's custom-engine fallback in that case.
-
-Scan for the highest-confidence signal and stop at the first match in this precedence order.
+Start with the files the user wants to change. Use evidence in that subproject. A monorepo
+can have several games, a renderer, an editor and a web site. Follow imports in the target
+when several signals match. For a port, identify the source and destination separately.
+A custom engine may have no matching skill. Keep its existing tools and APIs.
 
 | # | Engine | Primary signal (project files) | Secondary signals | Skill set root |
 |:-:|--------|--------------------------------|-------------------|----------------|
@@ -20,7 +18,7 @@ Scan for the highest-confidence signal and stop at the first match in this prece
 | 9 | Defold | `game.project` | `*.collection`, `*.go`, `*.script`, `*.gui_script`, `*.atlas`, `*.input_binding`, `/builtins/` paths | `skills/other-engines/defold-core/` |
 | 10 | LÖVE | `conf.lua`, or `main.lua` calling `love.*` | `*.love` | `skills/other-engines/love2d-core/` |
 | 11 | pygame | `*.py` with `import pygame` | `pygame.init()`, `pygame.display.set_mode` | `skills/other-engines/pygame-core/` |
-| 12 | Roblox | `*.rbxl` / `*.rbxlx`, or `*.project.json` (Rojo) | `*.luau`, `DataStoreService`, `game:GetService` | `skills/other-engines/roblox-*` (`roblox-luau` first, then the focused Roblox skill) |
+| 12 | Roblox | `*.rbxl` / `*.rbxlx`, or `*.project.json` (Rojo) | `*.luau`, `DataStoreService`, `game:GetService` | `skills/other-engines/roblox-*` |
 
 ## Detect the installed version
 
@@ -58,14 +56,15 @@ preserve the detected version unless the user explicitly requests migration.
   root means **Defold**, even if a `main.lua` module is present; Defold code lives in
   `.script`/`.gui_script` files and `require`d modules and never calls `love.*`. LÖVE
   needs `conf.lua` or a `main.lua` calling `love.*`. Lua files or a `.rockspec` with
-  neither signal are not an engine project: use the unknown-engine fallback. Roblox Luau is
+  neither signal are not an engine project: use the request to choose a target, and ask one
+  question only if the answer blocks work. Roblox Luau is
   detected by its place/Rojo files, not by `.lua`.
 - **Multiple web deps** — a `package.json` may list more than one of `phaser` / `pixi.js` /
   `three`. Prefer the library actually imported in the file under discussion; if unclear, ask
   which renderer the task targets before loading a web-engine skill.
 - **Monorepo / multiple engines** — if more than one engine fingerprint is present, route by the
   file or subdirectory the request is about. If still ambiguous, ask one targeted question.
-- **No engine files at all** — go to the unknown-engine fallback (router body §7). Many
+- **No engine files at all** — use the request to choose a target. Many
   discipline / genre / workflow tasks need no engine at all.
 - **Custom/proprietary engine** — inspect the named engine's build files, runtime entry point,
   local SDK/docs and examples. A generic CMake project, `.csproj`, Lua file, or bundled renderer
@@ -75,8 +74,9 @@ preserve the detected version unless the user explicitly requests migration.
 ## Plain-text engine mentions
 
 If there are no project files but the request names an engine in prose ("in Unity", "using
-Phaser", "a Godot game"), adopt that engine. Never load an engine skill on a guess when neither
-a file signal nor a named engine is present.
+Phaser", "a Godot game"), adopt that engine. In an empty folder, `game-loop` can choose a stack for a new
+game. A plain browser file often needs no engine. For maintenance, look for the actual
+entry point before choosing a binding.
 
 ## Confidence boosters from task files
 

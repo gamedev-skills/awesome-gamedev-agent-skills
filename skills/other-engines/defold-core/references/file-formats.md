@@ -1,8 +1,7 @@
-# Defold file formats (1.14.1)
+# Defold file formats (1.14.x)
 
-Every file below comes from one small project that Bob 1.14.1 built (`--variant headless`) and
-the 1.14.1 headless engine ran: a player that moves and fires bullets from a factory, a loader
-that spawns a wave with a collection factory and loads a level through a collection proxy.
+These files come from a project tested headlessly with Bob 1.14.1 and 1.14.2. It contains
+a player that moves and fires bullets from a factory and a loader that spawns a wave with a collection factory and loads a level through a collection proxy.
 Copy these shapes when you must write editor files by hand; when the editor is available,
 let it write them.
 

@@ -12,8 +12,7 @@ description: >
 
 Structure, wire and verify a Defold game: editor resource files, the Lua script lifecycle,
 addressing and messages, runtime spawning and world loading, and a Bob build-and-run check.
-Examples target **Defold 1.14.1**; they were built with Bob 1.14.1 and run on the 1.14.1
-headless engine. An existing project keeps its Defold version (see [Version](#version)).
+Examples target **Defold 1.14.2**, built with Bob and tested on the headless engine. An existing project keeps its Defold version (see [Version](#version)).
 
 ## When to use
 
@@ -49,9 +48,9 @@ handled by the related skills below.
    (`references/build-and-run.md`) and read the log: `ERROR:SCRIPT:` lines are Lua runtime
    errors, `ERROR:GAMEOBJECT:` lines bad addresses or socket clashes. Require a line your
    test prints when it finishes; the exit code alone proves nothing. The headless engine has
-   no keyboard, mouse or screen, so for input, rendering or layout changes ask the user to
-   run the game (editor **Project ▸ Build**, or the desktop bundle from the reference) and
-   report what they see, and say what you could not verify.
+   keyboard, mouse and screen disabled. Exercise the input handler with test data and use
+   an editor or desktop bundle for physical input, rendering and layout when available.
+   Say which checks remain.
 
 ## Patterns
 
@@ -277,7 +276,14 @@ version; do not migrate unless asked.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Last verified: 2026-12-14.
+
+- [Defold 1.14.2](https://defold.com/2026/12/10/Defold-1-14-2/) defaults to DirectX 12
+  on Windows and Vulkan on Linux, with OpenGL fallback. For a rendering regression, record
+  the graphics adapter actually selected at startup. Headless runs cannot exercise it.
+- Rebuilt the example with Bob 1.14.2 (engine `6e41e89fcfe6b560631b4387edbe3740c398f73c`)
+  and Java 25 on Windows and Ubuntu x86_64. Verified the player property override, simulated fire,
+  collection factory and proxy lifecycle in a headless bundle.
 
 - Defold 1.14.1 became the stable release on 2026-11-10 (sha1
   `ee283d4dad9fa451dd6399d83602e1dc25133681`); 1.14.0 was released on 2026-10-12.

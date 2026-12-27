@@ -360,7 +360,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--judge-cmd", help="command that reads the selector prompt on stdin, e.g. 'claude -p'")
     parser.add_argument("--without-router", action="store_true", help="leave the router out of the selector prompt")
     parser.add_argument("--kind", choices=KINDS, action="append", help="only run this kind (repeatable)")
-    parser.add_argument("--limit", type=int, help="only run the first N evals (after --kind)")
+    parser.add_argument("--skill", action="append", metavar="NAME",
+                        help="include cases targeting or expecting this skill (repeatable)")
+    parser.add_argument("--list", dest="list_cases", action="store_true",
+                        help="show matching cases offline, without running a judge")
+    parser.add_argument("--limit", type=int, help="only run the first N evals after filtering")
     parser.add_argument("--jobs", type=int, default=1, help="judge calls to run at once (default: 1)")
     parser.add_argument("--timeout", type=float, default=300, help="seconds per judge call (default: 300)")
     parser.add_argument("--retries", type=int, default=1, help="retries per failed judge call (default: 1)")
@@ -368,8 +372,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--print-prompt", metavar="ID", help="print the selector prompt for one eval id and exit")
     parser.add_argument("--json", action="store_true", help="print one JSON object instead of text")
     args = parser.parse_args(argv)
-    if not (args.check or args.judge_cmd or args.print_prompt):
-        parser.error("choose --check, --judge-cmd or --print-prompt")
+    if not (args.check or args.judge_cmd or args.print_prompt or args.list_cases):
+        parser.error("choose --check, --list, --judge-cmd or --print-prompt")
+    if args.list_cases and (args.judge_cmd or args.print_prompt):
+        parser.error("--list runs offline and cannot be combined with --judge-cmd or --print-prompt")
+    if args.skill and args.print_prompt:
+        parser.error("--print-prompt already selects a single case by ID")
     if args.jobs < 1 or args.retries < 0 or args.worst < 0 or (args.limit is not None and args.limit < 0):
         parser.error("--jobs must be >= 1; --retries, --worst and --limit must be >= 0")
     return args
@@ -410,6 +418,33 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     for problem in catalog_problems:
         print(f"WARNING: {problem}", file=sys.stderr)
+    # Filter the requests, never the descriptions. The judge must still be able to
+    # choose a neighboring skill. Count explicitly targeted near-misses even when
+    # their expected list is empty. Old checkouts may lack a skill in newer evals.
+    selected = set(args.skill or ())
+    targets = {target_of(item) for item in data if item["kind"] in ("should", "near-miss")}
+    known = targets | {name for item in data for name in item["expected"]}
+    if unknown := selected - known:
+        print("No evals for: " + ", ".join(sorted(unknown)), file=sys.stderr)
+        return 2
+    items = []
+    for item in data:
+        if args.kind and item["kind"] not in args.kind:
+            continue
+        target = target_of(item) if item["kind"] in ("should", "near-miss") else None
+        if selected and target not in selected and selected.isdisjoint(item["expected"]):
+            continue
+        items.append(item)
+    if args.limit is not None:
+        items = items[:args.limit]
+    if args.list_cases:
+        if args.json:
+            print(json.dumps(items, indent=2))
+        else:
+            for item in items:
+                print(f"{item['id']} [{item['kind']}] {item['prompt']}")
+            print(f"{len(items)} matching eval(s).")
+        return 0
     if args.check and not args.judge_cmd and not args.print_prompt:
         counts = {kind: sum(1 for item in data if item["kind"] == kind) for kind in KINDS}
         if args.json:
@@ -428,9 +463,6 @@ def main(argv: list[str] | None = None) -> int:
         print(selector_prompt(selector_skills, item["prompt"]), end="")
         return 0
 
-    items = [item for item in data if not args.kind or item["kind"] in args.kind]
-    if args.limit is not None:
-        items = items[: args.limit]
     judge_argv = shlex.split(args.judge_cmd)
     if not judge_argv:
         print("--judge-cmd is empty", file=sys.stderr)

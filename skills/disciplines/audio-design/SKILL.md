@@ -38,14 +38,24 @@ bundle.
 6. **Make music adaptive**: vertical layers for intensity, horizontal segments switched on bar
    lines for state changes, stingers for one-off events (see the reference).
 7. **Vary repeated SFX** with sample pools and small pitch and volume offsets.
-8. **Measure, then listen.** Capture a representative 2-5 minute session and meter it:
-   - Godot: `xvfb-run -a godot --path . --write-movie capture.avi --fixed-fps 60 --quit-after 9000`
-     (needs a renderer; Movie Maker crashes under `--headless`). Other engines: ask the user to
-     record the game's output to a WAV and share the path.
+8. **Measure and listen where possible.** For a mix review, capture a representative
+   2–5 minute session or a complete shorter run with the available tools.
+   - In Godot with a renderer, try
+     `xvfb-run -a godot --path . --write-movie capture.avi --fixed-fps 60 --quit-after 9000`.
+     Avoid `--headless` for this capture on 4.7.2 (see Version notes).
    - `ffmpeg -hide_banner -nostats -i capture.avi -vn -af ebur128=peak=true:framelog=quiet -f null -`
-     prints integrated loudness (`I:`) and true peak (`Peak:`). Compare with step 4.
-   - Then ask the user to listen on headphones and speakers and report whether ducking is
-     audible but not pumping and whether music transitions land on the beat.
+     measures integrated loudness and true peak. Compare with the target in step 4.
+   - Listen to the busiest moment and a quiet transition. Are important cues audible?
+     Does ducking pump? Is the beat continuous? Report anything you couldn't hear or test.
+
+For a small browser game, exercise the first sound through real input. Check for a suspended
+`AudioContext`, silence after tab switching and duplicated playback after restarting. A
+test-only [AnalyserNode](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/getFloatTimeDomainData)
+connected **after** the master gain can check the digital signal during a repeated cue.
+Sample multiple buffers while the cue plays. Expect nonzero samples, silence after muting
+and draining the previous buffer, then nonzero samples after unmuting and triggering again.
+Avoid a second connection to the speakers. This checks the signal path. It cannot tell you
+how a mix sounds on a phone.
 
 ## Patterns
 

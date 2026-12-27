@@ -1,6 +1,6 @@
 # Gameplay systems: tweens, animation, particles, juice, Tiled maps, physics
 
-API baseline: Ebitengine v2.10.6. Advance state in `Update` and render it in
+API baseline: Ebitengine v2.10.7. Advance state in `Update` and render it in
 `Draw`. These snippets illustrate individual systems; validate their inputs and
 test their integration in the actual game. Choose systems based on the
 game design and quality criteria (design-and-quality reference).

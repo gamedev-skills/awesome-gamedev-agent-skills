@@ -1,6 +1,6 @@
 # Project setup and builds
 
-The bundled starter pins Ebitengine v2.10.6 / Go 1.25+. Keep an existing
+The bundled starter pins Ebitengine v2.10.7 / Go 1.25+. Keep an existing
 project's pinned versions. Commands are POSIX-shell examples; adapt to the
 selected targets and record actual build/runtime verification separately.
 
@@ -31,14 +31,14 @@ selected targets and record actual build/runtime verification separately.
   Fedora: `sudo dnf install libX11 libglvnd-glx mesa-libGL mesa-dri-drivers`.
 - **WSL**: run the Windows build, `GOOS=windows go run .`.
 - **Mobile** builds still use cgo and the platform SDKs (below).
-- Smoke test of a machine: `go run github.com/hajimehoshi/ebiten/v2/examples/rotate@v2.10.6`.
+- Smoke test of a machine: `go run github.com/hajimehoshi/ebiten/v2/examples/rotate@v2.10.7`.
 
 ## New project
 
 ```sh
 mkdir mygame && cd mygame
 go mod init example.com/mygame
-go get github.com/hajimehoshi/ebiten/v2@v2.10.6
+go get github.com/hajimehoshi/ebiten/v2@v2.10.7
 ```
 
 or `python3 "$skill_dir/scripts/new_game.py" --out mygame --module example.com/mygame`, then
@@ -141,7 +141,7 @@ Install the binder and create a mobile package that registers the game with
 `mobile.SetGame` (not `RunGame`) and exports at least one function:
 
 ```sh
-go install github.com/hajimehoshi/ebiten/v2/cmd/ebitenmobile@v2.10.6
+go install github.com/hajimehoshi/ebiten/v2/cmd/ebitenmobile@v2.10.7
 ```
 
 ```go
