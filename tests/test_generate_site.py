@@ -117,8 +117,10 @@ class GenerateSiteTests(unittest.TestCase):
         self.assertIn("<code>-a grok</code>", cursor)
         claude = (self.out / "install/claude-code/index.html").read_text(encoding="utf-8")
         for page in (index, claude):
-            self.assertLess(page.index("claude plugin install gamedev"), page.index("npx skills add"))
             self.assertIn("INSTALLATION.md#the-line-the-plugin-adds", page)
+        # The Claude Code page leads with the plugin. The page for every agent leads with the common command.
+        self.assertLess(claude.index("claude plugin install gamedev"), claude.index("npx skills add"))
+        self.assertLess(index.index("npx skills add"), index.index("claude plugin install gamedev"))
         self.assertNotIn("claude plugin install", cursor)
         text = (self.out / "llms.txt").read_text(encoding="utf-8")
         self.assertIn(generate_site.PLUGIN_CMD, text)
@@ -279,9 +281,11 @@ class RealCatalogTests(unittest.TestCase):
             with self.subTest(doc=doc):
                 text = (root / doc).read_text(encoding="utf-8")
                 self.assertIn(f"```bash\n{generate_site.PLUGIN_CMD}\n```", text)
-                self.assertIn(f"{generate_site.INSTALL_CMD} &&\n  printf '\\n%s\\n' "
-                              f"'{generate_site.ROUTER_LINE}' >> AGENTS.md\n", text)
-        self.assertIn("### The line the plugin adds", (root / "docs/INSTALLATION.md").read_text(encoding="utf-8"))
+                self.assertIn(generate_site.INSTALL_CMD, text)
+        guide = (root / "docs/INSTALLATION.md").read_text(encoding="utf-8")
+        self.assertIn(f"{generate_site.INSTALL_CMD} &&\n  printf '\\n%s\\n' "
+                      f"'{generate_site.ROUTER_LINE}' >> AGENTS.md\n", guide)
+        self.assertIn("### The line the plugin adds", guide)
 
     def test_route_examples_name_real_skills(self) -> None:
         names = {s.name for s in generate_site.collect_skills()}
