@@ -69,6 +69,39 @@ class JumpTunerTests(unittest.TestCase):
             self.assertEqual(wrong.returncode, 1)
             self.assertIn("ERROR: apex height", wrong.stdout)
 
+    def test_log_with_a_byte_order_mark_is_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "jump.csv"
+            write_log(log, height=56, apex_time=0.35)
+            log.write_text(log.read_text(encoding="utf-8"), encoding="utf-8-sig")
+            result = run(JUMP, "--log", log)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("-> OK", result.stdout)
+
+    def test_cut_off_last_row_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "jump.csv"
+            write_log(log, height=56, apex_time=0.35)
+            rows = [line.split(",") for line in log.read_text(encoding="utf-8").splitlines()]
+            for last in ("99.5", "99.5,"):
+                with self.subTest(last=last):
+                    log.write_text("\n".join(f"{y},{t}" for t, y in rows) + f"\n{last}", encoding="utf-8")
+                    result = run(JUMP, "--log", log)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("-> OK", result.stdout)
+
+    def test_log_cut_inside_a_number_keeps_the_real_height(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "jump.csv"
+            write_log(log, height=56, apex_time=0.35)
+            text = log.read_text(encoding="utf-8").rstrip("\n")
+            for cut in (text[:text.rindex(",") + 2], text[:text.rindex(",") + 1] + "-"):
+                with self.subTest(last=cut.rsplit("\n", 1)[1]):
+                    log.write_text(cut, encoding="utf-8")
+                    result = run(JUMP, "--log", log)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("-> OK", result.stdout)
+
     def test_bad_input_exits_2(self):
         self.assertEqual(run(JUMP, "--height", -1).returncode, 2)
         with tempfile.TemporaryDirectory() as tmp:
@@ -132,6 +165,38 @@ class TdCurveCheckTests(unittest.TestCase):
         # Armored group: 60 effective HP over a 10 s crossing sets the burst need of 6 DPS.
         self.assertAlmostEqual(wave["burst_dps"], 6.0, places=6)
         self.assertAlmostEqual(wave["sustained_dps"], (100 + 120) / (5 + 4 - 2 + 10), places=6)
+
+    def test_group_order_does_not_change_the_need(self):
+        # A tank that takes 20 s to cross, and four runners that are gone after 3.5 s.
+        tank = {"hp": 200, "count": 1, "speed": 0.5, "spacing": 0}
+        runners = {"hp": 20, "count": 4, "speed": 5, "spacing": 0.5}
+        for groups in ([tank, runners], [runners, tank]):
+            for dps, verdict in ((20, "WALL"), (30, "ok")):
+                with self.subTest(first=groups[0], dps=dps):
+                    spec = {"start_gold": 100, "tower": {"cost": 100, "dps": dps}, "kill_zone": 10,
+                            "efficiency": 1, "waves": [{"groups": groups}]}
+                    wave = json.loads(self.check(spec, "--json").stdout)["waves"][0]
+                    self.assertAlmostEqual(wave["required_dps"], 80 / 3.5, places=6)
+                    self.assertEqual(wave["verdict"], verdict)
+
+    def test_dense_group_between_slow_ones_is_a_wall(self):
+        slow = {"hp": 10, "count": 5, "speed": 1, "spacing": 4}
+        swarm = {"hp": 30, "count": 6, "speed": 5, "spacing": 0.2}
+        spec = {"start_gold": 100, "tower": {"cost": 100, "dps": 40}, "kill_zone": 10,
+                "efficiency": 1, "waves": [{"groups": [slow, swarm, slow]}]}
+        result = self.check(spec, "--json")
+        wave = json.loads(result.stdout)["waves"][0]
+        self.assertEqual(result.returncode, 1)
+        self.assertAlmostEqual(wave["required_dps"], 180 / 3, places=6)
+        self.assertLess(max(wave["sustained_dps"], wave["burst_dps"]), 20)
+
+    def test_spec_with_a_byte_order_mark_is_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "spec.json"
+            path.write_text(json.dumps(td_spec(1.15)), encoding="utf-8-sig")
+            self.assertEqual(run(TD, path).returncode, 0)
+            path.write_text(json.dumps(td_spec(1.15)), encoding="utf-16")
+            self.assertEqual(run(TD, path).returncode, 2)
 
     def test_invalid_specs_exit_2(self):
         self.assertEqual(self.check({"tower": {"cost": 100}}).returncode, 2)

@@ -6,7 +6,8 @@ Read this before claiming a change was tested in Studio.
 
 - **Run**: server/world behavior without a player.
 - **Test / Test Here**: quick single-session player path or camera-position spawn; toggle the
-  Client/Server view while it runs.
+  Client/Server view while it runs. **Test** and **Team Test** also run `TeleportAsync` to another
+  place in the same experience, which opens as its last saved version. Server & Clients can't.
 - **Server & Clients**: separate server and up to eight clients; required for meaningful remote,
   ownership, targeted replication, join/leave, and simultaneous-player checks.
 - **Device Simulator**: resolutions, orientation, DPI and scaling, on-screen keyboard, touch, and

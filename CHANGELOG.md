@@ -5,11 +5,61 @@ and releases use [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **The Claude Code plugin opens the router by itself.** The `gamedev` and `router` plugins add one
+  line at the start of each session. The install guide shows the line and how to turn it off.
+- `scripts/sync-catalog.py` updates the skill lists and counts, so adding a skill no longer means
+  editing them by hand. There are short forms for reporting a problem or suggesting a skill, and
+  CONTRIBUTING.md states the ground rules up front.
+- `roblox-datastores` covers teleporting players without losing data, and `roblox-studio-workflow`
+  says which Studio test modes can teleport. Thanks @darealKin (#80).
+- `godot-export` explains what a release export hides when a game breaks for a player: script errors
+  are never logged, calling a method on a missing or freed node closes the game, and a crash can leave
+  `godot.log` empty. One project setting keeps the log. Thanks @banjtheman (#78).
+- `save-systems` covers online state: daily rewards, saves from two devices and leaderboard scores,
+  with a local script that checks the rules. By @niwa-kazutomo (#123).
+- `bevy-ecs` has a page on recording a clip of your game with even motion. Thanks @edison7009 (#57).
+- `unity-navmesh` covers area masks, area costs and matching agent types.
+
 ### Changed
 
-- **Skills start on their own more often.** The README and install guide give one line to add
-  to your project's `AGENTS.md` (or `CLAUDE.md` / `GEMINI.md`) so the agent opens the router
-  first, plus a prompt that installs the library and adds the line for you.
+- The three.js skills move to r188: what the new ambient and hemisphere reflections and softer
+  ambient occlusion change, which addons were removed, and which packages don't accept r188 yet.
+- `create-game-assets` agrees the total with you before a paid batch.
+
+### Fixed
+
+- Corrected Godot facts across the skills, re-checked on 4.8: white hit flash, music bus order and
+  ducking strength, input matching, deadzones and key labels, jump measurement, CSG baking,
+  `AStarGrid2D.update()`, camera look-ahead, macOS safe area, imported clip names, and saving random
+  generator state in JSON. The Godot project checker also reads load paths in C# scripts. Most of
+  these were found by @mango-computer.
+- `phaser-arcade-physics`: moving platforms carry the player at any frame rate, with new notes on
+  tilemap overlaps and physics group defaults.
+- `td_curve_check.py` sizes a wave with several groups by its hardest stretch, so the order of the
+  groups no longer matters, and reads specs saved with a byte order mark. Reported by @zuraruldev
+  (#104).
+- `jump_tuner.py` reads logs with a byte order mark and skips a last row that was cut off. Thanks
+  @ultradevx (#119).
+- `defold-core`'s project checker no longer reports run-time paths as missing files. Thanks
+  @ultradevx (#118).
+- The `save-systems` example restores the world seed. Thanks @ibrahim0795 (#117).
+- The router finds skills in installs that keep every skill in one folder, and the validator rejects
+  blank skill names. Thanks @AnkitPandit120 (#73).
+- The validator rejects extra plugin manifests that would stop the bundles from loading.
+
+## [3.1.0] - 2026-12-20 — Skills start on their own
+
+### Changed
+
+- **Skills start on their own more often.** The README, install guide and every install page
+  on the site give one line to add to your project's `AGENTS.md` (or `CLAUDE.md` /
+  `GEMINI.md`) so the agent opens the router first, plus a prompt that installs the library
+  and adds the line for you. `llms.txt` includes it too.
+- **Game Loop resumes from a new chat.** It leaves the journal's location in the game's folder
+  (kept out of Git and the project download), so "carry on with my game" finds it and keeps
+  the original budget. Every hand-over ends with a line that resumes the run from any chat.
 - The router lists every skill by name again, for apps that hide or cut skill descriptions,
   and tells the user which skill it is using.
 - Unity 6.7 LTS is the baseline for new Unity projects; 6.3 LTS stays supported for existing
@@ -17,7 +67,14 @@ and releases use [semantic versioning](https://semver.org/).
 - Game Loop reports passes used at hand-over and its journal guide is shorter.
   `prototype-fast`, `game-feel` and `performance-optimization` get their concrete checks back.
 - Clearer README and site text, a 3.0 share image for the site, and documented Codex plugin
-  installs.
+  installs. The install docs note Cursor's new name, Grok Build, and how its terminal app
+  installs skills (`-a grok`).
+
+### Fixed
+
+- `godot-multiplayer` keeps health and score on a synchronizer the server owns. Before, the
+  patterns let each player's own client send them, so server damage could stay hidden and a
+  client could set its own health. A two-instance test now checks both directions.
 
 ## [3.0.1] - 2026-12-14 — One project download
 
@@ -226,7 +283,8 @@ First stable release: 62 skills and a master router.
 - `router/SKILL.md`, which detects the engine and task and loads only the skills needed.
 - The authoring standard, the skill template and `scripts/validate-skills.py`.
 
-[Unreleased]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/gamedev-skills/awesome-gamedev-agent-skills/compare/v1.1.0...v2.0.0

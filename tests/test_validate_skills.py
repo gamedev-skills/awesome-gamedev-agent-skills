@@ -55,6 +55,18 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(warnings, [])
 
+    def test_empty_name_is_rejected(self) -> None:
+        for index, value in enumerate(("", '""', '"   "')):
+            with self.subTest(value=value):
+                path = self.write_skill(
+                    "disciplines", f"empty-{index}",
+                    f"name: {value}\ndescription: Handles test fixtures.",
+                )
+
+                errors, _ = validate_skills.validate_file(path)
+
+                self.assertTrue(any("'name' is missing or empty" in error for error in errors))
+
     def test_extra_frontmatter_is_rejected(self) -> None:
         path = self.write_skill(
             "disciplines",
@@ -157,7 +169,7 @@ class ValidatorTests(unittest.TestCase):
         self.assertIn("docs/missing.md", errors[0])
 
     def test_marketplace_requires_strict_false_for_explicit_paths(self) -> None:
-        skill = self.write_skill("godot", "test-skill")
+        self.write_skill("godot", "test-skill")
         router = self.repo_root / "router" / "SKILL.md"
         router.parent.mkdir()
         router.write_text(
@@ -192,46 +204,92 @@ class ValidatorTests(unittest.TestCase):
         manifest.parent.mkdir()
         manifest.write_text(json.dumps({"plugins": plugins}), encoding="utf-8")
 
-        errors = validate_skills.validate_marketplace([skill, router])
+        errors = validate_skills.validate_marketplace()
 
         self.assertTrue(any("'gamedev' must set strict=false" in error for error in errors))
 
-    def test_checkout_folder_named_like_a_category_passes_bundle_check(self) -> None:
-        # A checkout folder called "godot" makes router/SKILL.md's grandparent
-        # folder name "godot"; the router must still not count as a Godot skill.
-        root = self.repo_root / "godot"
-        root.mkdir()
-        with patch.object(validate_skills, "REPO_ROOT", root):
-            skill = root / "skills" / "godot" / "test-skill" / "SKILL.md"
-            skill.parent.mkdir(parents=True)
-            skill.write_text(
-                "---\nname: test-skill\ndescription: Handles fixtures. Use when testing.\n---\n",
-                encoding="utf-8",
-            )
-            router = root / "router" / "SKILL.md"
-            router.parent.mkdir()
-            router.write_text(
-                "---\nname: router\ndescription: Routes fixtures. Use when selecting a test skill.\n---\n",
-                encoding="utf-8",
-            )
-            plugins = []
-            for name in (
-                "gamedev", "router", "godot", "unity", "unreal", "ebitengine",
-                "web-engines", "other-engines", "disciplines", "genres", "workflows",
-            ):
-                paths = {
-                    "gamedev": ["./skills/godot/test-skill", "./router"],
-                    "router": ["./router"],
-                    "godot": ["./skills/godot/test-skill"],
-                }.get(name, [])
-                plugins.append({"name": name, "source": "./", "strict": False, "skills": paths})
-            manifest = root / ".claude-plugin" / "marketplace.json"
-            manifest.parent.mkdir()
-            manifest.write_text(json.dumps({"plugins": plugins}), encoding="utf-8")
+    def test_a_second_manifest_for_the_whole_repo_is_rejected(self) -> None:
+        for allowed in (".claude-plugin/marketplace.json", "scripts/game-starter/plugin.json"):
+            (self.repo_root / allowed).parent.mkdir(parents=True)
+            (self.repo_root / allowed).write_text("{}", encoding="utf-8")
+        self.assertEqual(validate_skills.validate_single_manifest(), [])
 
-            errors = validate_skills.validate_marketplace([skill, router])
+        # The first three are the files PR #58 added.
+        for name in (
+            ".claude-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
+            ".agents/plugins/marketplace.json",
+            "plugin.json",
+            ".cursor-plugin/marketplace.json",
+        ):
+            with self.subTest(name=name):
+                path = self.repo_root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("{}", encoding="utf-8")
 
-        self.assertFalse(any("does not exactly match" in error for error in errors), errors)
+                errors = validate_skills.validate_single_manifest()
+
+                path.unlink()
+                self.assertEqual(len(errors), 1, errors)
+                self.assertTrue(errors[0].startswith(f"{name}: remove this file"), errors)
+
+    def test_out_of_date_lists_say_which_command_to_run(self) -> None:
+        stale = (["README.md", "router/SKILL.md"], [])
+        with patch.object(validate_skills.sync_catalog, "sync", return_value=stale):
+            errors = validate_skills.validate_generated_lists()
+
+        self.assertEqual(len(errors), 1)
+        self.assertIn("README.md, router/SKILL.md", errors[0])
+        self.assertTrue(errors[0].endswith("python scripts/sync-catalog.py"), errors)
+
+    def test_a_skill_without_a_readme_row_is_reported(self) -> None:
+        listed, missing = self.write_skill("godot", "listed-skill"), self.write_skill("godot", "missing-skill")
+        table = self.repo_root / "router" / "references" / "routing-table.md"
+        table.parent.mkdir(parents=True)
+        table.write_text("`listed-skill` `missing-skill`\n", encoding="utf-8")
+        (self.repo_root / "README.md").write_text(
+            "| [`listed-skill`](skills/godot/listed-skill/SKILL.md) |\n", encoding="utf-8"
+        )
+
+        errors = validate_skills.validate_router_and_catalog([listed, missing])
+
+        self.assertEqual(
+            errors, ["README.md: the catalog has no row that links to skills/godot/missing-skill/SKILL.md"]
+        )
+
+    def test_only_bundles_with_the_router_carry_the_exact_session_start_hook(self) -> None:
+        def plugins() -> list[dict]:
+            return [
+                {"name": "gamedev", "skills": ["./router", "./skills/godot/x"], "hooks": validate_skills.router_hook("gamedev")},
+                {"name": "godot", "skills": ["./skills/godot/x"]},
+            ]
+
+        self.assertEqual(validate_skills.validate_hooks(plugins()), [])
+
+        missing = plugins()
+        del missing[0]["hooks"]
+        other_name = plugins()
+        other_name[0]["hooks"] = validate_skills.router_hook("router")
+        no_timeout = plugins()
+        del no_timeout[0]["hooks"]["SessionStart"][0]["hooks"][0]["timeout"]
+        extra = plugins()
+        extra[0]["hooks"]["Stop"] = []
+        on_godot = plugins()
+        on_godot[1]["hooks"] = validate_skills.router_hook("godot")
+        for label, case, name in (
+            ("missing", missing, "gamedev"), ("wrong skill name", other_name, "gamedev"),
+            ("no timeout", no_timeout, "gamedev"), ("second event", extra, "gamedev"),
+            ("bundle without the router", on_godot, "godot"),
+        ):
+            with self.subTest(label):
+                errors = validate_skills.validate_hooks(case)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(f"plugin '{name}'", errors[0])
+
+        path = self.repo_root / "hooks" / "hooks.json"
+        path.parent.mkdir()
+        path.write_text("{}", encoding="utf-8")
+        self.assertIn("every bundle", validate_skills.validate_hooks(plugins())[0])
 
     def write_reference(self, skill: Path, name: str, text: str) -> Path:
         path = skill.parent / "references" / name
@@ -324,6 +382,8 @@ class ValidatorTests(unittest.TestCase):
                 patch.object(validate_skills, "validate_json_assets", return_value=empty), \
                 patch.object(validate_skills, "validate_markdown_links", return_value=empty), \
                 patch.object(validate_skills, "validate_marketplace", return_value=empty), \
+                patch.object(validate_skills, "validate_single_manifest", return_value=empty), \
+                patch.object(validate_skills, "validate_generated_lists", return_value=empty), \
                 patch.object(validate_skills, "validate_router_and_catalog", return_value=empty), \
                 contextlib.redirect_stdout(output):
             code = validate_skills.main(list(args))

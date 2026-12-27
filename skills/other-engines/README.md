@@ -1,6 +1,6 @@
 # Other engine skills
 
-Thirteen Agent Skills for Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2, PICO-8 0.2.7, and
+Agent Skills for Bevy 0.20, pygame-ce 2.5.8, LÖVE 11.5, Defold 1.14.2, PICO-8 0.2.7, and
 Roblox. Roblox coverage includes Luau, persistence, UI, networking, characters, physics, Studio
 workflow, and simulator economy balancing.
 

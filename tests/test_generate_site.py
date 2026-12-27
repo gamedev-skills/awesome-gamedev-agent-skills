@@ -97,6 +97,37 @@ class GenerateSiteTests(unittest.TestCase):
         self.assertIn("enabled by default", cline)
         self.assertNotIn("experimental", cline)
 
+    def test_install_pages_show_the_router_line_and_the_file_each_agent_reads(self) -> None:
+        self.assertEqual(self.run_generator()[0], 0)
+        line = generate_site.ROUTER_LINE
+        index = (self.out / "install/index.html").read_text(encoding="utf-8")
+        self.assertIn(line, index)
+        for file in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
+            self.assertIn(f"<code>{file}</code>", index)
+        for slug, file in (("claude-code", "CLAUDE.md"), ("gemini-cli", "GEMINI.md"),
+                           ("codex", "AGENTS.md"), ("cursor", "AGENTS.md")):
+            with self.subTest(slug=slug):
+                page = (self.out / "install" / slug / "index.html").read_text(encoding="utf-8")
+                self.assertIn(line, page)
+                self.assertIn(f"<code>{file}</code>", page)
+        gemini = (self.out / "install/gemini-cli/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("<code>AGENTS.md</code>", gemini)
+        cursor = (self.out / "install/cursor/index.html").read_text(encoding="utf-8")
+        self.assertIn("Cursor (Grok Build)", cursor)
+        self.assertIn("<code>-a grok</code>", cursor)
+        claude = (self.out / "install/claude-code/index.html").read_text(encoding="utf-8")
+        for page in (index, claude):
+            self.assertIn("INSTALLATION.md#the-line-the-plugin-adds", page)
+        # The Claude Code page leads with the plugin. The page for every agent leads with the common command.
+        self.assertLess(claude.index("claude plugin install gamedev"), claude.index("npx skills add"))
+        self.assertLess(index.index("npx skills add"), index.index("claude plugin install gamedev"))
+        self.assertNotIn("claude plugin install", cursor)
+        text = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(generate_site.PLUGIN_CMD, text)
+        self.assertIn(f"```text\n{line}\n```", text)
+        self.assertIn(generate_site.INSTALL_CMD, text)
+        self.assertIn("`GEMINI.md`", text)
+
     def test_non_empty_unmarked_output_is_never_cleaned(self) -> None:
         self.out.mkdir()
         sentinel = self.out / "keep.txt"
@@ -237,6 +268,24 @@ class RealCatalogTests(unittest.TestCase):
                 self.assertIn(f"]({base}/{site.by_name[name].url_path})", index)
             self.assertNotIn(f"]({base}/game-loop/)", index)
             self.assertIn(f"]({base}/router/)", index)
+
+    def test_router_line_matches_the_readme_and_install_docs(self) -> None:
+        root = SCRIPT.parents[1]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        self.assertIn(generate_site.ROUTER_STEP, " ".join(readme.split()))
+        for doc in ("README.md", "docs/INSTALLATION.md", "docs/COMPATIBILITY.md"):
+            with self.subTest(doc=doc):
+                self.assertIn(f"```text\n{generate_site.ROUTER_LINE}\n```",
+                              (root / doc).read_text(encoding="utf-8"))
+        for doc in ("README.md", "docs/INSTALLATION.md"):
+            with self.subTest(doc=doc):
+                text = (root / doc).read_text(encoding="utf-8")
+                self.assertIn(f"```bash\n{generate_site.PLUGIN_CMD}\n```", text)
+                self.assertIn(generate_site.INSTALL_CMD, text)
+        guide = (root / "docs/INSTALLATION.md").read_text(encoding="utf-8")
+        self.assertIn(f"{generate_site.INSTALL_CMD} &&\n  printf '\\n%s\\n' "
+                      f"'{generate_site.ROUTER_LINE}' >> AGENTS.md\n", guide)
+        self.assertIn("### The line the plugin adds", guide)
 
     def test_route_examples_name_real_skills(self) -> None:
         names = {s.name for s in generate_site.collect_skills()}

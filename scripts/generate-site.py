@@ -44,7 +44,17 @@ GITHUB_TREE = f"{REPO_URL}/tree/main"
 SKILLS_ADD = f"npx skills add {REPO_SLUG}"
 INSTALL_CMD = f"{SKILLS_ADD} -y"
 PLUGIN_MARKETPLACE = "awesome-gamedev-agent-skills"
+# For Claude Code: the plugin adds the router line itself (see docs/INSTALLATION.md).
+PLUGIN_CMD = f"claude plugin install gamedev --marketplace {REPO_SLUG}"
 SITE_NAME = "awesome-gamedev-agent-skills"
+# The line users add to their instruction file so the agent opens the router first, and the
+# README "Quick start" sentence that introduces it. Both match README.md word for word.
+ROUTER_LINE = "For any game-development task, load the `router` skill first and follow the skill it points to."
+ROUTER_STEP = (
+    "Then add this line to your project's `AGENTS.md` so your agent picks the right skill "
+    "without being told. Gemini CLI reads `GEMINI.md` instead, and Claude Code reads `CLAUDE.md` "
+    "instead when the project or a folder above it has one."
+)
 
 MAX_META_DESCRIPTION = 155
 OUTPUT_MARKER = ".gamedev-skills-site"
@@ -79,7 +89,7 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     ),
     "web-engines": (
         "Web Game Engine Agent Skills",
-        "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r187.",
+        "Playtest browser games and build with Phaser 4.3, PixiJS 8.23 and three.js r188.",
     ),
     "other-engines": (
         "Roblox, Bevy, pygame, LÖVE, Defold and PICO-8 Agent Skills",
@@ -125,7 +135,7 @@ ENGINES: list[tuple[str, str, str, str, str]] = [
     ("Ebitengine", "2.10.7", "go.mod → ebiten/v2", "ebitengine", "ebitengine-"),
     ("Phaser", "4.3", "package.json → phaser", "web-engines", "phaser-"),
     ("PixiJS", "8.23", "package.json → pixi.js", "web-engines", "pixijs-"),
-    ("three.js", "r187", "package.json → three", "web-engines", "threejs-"),
+    ("three.js", "r188", "package.json → three", "web-engines", "threejs-"),
     ("Roblox", "", "*.rbxl(x) / Rojo project", "other-engines", "roblox-"),
     ("Bevy", "0.20", "Cargo.toml → bevy", "other-engines", "bevy-"),
     ("pygame-ce", "2.5.8", "*.py with import pygame", "other-engines", "pygame-"),
@@ -151,8 +161,8 @@ ROUTE_EXAMPLES: list[dict] = [
 
 # Agent slug -> (display name, skills directory, note)
 AGENTS: dict[str, tuple[str, str, str]] = {
-    "claude-code": ("Claude Code", ".claude/skills/", "Also installable as a Claude Code plugin marketplace."),
-    "cursor": ("Cursor", ".cursor/skills/", "Cursor also reads the shared .agents/skills/ path."),
+    "claude-code": ("Claude Code", ".claude/skills/", ""),
+    "cursor": ("Cursor (Grok Build)", ".cursor/skills/", "Cursor also reads the shared .agents/skills/ path."),
     "kiro": ("Kiro", ".kiro/skills/", "Kiro ignores the optional allowed-tools field; the skills here do not use it."),
     "codex": ("OpenAI Codex", ".agents/skills/", "Shared path used by several agents."),
     "gemini-cli": ("Gemini CLI", ".agents/skills/", "Shared path used by several agents."),
@@ -160,6 +170,21 @@ AGENTS: dict[str, tuple[str, str, str]] = {
     "windsurf": ("Windsurf / Devin Desktop", ".devin/skills/", "Also reads .agents/skills/ and the legacy .windsurf/skills/."),
     "cline": ("Cline", ".cline/skills/", "Skills are enabled by default when discovered. The skills CLI writes Cline installs to .agents/skills/; if they do not show, copy them into .cline/skills/."),
     "omp": ("Oh My Pi", ".omp/skills/", "Also reads the shared .agents/skills/ path; user-global skills live in ~/.omp/agent/skills/."),
+}
+
+# Agent slug -> (sentence, file label) for the router line where the file isn't simply AGENTS.md.
+ROUTER_FILES: dict[str, tuple[str, str]] = {
+    "claude-code": (
+        "Then add this line to your project's `AGENTS.md` so Claude Code picks the right skill "
+        "without being told. Claude Code reads `CLAUDE.md` instead when the project or a folder "
+        "above it has one.",
+        "AGENTS.md or CLAUDE.md",
+    ),
+    "gemini-cli": (
+        "Then add this line to your project's `GEMINI.md` so Gemini CLI picks the right skill "
+        "without being told.",
+        "GEMINI.md",
+    ),
 }
 
 # Agent marks shown in the hero (Simple Icons, CC0): (agent slug, logo file, label).
@@ -564,6 +589,31 @@ def cmd_block(lines: list[str], label: str = "Shell") -> str:
     block = unbreakable_slug(markdown.code_block(code, "bash"))
     return block.replace('<figure class="code">', '<figure class="code cmd">', 1).replace(
         "<span>Shell</span>", f"<span>{esc(label)}</span>", 1)
+
+
+def router_step(slug: str = "", display: str = "") -> str:
+    """The router line under an install box, naming the instruction file the agent reads."""
+    if slug in ROUTER_FILES:
+        sentence, file_label = ROUTER_FILES[slug]
+    elif display:
+        sentence = ROUTER_STEP.split(" so ", 1)[0] + f" so {display} picks the right skill without being told."
+        file_label = "AGENTS.md"
+    else:
+        sentence, file_label = ROUTER_STEP, "AGENTS.md"
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(sentence))
+    block = markdown.code_block(ROUTER_LINE, "text").replace(
+        '<figure class="code">', '<figure class="code cmd">', 1).replace(
+        "<span>Text</span>", f"<span>{esc(file_label)}</span>", 1)
+    return f'<div class="router-step"><p>{text}</p>{block}</div>'
+
+
+def plugin_step(lead: str) -> str:
+    """The Claude Code plugin command, introduced by ``lead``."""
+    return (
+        f'<div class="router-step"><p class="next">{lead} '
+        f'(<a href="{GITHUB_BLOB}/docs/INSTALLATION.md#the-line-the-plugin-adds">what it adds and how to turn it off</a>).</p>'
+        f'{cmd_block([PLUGIN_CMD], "Claude Code")}</div>'
+    )
 
 
 def breadcrumb(items: list[tuple[str, str]]) -> str:
@@ -1421,8 +1471,8 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
     plugin_html = ""
     if chips:
         plugin_html = f"""<details id="plugin" class="options"><summary>Claude Code plugin bundles {icon("chev", "ico chev")}</summary>
-<p>The <code>gamedev</code> plugin includes the library and router. If you used the install command above, you’re ready to go.</p>
-{cmd_block([f"claude plugin marketplace add {REPO_SLUG}", f"claude plugin install gamedev@{PLUGIN_MARKETPLACE}"], "Claude Code")}
+<p>The <code>gamedev</code> plugin includes everything. For a smaller install, add the marketplace, then the <code>router</code> and your engine.</p>
+{cmd_block([f"claude plugin marketplace add {REPO_SLUG}"], "Claude Code")}
 <p class="bundles-hint">Click a bundle to copy its install command.</p>
 <div class="bundles">{chips}</div></details>"""
 
@@ -1434,6 +1484,8 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 <h1>Install</h1>
 <p class="lead">Install {total} game development skills and the router in your project.</p>
 {install_box()}
+{router_step()}
+{plugin_step("Using Claude Code? You can install the plugin instead. It adds that line for you at the start of each session")}
 <p class="next">Requires Node.js 22.20+. <a href="{base_url}/downloads/gamedev-skills.zip" download>Download the project ZIP</a> to start without a terminal. Unzip it and open <b>My Game</b> in your coding agent.</p>
 <details class="options"><summary>Options {icon("chev", "ico chev")}</summary>
 <dl>
@@ -1472,11 +1524,23 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 
     for slug, (display, directory, note) in AGENTS.items():
         note_html = f"<p>{esc(note)}</p>\n" if note else ""
+        plugin_html = ""
         if slug == "claude-code":
+            plugin_html = (
+                plugin_step("Install the plugin. It also adds one line to the start of each session so Claude picks the right skill without being told")
+                + '\n<p class="next">Or copy the skills into one project instead.</p>\n'
+            )
             note_html += (
                 "<p>Already have lots of skills? Claude Code only lists skill descriptions up to a budget. "
                 "Raise it with the <code>skillListingBudgetFraction</code> setting (for example "
                 "<code>0.02</code>), or install the router plus your engine's bundle instead of everything.</p>\n"
+            )
+        if slug == "cursor":
+            note_html += (
+                "<p>Grok Build's terminal app reads <code>.grok/skills/</code> or <code>.claude/skills/</code> "
+                "but not the project's <code>.agents/skills/</code>, so terminal users install with "
+                "<code>-a grok</code>:</p>\n"
+                f"{cmd_block([f'{SKILLS_ADD} -a grok -y'], 'Grok Build terminal')}\n"
             )
         groups = "".join(
             f'<a class="card group" href="../../{slug2}/" style="--k:var(--k-{CATEGORY_META[slug2][1]})">'
@@ -1492,7 +1556,8 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 {breadcrumb([("Skills", "../../#skills"), ("Install", "../"), (display, "")])}
 <h1>Game dev skills for {esc(display)}</h1>
 <p class="lead">Add {total} game dev skills and the router to your project. {esc(display)} can then pick the ones each request needs.</p>
-{install_box()}
+{plugin_html}{install_box()}
+{router_step(slug, display)}
 </div>
 </section>
 <section class="section install-body">
@@ -1554,6 +1619,9 @@ def build_text_index(out: Path, site: Site) -> None:
     lines = [
         "# Game development agent skills", "",
         f"> {len(site.skills)} open-source skills for making, testing and improving games with AI.", "",
+        f"In Claude Code, run `{PLUGIN_CMD}`. In any other agent, run `{INSTALL_CMD}` in your project "
+        f"folder. {ROUTER_STEP}", "",
+        "```text", ROUTER_LINE, "```", "",
         "## Getting started", "",
     ]
     for name in ("game-loop", "game-visuals", "web-game-playtest"):

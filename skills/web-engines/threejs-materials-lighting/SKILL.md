@@ -1,7 +1,7 @@
 ---
 name: threejs-materials-lighting
 description: >
-  Lights and shades three.js r187 scenes: standard, physical and unlit materials, lights, shadows,
+  Lights and shades three.js r188 scenes: standard, physical and unlit materials, lights, shadows,
   HDR environment lighting and tone mapping. Use when a mesh renders black or washed out, shadows
   are missing or full of acne, or EffectComposer darkens the image. Not for renderer setup
   (`threejs-scene-setup`), model loading (`threejs-gltf-loading`) or custom shaders
@@ -11,7 +11,7 @@ description: >
 # three.js materials and lighting
 
 Makes three.js surfaces read correctly: the right material, a light rig, working shadows and
-image-based lighting (IBL). Patterns target **r187**. Lighting has been physically based
+image-based lighting (IBL). Patterns target **r188**. Lighting has been physically based
 since r155, so intensities from older tutorials look far too dark.
 
 ## When to use
@@ -32,7 +32,8 @@ since r155, so intensities from older tutorials look far too dark.
    matches glTF's PBR model. Use `MeshPhysicalMaterial` only for clearcoat, transmission or
    sheen, and `MeshBasicMaterial` for unlit UI, sprites and flat colour.
 3. **Light the scene**: an environment map or a hemisphere fill, plus one directional key
-   light. Start the key at about 2 to 3.
+   light. Start the key at about 2 to 3. With an environment map, leave the fill out or keep
+   it low: since r188 both reflect on standard and physical materials.
 4. **Turn on shadows in three places**: the renderer, the light, and each mesh's
    `castShadow` / `receiveShadow`. Then fit the light's shadow camera to the play area.
 5. **Tag colour textures sRGB** and leave data maps (normal, roughness, metalness) linear.
@@ -158,7 +159,19 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 ## Gotchas
 
 - **Mesh is pure black** → a lit material with no light and no `scene.environment`. Add one;
-  confirm the geometry with `MeshNormalMaterial`.
+  confirm the geometry with `MeshNormalMaterial`. Before r188 a full metal also stayed black
+  under only an `AmbientLight` or `HemisphereLight`; it needed an environment map.
+- **Metals, wet or glossy dark surfaces turn brighter or greyer after upgrading to r188** →
+  ambient and hemisphere lights now reflect on standard and physical materials. Lower that
+  light's `intensity`. A smooth metal shows the hemisphere as a hard sky/ground line; give it
+  an environment map instead.
+- **`aoMap` looks weaker after upgrading to r188** → occlusion now lets light bounce, so pale
+  surfaces and bright metals darken less. Darken or re-bake the map; keep `aoMapIntensity` at
+  1 or below.
+- **`SSAOPass`, `SAOPass`, `GTAOPass`, `SSRPass`, `TAARenderPass`, `Refractor` or `Water2` no
+  longer imports** → r188 removed them from the addons. Stay on r187, or move to
+  `WebGPURenderer`, which has `GTAONode`, `SSAONode` and `SSRNode`. `SSAARenderPass` replaces
+  `TAARenderPass`. `UnrealBloomPass`, `OutputPass`, `Reflector` and `Water` are still there.
 - **Too dark even with lights** → intensities from pre-r155 tutorials. Raise the key light to
   about 2 to 3 or add an environment map.
 - **No shadows** → one of the three switches is missing: `renderer.shadowMap.enabled`,
@@ -198,13 +211,19 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 
 ## Version notes
 
-Last verified: 2026-11-11 against three r187 (npm `three@0.187.0`, published 2026-10-30).
+Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21). The
+patterns ran on r187 and r188 side by side in headless Chromium.
 
 - r155 made physically based lighting the default; r163 added `scene.environmentIntensity`;
   r180 deprecated `RGBELoader` in favour of `HDRLoader`; r182 made `PCFShadowMap` soft; r183 repositioned
   `RoomEnvironment`; r187 rebuilt PMREMs on cube render targets and removed
   `CubeUVReflectionMapping`, so IBL looks slightly different after an upgrade.
-- Shadow `mapSize` still defaults to 512 in r187.
-- Sources: [r187 release notes](https://github.com/mrdoob/three.js/releases/tag/r187),
-  [Migration Guide 186→187](https://github.com/mrdoob/three.js/wiki/Migration-Guide#186--187),
-  [r187 source](https://github.com/mrdoob/three.js/tree/r187/src).
+- r188 made ambient and hemisphere lights reflect
+  ([#35580](https://github.com/mrdoob/three.js/pull/35580)), softened ambient occlusion
+  ([#35586](https://github.com/mrdoob/three.js/pull/35586)) and stopped `LightProbe` from
+  lighting anything (use `scene.environment`). Lambert and Phong materials, directional light
+  and shadows render as in r187.
+- Shadow `mapSize` still defaults to 512 in r188.
+- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
+  [Migration Guide 187→188](https://github.com/mrdoob/three.js/wiki/Migration-Guide#187--188),
+  [r188 source](https://github.com/mrdoob/three.js/tree/r188/src).

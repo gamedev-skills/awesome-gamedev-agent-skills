@@ -76,6 +76,8 @@ class PackageGameLoopTests(unittest.TestCase):
             prefix = f"My Game/{folder}/"
             expected.update(self.assert_skills(archive, prefix, catalog))
         self.assertCountEqual(archive.namelist(), expected)
+        # Game Loop's journal pointer holds a local path and must never ship.
+        self.assertFalse([n for n in archive.namelist() if ".game-loop" in n.split("/")])
         self.assertTrue(all(stat.S_ISREG(entry.external_attr >> 16) for entry in archive.infolist()))
 
     def test_portable_plugin_is_available_separately_for_development(self) -> None:

@@ -89,6 +89,7 @@ remaining problem. A list of companions in a genre guide is a set of options.
 | Camera impact | `game-feel` for shake and hit-stop | `camera-systems` for offset, follow and bounds |
 | “Keep the sparkles, stop the slowdown” | `performance-optimization` to measure the cause | `game-visuals` to preserve the look as effects get cheaper |
 | Silent Godot sound or a broken shader | `godot-audio` / `godot-shaders` | `audio-design` / `shader-programming` for the underlying technique |
+| `godot.log` files from players, or a Godot game that breaks only in the exported build | `godot-export` for what a release build hides | `godot-gdscript` for the fix |
 | Unreal Blackboard, EQS or StateTree | `unreal-behavior-trees` | `ai-behavior-trees-utility-ai` for portable selection logic |
 | A roguelike dungeon | `procedural-gen` for layout | `roguelike` for runs and progression |
 | Roguelike deckbuilder | `card-game` | `procedural-gen` for the map |
@@ -125,8 +126,8 @@ Names only, for hosts that hide or cut descriptions. Open the one that fits by n
   `threejs-gltf-loading`, `threejs-materials-lighting`, `web-game-playtest`
 - **Roblox:** `roblox-luau`, `roblox-studio-workflow`, `roblox-ui`, `roblox-networking`,
   `roblox-characters`, `roblox-physics`, `roblox-datastores`, `roblox-simulator-economy`
-- **Other engines:** `ebitengine-game`, `bevy-ecs`, `defold-core`, `love2d-core`, `pygame-core`,
-  `pico8-core`
+- **Other engines:** `ebitengine-game`, `bevy-ecs`, `defold-core`, `love2d-core`,
+  `pygame-core`, `pico8-core`
 - **Disciplines:** `game-visuals`, `create-game-assets`, `game-feel`, `camera-systems`,
   `input-systems`, `physics-tuning`, `level-design`, `game-ui-ux`, `audio-design`,
   `shader-programming`, `game-ai`, `ai-behavior-trees-utility-ai`, `procedural-gen`,

@@ -15,7 +15,8 @@
 - [Binding gaps](#binding-gaps-be-honest-do-not-fabricate-a-skill)
 
 The exhaustive `task → category → skill` lookup the router body summarizes. Every name here is
-a real folder at `skills/<category>/<name>/SKILL.md`. Trigger words (`says:`) and file signals
+a skill folder: `<name>/SKILL.md` beside the router's folder in a flat install, or
+`skills/<category>/<name>/SKILL.md` in the source repository. Trigger words (`says:`) and file signals
 (`files:`) are the cues that should select each skill. `*` in a binding is filled with the
 **target** engine. See "Binding gaps" if it lacks a specialist. When two skills match, start
 with the current problem. The last column lists possible companions. Add one when its
@@ -40,7 +41,7 @@ part of the work comes up.
 | `godot-resources` | "custom Resource", items/stats as data, `.tres`, editing one enemy changes all (`duplicate_deep()`), `ResourceLoader` |
 | `godot-audio` | Godot audio, `AudioStreamPlayer`, audio bus, volume slider in Godot, sound silent/cut off/not looping |
 | `godot-multiplayer` | "multiplayer", ENet host/join, `@rpc`, `rpc_id()`, `MultiplayerSpawner`/`MultiplayerSynchronizer`, state not syncing |
-| `godot-export` | "export Godot", export presets, "No export template found", blank web build, `SharedArrayBuffer`, export in CI; `export_presets.cfg` |
+| `godot-export` | "export Godot", export presets, "No export template found", blank web build, `SharedArrayBuffer`, export in CI, exported game closes for players, `godot.log` without errors; `export_presets.cfg` |
 | `godot-csharp` | "Godot C#", "GodotSharp", `[Export]`/`[Signal]`, porting GDScript to C#; `*.cs` + `*.csproj` in a Godot project |
 | `godot-gdscript-headless-testing` | "headless test", Godot tests in CI, GitHub Actions for `.gd` tests, `godot --headless --script`, run exits 0 despite `SCRIPT ERROR` |
 
@@ -97,7 +98,7 @@ part of the work comes up.
 | `defold-core` | "Defold", collection/game object, `msg.post`, `on_input` never fires, `acquire_input_focus`, `factory.create`, collection proxy never loads, "could not be found when dispatching message", `bob.jar`; `game.project` + `*.collection`/`*.go`/`*.script` (target Defold 1.14.2) |
 | `pico8-core` | "PICO-8", "pico8", `.p8` cart, `_update`/`_draw`, `btn`/`btnp`, `spr`/`map`/`mget`/`fget`, `cartdata`/`dget`/`dset`, `#include`, "program too large", token or character limit, "attempt to index global 'math'", cart will not load; `*.p8` (target PICO-8 0.2.7) |
 | `roblox-luau` | "Roblox", "Luau", services, Script vs LocalScript vs ModuleScript, LocalScript does not run, `task` library, replacing `wait()`, typed Luau, selene/luau-lsp; `*.luau` + `*.rbxl(x)` / Rojo |
-| `roblox-datastores` | "DataStore", lost player data, `UpdateAsync` vs `SetAsync`, session locking, items duplicate after teleport, "too many requests", `OrderedDataStore` leaderboard |
+| `roblox-datastores` | "DataStore", lost player data, `UpdateAsync` vs `SetAsync`, session locking, "teleport failed", `TeleportAsync`, items duplicate after teleport, "too many requests", `OrderedDataStore` leaderboard |
 | `roblox-ui` | Roblox HUD/shop/settings menu, `ScreenGui`, `PlayerGui`, `ResetOnSpawn`, `UDim2`, UI clips on phones, StyleSheet, gamepad selection, touch controls |
 | `roblox-networking` | Roblox remotes, replication, server authority, hit validation, hitreg, `RemoteEvent`/`RemoteFunction`/`UnreliableRemoteEvent`, exploiters spam remotes or gain items, rate limits |
 | `roblox-characters` | Roblox character, `CharacterAdded`, respawn breaks a script, `Humanoid`, R6/R15, `Animator`, animations not replicating, Tools, sprint fights the Humanoid |
@@ -115,7 +116,7 @@ part of the work comes up.
 | `ai-behavior-trees-utility-ai` | behavior tree code (engine-neutral), blackboard, reactive composites, selector/sequence/parallel, decorator, utility AI, response curve, consideration, AI restarts its action every frame or flip-flops | `game-ai` (model choice) / `unreal-behavior-trees` (UE BT, EQS, StateTree assets) |
 | `procedural-gen` | procedural generation, seeded RNG, dungeon generator, rooms and corridors, BSP, cellular caves, wave function collapse (WFC), Perlin/simplex noise terrain, loot tables, same seed gives different maps | engine tilemap/grid: `godot-tilemap` / `unity-tilemap-2d` / `godot-3d-essentials` |
 | `dialogue-systems` | dialogue system, branching dialogue, Yarn Spinner, Ink, conversation tree, bark triggers, dialogue dead-ends; `*.yarn`/`*.ink` | engine UI: `godot-ui-control` / Unity UI |
-| `save-systems` | save/load (route here first), save slots, continue button, autosave, atomic writes, corrupt saves after a crash, saves broken after a patch, versioned migration; `save*.json`/`*.sav` | `roblox-datastores` / Godot IO / engine serialization |
+| `save-systems` | save/load (route here first), save slots, continue button, autosave, atomic writes, corrupt saves after a crash, saves broken after a patch, versioned migration, saves from two devices, daily rewards, leaderboard scores; `save*.json`/`*.sav` | `roblox-datastores` / Godot IO / engine serialization |
 | `audio-design` | mixing, bus layout, volume sliders in decibels, loudness, ducking, adaptive music, repetitive footsteps, beat sync design, mix clips or pumps | `godot-audio` / Unity AudioMixer / FMOD/Wwise |
 | `shader-programming` | how an effect works (dissolve, outline, fresnel rim, post effects), GLSL ↔ HLSL porting, specks or mobile shimmer; `*.shader`/`*.hlsl`. One-engine shader work needs only the engine skill. | `godot-shaders` / `threejs-materials-lighting` / `pixijs-rendering` |
 | `physics-tuning` | jitter, tunnelling, "objects pass through walls", fixed timestep and interpolation, CCD, damping, solver iterations, collision layer matrix, floaty physics | the engine physics skill: `godot-physics` / `unity-physics` / `roblox-physics` / `phaser-arcade-physics` |

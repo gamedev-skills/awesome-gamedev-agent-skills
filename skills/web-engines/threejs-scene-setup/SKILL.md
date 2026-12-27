@@ -1,7 +1,7 @@
 ---
 name: threejs-scene-setup
 description: >
-  Sets up and debugs a plain three.js r187 game or 3D scene: import maps, Scene, PerspectiveCamera
+  Sets up and debugs a plain three.js r188 game or 3D scene: import maps, Scene, PerspectiveCamera
   and WebGLRenderer, setAnimationLoop with Timer, resize, OrbitControls and WebGPURenderer. Use on
   "Failed to resolve module specifier three", a black canvas or nothing animating. Not for GLB
   loading (`threejs-gltf-loading`), materials (`threejs-materials-lighting`) or React Three Fiber.
@@ -10,7 +10,7 @@ description: >
 # three.js scene setup
 
 Builds the base every three.js game needs: module loading, the scene, camera and renderer,
-one render loop, resize handling, and a resolution budget. Patterns target **r187**. Read
+one render loop, resize handling, and a resolution budget. Patterns target **r188**. Read
 the installed `three` version first; addons, defaults and deprecations move every release.
 
 ## When to use
@@ -26,7 +26,8 @@ the installed `three` version first; addons, defaults and deprecations move ever
 ## Workflow
 
 1. **Read `three` from `package.json` or the import map.** An existing project keeps its
-   release unless the user asks to upgrade.
+   release unless the user asks to upgrade. Then read the Migration Guide and check the peer
+   range of every package built on three (see [Version notes](#version-notes)).
 2. **Resolve `three` and `three/addons/`** with a bundler or an import map; addons live under
    `three/addons/...`.
 3. **Create the scene, camera and renderer**, with the camera moved back from the origin and
@@ -49,15 +50,17 @@ the installed `three` version first; addons, defaults and deprecations move ever
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
   }
 }
 </script>
 <script type="module" src="./main.js"></script>
 ```
 
-With Vite or webpack, `npm i three` and the same imports resolve without a map.
+With Vite or webpack, `npm i three` and the same imports resolve without a map. To self-host,
+copy the whole `build/` folder: `three.module.js` imports `three.core.js`, and since r188
+`three.webgpu.js` and `three.tsl.js` import `three.nodes.js`.
 
 ### 2. Scene, camera and renderer
 
@@ -228,7 +231,7 @@ request a frame after restoration. WebGPU needs a separate device-loss check.
 - **Slow or hot on HiDPI and phones** → a pixel ratio of 2 draws four times the pixels of 1,
   so a cap of 2 does nothing on a 2× screen. Start at 1.25 to 1.5 and offer a resolution
   setting; adaptive resolution is in the reference.
-- **Simulation freezes after the tab returns** → in r186 and r187 a loop timestamp passed to
+- **Simulation freezes after the tab returns** → in r186 to r188 a loop timestamp passed to
   `timer.update(time)` can precede the visibility reset and give a negative delta. Call
   `update()` with no argument and clamp as in Pattern 3.
 - **`THREE.Clock: This module has been deprecated`** → since r183; use `THREE.Timer`.
@@ -263,13 +266,20 @@ request a frame after restoration. WebGPU needs a separate device-loss check.
 
 ## Version notes
 
-Last verified: 2026-12-14 against three r187 (npm `three@0.187.0`, published 2026-10-30;
-`@types/three@0.187.0`).
+Last verified: 2026-12-27 against three r188 (npm `three@0.188.0`, published 2026-12-21;
+`@types/three@0.188.0`). WebGPU ran on a software adapter and on its WebGL 2 fallback, not on a
+real GPU.
 
-- `Timer.update()` is unchanged between r186 and r187, so the negative-delta note holds.
-- The r187 WebGPU examples still map `three` and `three/webgpu` to `build/three.webgpu.js`.
-- Sources: [r187 release notes](https://github.com/mrdoob/three.js/releases/tag/r187),
+- `Timer.update()` is unchanged from r186 to r188, so the negative-delta note holds.
+- Packages checked with r188 on 2026-12-27: `@react-three/fiber` 9.8.2 with
+  `@react-three/drei` 10.7.9 installs and a small scene renders. `postprocessing` 6.39.6, which
+  `@react-three/postprocessing` 3.2.2 needs, requires three below 0.188, so npm refuses the
+  install; keep those projects on r187 until it allows r188.
+- r188 removed several addons (the list is in `threejs-materials-lighting`) and changed how
+  ambient and hemisphere lights look.
+- The r188 WebGPU examples still map `three` and `three/webgpu` to `build/three.webgpu.js`.
+- Sources: [r188 release notes](https://github.com/mrdoob/three.js/releases/tag/r188),
   [Migration Guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide),
-  [r187 Timer.js](https://github.com/mrdoob/three.js/blob/r187/src/core/Timer.js),
-  [r187 responsive rendering manual](https://github.com/mrdoob/three.js/blob/r187/manual/pages/responsive.html),
-  [WebGLRenderer.js context handling](https://github.com/mrdoob/three.js/blob/r187/src/renderers/WebGLRenderer.js).
+  [r188 Timer.js](https://github.com/mrdoob/three.js/blob/r188/src/core/Timer.js),
+  [r188 responsive rendering manual](https://github.com/mrdoob/three.js/blob/r188/manual/pages/responsive.html),
+  [WebGLRenderer.js context handling](https://github.com/mrdoob/three.js/blob/r188/src/renderers/WebGLRenderer.js).

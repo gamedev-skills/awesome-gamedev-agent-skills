@@ -149,10 +149,11 @@ agent radius/height, prefer the engine's baked navigation:
   already implements this file: set `region` and `cell_size`, set `diagonal_mode`
   (the default `DIAGONAL_MODE_ALWAYS` cuts wall corners) and the heuristics, call
   `update()`, and only then mark walls with `set_point_solid()` or
-  `fill_solid_region()`, because `update()` clears every solid flag and weight. Read
-  paths with `get_id_path(from, to)` or `get_point_path`; pass
-  `allow_partial_path = true` to get the closest reachable cell instead of an empty
-  array. `jumping_enabled` speeds searches up but ignores weight scales.
+  `fill_solid_region()`, because `update()` clears solid flags and weights when the
+  region or cell settings changed. If they didn't, it keeps the old walls: clear them
+  with `fill_solid_region(region, false)`. Read paths with `get_id_path(from, to)` or
+  `get_point_path`; pass `allow_partial_path = true` to get the closest reachable cell
+  instead of an empty array. `jumping_enabled` speeds searches up but ignores weight scales.
 
 These handle path smoothing, off-mesh links, and crowd avoidance you would
 otherwise reimplement. Use A* directly when the world is a discrete grid/graph or

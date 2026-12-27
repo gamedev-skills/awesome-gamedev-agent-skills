@@ -34,7 +34,8 @@ movement tuning (`platformer`, the engine movement skill), enemy behaviour in th
 2. **Block out the whole level** with untextured primitives at true scale: Godot `CSGBox3D` and
    friends with `use_collision` on, Unity ProBuilder (`com.unity.probuilder`), Unreal Modeling
    Mode, or a plain grey tileset in 2D. CSG is for prototyping only; bake it with
-   `bake_static_mesh()` and `bake_collision_shape()` before shipping.
+   `bake_static_mesh()` and `bake_collision_shape()` before shipping. Bake from
+   a `call_deferred()`: in the frame CSG is added or edited, the mesh is still `null` or stale.
 3. **Write the room graph** (rooms, exits, what each exit needs, what each room grants) and the
    beat list next to the level. Both are small data files the checks below read.
 4. **Lay the critical path, then the golden path** (the route most players will take), then
@@ -76,21 +77,21 @@ func _initialize() -> void:
     var start := player.position
     Input.action_press(JUMP)
     var apex := 0.0
-    var ticks := 0
-    var airborne := false
-    while ticks < 600:
+    var ticks := 0                               # ticks since takeoff
+    for i in 600:
         await physics_frame
+        if ticks == 0 and player.is_on_floor():
+            start = player.position              # is_action_just_pressed() sees it a tick late
+            continue
         ticks += 1
         apex = maxf(apex, start.y - player.position.y)
-        if not player.is_on_floor():
-            airborne = true
-        elif airborne:
+        if player.is_on_floor():
             break                                # landed back on the same height
     Input.action_release(JUMP)
     Input.action_release(RUN)
     var dt := 1.0 / Engine.physics_ticks_per_second
     print("JUMP apex=%.1f distance=%.1f airtime=%.3fs" % [apex, player.position.x - start.x, ticks * dt])
-    quit(0 if airborne else 1)
+    quit(0 if ticks > 0 else 1)
 ```
 
 Holding jump measures the full jump; release it after one tick to measure the short hop if the
@@ -236,4 +237,5 @@ Last verified: 2026-11-11.
 - Godot 4.7: `CSGShape3D` docs say CSG has a significant CPU cost and is meant for prototyping;
   `bake_static_mesh()` and `bake_collision_shape()` turn it into static resources
   (https://github.com/godotengine/godot/blob/4.7-stable/modules/csg/doc_classes/CSGShape3D.xml).
-- The jump measurement, pacing check and reachability check were run on Godot 4.7.2 headless.
+- The jump measurement, pacing check and reachability check were run on Godot 4.7.2 headless; the
+  jump measurement and CSG baking again on 4.8 on 2026-12-27.

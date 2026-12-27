@@ -9,7 +9,8 @@ ticks and tunnelling risk.
 
 With --log it also compares a jump recorded from the game (CSV with t and y columns, one row
 per physics tick, starting on the tick the jump fired) against the targets and exits 1 when
-the measured apex height or time to apex is outside the tolerance.
+the measured apex height or time to apex is outside the tolerance. A last row without a newline
+counts as cut off and is skipped.
 
 Exit codes: 0 = no errors (and no warnings with --strict), 1 = log mismatch, or warnings with
 --strict, 2 = invalid arguments or unreadable log. Standard library only; no network.
@@ -131,14 +132,18 @@ def grace_ticks(seconds: float, dt: float) -> int:
 
 def read_log(path: Path, y_up: bool) -> list[tuple[float, float]]:
     try:
-        with path.open(newline="", encoding="utf-8") as handle:
-            reader = csv.DictReader(handle)
+        with path.open(newline="", encoding="utf-8-sig") as handle:
+            lines = handle.readlines()
+            if lines and not lines[-1].endswith(("\n", "\r")):
+                lines.pop()  # cut off mid-write: 99.5 may have become 9
+            reader = csv.DictReader(lines)
             fields = {name.strip().lower(): name for name in (reader.fieldnames or [])}
             t_key = fields.get("t") or fields.get("time")
             y_key = fields.get("y")
             if not t_key or not y_key:
                 raise ValueError("log needs a header with t (or time) and y columns")
-            rows = [(float(row[t_key]), float(row[y_key])) for row in reader if row.get(y_key)]
+            rows = [(float(row[t_key]), float(row[y_key])) for row in reader
+                    if row.get(t_key) and row.get(y_key)]
     except OSError as error:
         raise ValueError(f"cannot read log: {error}") from error
     if len(rows) < 3:

@@ -7,6 +7,10 @@ docs/progress/
 docs/BUILD-LOG.md
 scripts/guard.py
 
+# Skills an agent installed into this checkout. They belong in your game's folder.
+/.agents/skills/
+/.claude/skills/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

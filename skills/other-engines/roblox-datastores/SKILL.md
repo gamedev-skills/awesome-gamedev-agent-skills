@@ -2,9 +2,10 @@
 name: roblox-datastores
 description: >
   Roblox DataStoreService persistence: load on join, save on leave and BindToClose, UpdateAsync vs
-  SetAsync, session locking and OrderedDataStore leaderboards. Use for lost player data, items
-  duplicating after teleport, or "too many requests" errors. Not for engine-neutral saves
-  (`save-systems`), Luau basics (`roblox-luau`) or economy numbers (`roblox-simulator-economy`).
+  SetAsync, session locking and OrderedDataStore leaderboards. Use for lost player data, TeleportAsync
+  between places or servers, items duplicating after teleport, or "too many requests" errors. Not for
+  engine-neutral saves (`save-systems`), Luau basics (`roblox-luau`) or economy numbers
+  (`roblox-simulator-economy`).
 ---
 
 # Roblox DataStores
@@ -133,6 +134,20 @@ response. Re-running an `UpdateAsync` that writes the full state is harmless; re
 `IncrementAsync` can add twice. When the outcome matters, confirm with an uncached read
 (`DataStoreGetOptions` with `UseCache = false`) before retrying.
 
+### Teleports: keep the session open until the player leaves
+
+Don't save and release before `TeleportAsync`. Let `PlayerRemoving` do the final save and unlock, and
+let the destination wait for the lock when it loads. A teleport can throw, fire `TeleportInitFailed`
+later, or fail without either. In all three cases the player is still here and earning, and an open
+session needs no recovery.
+
+- Handle one teleport per player at a time, with one attempt limit for thrown errors and events
+  together. Give up after about a minute without an answer.
+- For a private server set `TeleportOptions.ReservedServerId` to a GUID you generate. Servers that use
+  the same ID send their players to the same server. `ReserveServerAsync` and access codes are
+  deprecated.
+- `TeleportAsync` runs in Studio's **Test** and **Team Test** modes, but not in Server & Clients.
+
 ### Leaderboard with OrderedDataStore
 
 ```lua
@@ -177,8 +192,9 @@ reads up to 100 keys in one request instead of paging the whole board.
   supply them again or they are removed.
 - **`DataStoreKeyInfo` is nil for ordered stores.** They have no versioning or metadata; use a
   regular `DataStore` when you need those.
-- **Temporary cross-server state.** Matchmaking queues and per-round data belong in
-  `MemoryStoreService`, not DataStores.
+- **Temporary cross-server state.** Matchmaking and per-round data belong in `MemoryStoreService`, not
+  DataStores. Keep waiting players in a hash map record changed with `UpdateAsync`; a
+  `MemoryStoreQueue` can't remove or refresh one entry, so people who cancel still get matched.
 
 ## Resources
 
@@ -194,8 +210,9 @@ reads up to 100 keys in one request instead of paging the whole board.
 
 ## Version notes
 
-Last verified: 2026-11-30.
+Last verified: 2026-11-30; the teleport section 2026-12-27.
 
+- `ReservedServerId` was added in October 2026 and `TeleportAsync` in Studio tests in November 2026.
 - Since 2026-07-29, in-game and Open Cloud requests share one per-experience budget per request
   type: 300 per minute plus a per-CCU multiplier (reads 40, writes 20, lists 2 for standard and
   ordered stores). `UpdateAsync` spends from both read and write. Per-server limits still apply.
@@ -214,4 +231,7 @@ Sources: `https://create.roblox.com/docs/cloud-services/data-stores`,
 `https://create.roblox.com/docs/reference/engine/classes/DataModel` (BindToClose),
 `https://devforum.roblox.com/t/unifying-data-stores-open-cloud-and-game-apis-and-increasing-storage-limits/4739240`,
 `https://create.roblox.com/docs/studio/mcp-open-cloud`,
+`https://create.roblox.com/docs/projects/teleport`,
+`https://create.roblox.com/docs/reference/engine/classes/TeleportOptions`,
+`https://create.roblox.com/docs/cloud-services/memory-stores/queue`,
 `https://devforum.roblox.com/t/4975616`.

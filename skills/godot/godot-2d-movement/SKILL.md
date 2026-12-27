@@ -112,6 +112,8 @@ func _physics_process(delta: float) -> void:
 - **Motion jitters or depends on frame rate** → movement runs in `_process()`. Use
   `_physics_process()`; for smooth visuals at high refresh rates turn on
   `physics/common/physics_interpolation` rather than moving the body in `_process()`.
+- **A moving platform slides out from under the character** → it is a `StaticBody2D`, which
+  reports no velocity when moved. Make it an `AnimatableBody2D`.
 - **Sliding down slopes while idle** → keep `floor_stop_on_slope` on (default) and raise
   `floor_snap_length` (default 1 px) so the body sticks when walking downhill. Slopes steeper
   than `floor_max_angle` (default 45°) count as walls.

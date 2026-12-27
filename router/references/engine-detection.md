@@ -5,7 +5,7 @@ can have several games, a renderer, an editor and a web site. Follow imports in 
 when several signals match. For a port, identify the source and destination separately.
 A custom engine may have no matching skill. Keep its existing tools and APIs.
 
-| # | Engine | Primary signal (project files) | Secondary signals | Skill set root |
+| # | Engine | Primary signal (project files) | Secondary signals | Skill folders in the source repository |
 |:-:|--------|--------------------------------|-------------------|----------------|
 | 1 | Godot | `project.godot` | `*.tscn`, `*.gd`, `*.gdshader`, `*.tres`, `export_presets.cfg` | `skills/godot/` |
 | 2 | Unreal | `*.uproject` | `Source/**/*.Build.cs`, `Config/Default*.ini`, `*.uasset`, `Content/` | `skills/unreal/` |

@@ -3,7 +3,7 @@
 <a href="#game-loop">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/assets/awesome-gamedev-mobile.jpg">
-    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills for Claude Code, Codex and Cursor. Describe a game. Your AI builds and playtests it with Game Loop. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race, a village builder, a knight duel and snowboarding.">
+    <img src="docs/assets/awesome-gamedev.jpg" width="100%" alt="Awesome GameDev Agent Skills for Claude Code, Codex and Cursor. 82 skills, 12 engines, one install. Game Loop mockups of a lunar expedition, a downhill race and snowboarding.">
   </picture>
 </a>
 
@@ -26,8 +26,8 @@ npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
 Then add this line to your project's `AGENTS.md` so your agent picks the right skill
-without being told. Claude Code reads `CLAUDE.md` instead when the project has one, and
-Gemini CLI reads `GEMINI.md`.
+without being told. Gemini CLI reads `GEMINI.md` instead, and Claude Code reads `CLAUDE.md`
+instead when the project or a folder above it has one.
 
 ```text
 For any game-development task, load the `router` skill first and follow the skill it points to.
@@ -38,15 +38,22 @@ For any game-development task, load the `router` skill first and follow the skil
 
 ```text
 Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
-add the line below to the instruction file you read: CLAUDE.md if you are Claude Code and
-the project has one, GEMINI.md if you are Gemini CLI, otherwise AGENTS.md. Skip it if the
-line is already there:
+add the line below to the instruction file you read: GEMINI.md if you are Gemini CLI,
+CLAUDE.md if you are Claude Code and this project or a folder above it has one, otherwise
+AGENTS.md. Skip it if the line is already there:
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
 
 Then start a new chat.
 
 </details>
+
+**Using Claude Code?** You can install the plugin instead. It adds that line for you at the start
+of each session ([what it adds and how to turn it off](docs/INSTALLATION.md#the-line-the-plugin-adds)).
+
+```bash
+claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+```
 
 [Quick start](#quick-start) · [How Game Loop works](#game-loop) ·
 [Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
@@ -71,12 +78,12 @@ Open-source game development skills for AI coding agents. Created and maintained
      linking to the sponsor email. When standard sponsors sign, they go in a two-per-row table of
      960x480 PNGs shown at width 380. All banners live in docs/assets/sponsors/. -->
 <p align="center">
-  <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">
+  <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;utm_content=banner_h&amp;ref=agds-sponsor">
     <img src="docs/assets/sponsors/mable.png" width="820"
-         alt="Made a game? Publish on Mable and get players. Mable MCP: assets, publishing, players and analytics.">
+         alt="Your AI codes it. Mable makes it look like this. 3D characters, animation, sound and music in one MCP. 500 free credits a week.">
   </a>
   <br>
-  <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;ref=agds-sponsor">Mable</a></sub>
+  <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;utm_content=banner_h&amp;ref=agds-sponsor">Mable</a></sub>
 </p>
 
 <p align="center">
@@ -106,16 +113,21 @@ Run this in your project folder:
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
-Then add this line to your project's `AGENTS.md` (Claude Code reads `CLAUDE.md` instead
-when there is one, Gemini CLI reads `GEMINI.md`):
+Then add this line to your project's `AGENTS.md` so your agent picks the right skill
+without being told. Gemini CLI reads `GEMINI.md` instead, and Claude Code reads `CLAUDE.md`
+instead when the project or a folder above it has one.
 
 ```text
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
 
+In Claude Code, the [plugin](docs/INSTALLATION.md#claude-code-plugin) does both steps:
+`claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills`.
+
 Open the folder in your agent and describe what you want. You don't need to name a
 skill. If your agent doesn't pick one up, type `/router` (or `/game-loop` for a whole
-game) in Claude Code or Cursor, or `$router` in Codex.
+game) in Claude Code or Cursor, or `$router` in Codex. With the Claude Code plugin, that's
+`/gamedev:router` and `/gamedev:game-loop`.
 
 **Starting from scratch?**
 
@@ -211,7 +223,7 @@ For a long run in Claude Code or Codex, start with `/goal` so the agent keeps go
 between turns, for example
 `/goal Game Loop has handed over a tested build of my racer, or stop after 3 hours`.
 If the agent keeps its optional [journal](skills/workflows/game-loop/references/checkpoints.md),
-it picks up from the last good build when you reopen the project.
+it picks up from the last good build when you reopen the project (or tell it where the journal is).
 
 [Start a game](#quick-start) · [How the agent chooses an engine](skills/workflows/game-loop/references/direction.md) ·
 [Long sessions](docs/INSTALLATION.md#long-sessions) · [Browser playtests](skills/web-engines/web-game-playtest/SKILL.md)
@@ -326,7 +338,7 @@ are in the [version guide](docs/VERSION-SUPPORT.md).
 |-------|-------|
 | [`ebitengine-game`](skills/ebitengine/ebitengine-game/SKILL.md) | Go 2D games: play-and-retry loop, input, pixel-art scaling, text, audio, tests, desktop, WASM and mobile builds |
 
-#### Web engines — 7 ([`skills/web-engines/`](skills/web-engines/)) · Phaser 4.3 · PixiJS 8.23 · three.js r187
+#### Web engines — 7 ([`skills/web-engines/`](skills/web-engines/)) · Phaser 4.3 · PixiJS 8.23 · three.js r188
 
 | Skill | Scope |
 |-------|-------|
@@ -334,7 +346,7 @@ are in the [version guide](docs/VERSION-SUPPORT.md).
 | [`phaser-core`](skills/web-engines/phaser-core/SKILL.md) | Phaser 4.3 (and pinned 3.90): Game config, Scene lifecycle, loader, Phaser 3 to 4 migration |
 | [`phaser-arcade-physics`](skills/web-engines/phaser-arcade-physics/SKILL.md) | Arcade Physics: bodies, velocity, gravity, colliders vs overlaps, groups, bullet pools |
 | [`pixijs-rendering`](skills/web-engines/pixijs-rendering/SKILL.md) | PixiJS 8.23 for games: async init, `Assets`, `Container`/`Sprite` scene graph, pointer drag, v7 to v8 |
-| [`threejs-scene-setup`](skills/web-engines/threejs-scene-setup/SKILL.md) | three.js r187 scene, camera, renderer, `setAnimationLoop`, resize, `OrbitControls`, `WebGPURenderer` |
+| [`threejs-scene-setup`](skills/web-engines/threejs-scene-setup/SKILL.md) | three.js r188 scene, camera, renderer, `setAnimationLoop`, resize, `OrbitControls`, `WebGPURenderer` |
 | [`threejs-gltf-loading`](skills/web-engines/threejs-gltf-loading/SKILL.md) | glTF/GLB loading with DRACO, Meshopt and KTX2, `AnimationMixer` cross-fades, `SkeletonUtils` clones |
 | [`threejs-materials-lighting`](skills/web-engines/threejs-materials-lighting/SKILL.md) | Standard, physical and unlit materials, lights, shadows, HDR environments, tone mapping |
 

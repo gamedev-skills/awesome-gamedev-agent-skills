@@ -28,7 +28,7 @@ bundle.
 
 1. **Inventory first.** List every player or `AudioSource` and the bus or mixer group it
    outputs to; anything on Master or with no group bypasses the sliders.
-2. **Lay out buses**: `Master ← Music ← MusicDuck`, `SFX`, `Ambience`, `UI`, `Voice`. Sliders map
+2. **Lay out buses**: `Master ← MusicDuck ← Music`, `SFX`, `Ambience`, `UI`, `Voice`. Sliders map
    to bus gain; nobody sets per-clip volumes by hand.
 3. **Map sliders to decibels**: square the 0..1 slider, convert with `linear_to_db`, mute at 0.
 4. **Set headroom and a loudness target**: true peak at or below -1 dBTP; integrated loudness
@@ -89,7 +89,8 @@ so no category slider or snapshot affects it: route every source.
 
 A compressor on the music bus, keyed by the voice bus, lowers the music while dialogue plays and
 releases afterwards. Starting values: threshold about -30 dB on the voice signal, ratio 4:1 to
-8:1, attack as fast as the effect allows (up to ~10 ms), release 300-500 ms.
+8:1 (about 1.5:1 in Godot, see below), attack as fast as the effect allows (up to ~10 ms),
+release 300-500 ms.
 
 ```gdscript
 # Godot 4.7: AudioEffectCompressor reads its sidechain bus for threshold detection.
@@ -97,7 +98,9 @@ func _ready() -> void:
     var duck := AudioEffectCompressor.new()
     duck.sidechain = &"Voice"      # the bus that triggers the dip
     duck.threshold = -30.0         # dB, range -60..0
-    duck.ratio = 8.0               # range 1..48
+    # Godot cuts 2.08 * (peak - threshold) * (1 - 1 / ratio) dB, twice the usual figure.
+    # Voice peaking at -12 dB: a 12 dB dip at ratio 1.5, but 32 dB at ratio 8.
+    duck.ratio = 1.5               # range 1..48
     duck.attack_us = 2000.0        # MICROseconds, range 20..2000 (2 ms is the maximum)
     duck.release_ms = 400.0        # milliseconds, range 20..2000
     AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Music"), duck)
@@ -216,6 +219,8 @@ Last verified: 2026-11-30.
   `AudioStreamInteractive` with `TRANSITION_FROM_TIME_NEXT_BAR`; `bpm`/`bar_beats` exist on
   `AudioStreamOggVorbis` and `AudioStreamMP3` only (Godot 4.7.2 class reference). Movie Maker
   under `--headless` crashed in a local 4.7.2 test; it worked under `xvfb-run`.
+- Godot compressor dips were measured with steady tones on 4.7.2 and 4.8 on 2026-12-27; the 2.08
+  factor is in `audio_effect_compressor.cpp`.
 - Unity 6.3 LTS: Audio Random Container assigned via `AudioSource.resource`; mixer floor -80 dB;
   `AudioSettings.dspTime` with `AudioSource.PlayScheduled`.
 - ffmpeg `ebur128` filter with `peak=true` reports BS.1770 integrated loudness and true peak

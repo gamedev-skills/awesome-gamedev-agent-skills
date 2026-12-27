@@ -299,7 +299,7 @@ test('Game Loop reopens a standalone file and finishes only on a fresh replay', 
   const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
   const journal = (action, ...options) => JSON.parse(execFileSync(python,
     [fileURLToPath(path), action, join(root, 'progress'), ...options],
-    { encoding: 'utf8', stdio: 'pipe', timeout: 10000 }));
+    { cwd: root, encoding: 'utf8', stdio: 'pipe', timeout: 10000 }));
   const target = join(root, 'Input Probe.html');
   const html = Buffer.from(game);
   await writeFile(target, html);
