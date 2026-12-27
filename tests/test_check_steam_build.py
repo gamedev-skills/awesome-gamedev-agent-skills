@@ -331,6 +331,7 @@ class SteamBuildCheckerTests(unittest.TestCase):
             '  "Depots"\n  {\n'
             '    "1001" { "FileMapping" { "LocalPath" "*" "DepotPath" "." "Recursive" "1" } }\n'
             '    "1002" [$X360] { "FileMapping" { "LocalPath" "nothing\\*" "DepotPath" "." } }\n'
+            '    "1003" { "FileMapping" { "LocalPath" "nothing\\*" "DepotPath" "." } } [$X360]\n'
             "  }\n}\n"
         )
         code, payload = self.run_json(self.write_script("app.vdf", text))
@@ -338,6 +339,130 @@ class SteamBuildCheckerTests(unittest.TestCase):
         self.assertEqual(payload["warnings"], [])
         self.assertEqual([d["depot_id"] for d in payload["depots"]], ["1001"])
         self.assertEqual(self.depot(payload, "1001")["files"], len(GAME_FILES))
+
+    def test_compound_platform_conditionals(self) -> None:
+        on_win = sys.platform.startswith(("win", "cygwin"))
+        on_mac = sys.platform == "darwin"
+        on_linux = sys.platform.startswith("linux")
+        cases = [
+            ("[$LINUX&&$WIN32]", on_linux),
+            ("[$OSX&&$WIN32]", on_mac),
+            ("[!$WIN32||$LINUX]", on_linux),
+            ("[$WINDOWS&&$UNKNOWN]", False),
+            ("[$WIN320]", False),
+            ("[!($X360||$UNKNOWN)]", True),
+            ("[( $OSX || $LINUX ) && $WIN32]", on_mac or on_linux),
+            ("[ $WIN32 && ! $X360 ]", True),
+            ("[$WINDOWS||$OSX||$LINUX]", on_win or on_mac or on_linux),
+            ("[$WIN32||$X360&&$UNKNOWN]", True),
+            ("[$PO\u017fIX]", False),
+            ("[$L\u0131NUX]", False),
+            ("[$WIN32 $LINUX]", False),
+            ("[$WIN32|]", False),
+            ("[()]", False),
+            ("[!]", False),
+            ("[$WIN32)]", False),
+            ("[" + "(" * 350 + "$WIN32" + ")" * 350 + "]", False),
+            ("[" + "!" * 1100 + "$WIN32]", False),
+            ("[$WIN32||]", False),
+            ("[$WIN32&&]", False),
+            ("[$WIN32&&($LINUX]", False),
+        ]
+        entries = []
+        expected_ids = []
+        for idx, (cond, should_keep) in enumerate(cases, start=1):
+            depot_id = str(2000 + idx)
+            entries.append(
+                f'    "{depot_id}" {{ "FileMapping" {{ "LocalPath" "game.exe" "DepotPath" "." }} }} {cond}'
+            )
+            if should_keep:
+                expected_ids.append(depot_id)
+        # Dual condition and consecutive same-side conditionals: any false tag drops the entry.
+        entries.extend([
+            '    "2097" [$X360] { "FileMapping" { "LocalPath" "game.exe" "DepotPath" "." } } [$WIN32]',
+            '    "2098" [$WIN32] [$X360] { "FileMapping" { "LocalPath" "game.exe" "DepotPath" "." } }',
+            '    "2099" { #include "dropped.vdf" } [$WIN32] [$X360]',
+        ])
+        # Consecutive/dual conditions on a string field must not emit duplicate-key or include warnings.
+        text = (
+            '"AppBuild"\n{\n  "AppID" "1000"\n  "Desc" "x"\n'
+            '  "ContentRoot" [$X360] "..\\nope\\" [$WIN32]\n'
+            '  "ContentRoot" "..\\bad\\" [$WIN32] [$X360]\n'
+            '  "ContentRoot" "..\\content\\" [$WIN32]\n'
+            '  "Depots"\n  {\n' + "\n".join(entries) + "\n  }\n}\n"
+        )
+        code, payload = self.run_json(self.write_script("app.vdf", text))
+        self.assertEqual(code, 0, payload)
+        self.assertEqual([d["depot_id"] for d in payload["depots"]], expected_ids)
+        self.assertEqual(payload["warnings"], [])
+
+    def test_buildoutput_excluded_by_fileexclusion_is_quiet(self) -> None:
+        body = (
+            ALL_FILES
+            + '      "FileExclusion" "output\\*"\n'
+        )
+        text = inline_app(body).replace('"..\\output\\"', '"..\\content\\output\\"')
+        code, payload = self.run_json(self.write_script("app.vdf", text))
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["warnings"], [])
+
+    def test_buildoutput_partial_exclusion_still_warns(self) -> None:
+        for pattern in ("output\\*.log", "output\\__*", "output\\*_*", "*steam*"):
+            with self.subTest(pattern=pattern):
+                body = ALL_FILES + f'      "FileExclusion" "{pattern}"\n'
+                text = inline_app(body).replace('"..\\output\\"', '"..\\content\\output\\"')
+                code, payload = self.run_json(self.write_script("app.vdf", text))
+                self.assertEqual(code, 0, payload)
+                self.assertEqual(self.codes(payload, "warnings"), ["buildoutput-in-contentroot"])
+
+    def test_non_block_filemapping_and_fileproperties_are_reported(self) -> None:
+        body = (
+            '      "FileMapping" "bin\\*"\n'
+            '      "FileProperties" "userconfig"\n'
+        )
+        code, payload = self.run_json(self.write_script("app.vdf", inline_app(body)))
+        self.assertEqual(code, 1, payload)
+        self.assertEqual(self.codes(payload, "errors"), ["filemapping-not-block"])
+        self.assertEqual(self.codes(payload, "warnings"), ["fileproperties-not-block"])
+
+    def test_depotpath_collision_warns_for_distinct_files(self) -> None:
+        body = (
+            '      "FileMapping" { "LocalPath" "game.exe" "DepotPath" "." }\n'
+            '      "FileMapping" { "LocalPath" "bin\\game.exe" "DepotPath" "." }\n'
+        )
+        code, payload = self.run_json(self.write_script("app.vdf", inline_app(body)))
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(self.codes(payload, "warnings"), ["depotpath-collision"])
+        self.assertEqual(self.depot(payload, "1001")["files"], 1)
+        message = payload["warnings"][0]["message"]
+        self.assertIn("game.exe", message)
+        self.assertIn("bin/game.exe", message.replace("\\", "/"))
+
+    def test_overlapping_mappings_for_same_file_do_not_warn_collision(self) -> None:
+        body = (
+            '      "FileMapping" { "LocalPath" "*" "DepotPath" "." "Recursive" "1" }\n'
+            '      "FileMapping" { "LocalPath" "bin\\game.exe" "DepotPath" "bin\\" }\n'
+        )
+        code, payload = self.run_json(self.write_script("app.vdf", inline_app(body)))
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["warnings"], [])
+        self.assertEqual(self.depot(payload, "1001")["files"], len(GAME_FILES))
+
+    def test_single_mapping_wildcard_collision_is_deterministic(self) -> None:
+        self.write_files({"content/sub/b/data.bin": "b", "content/sub/a/data.bin": "a"})
+        body = '      "FileMapping" { "LocalPath" "sub\\*\\data.bin" "DepotPath" "." }\n'
+        code, payload = self.run_json(self.write_script("app.vdf", inline_app(body)))
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(self.codes(payload, "warnings"), ["depotpath-collision"])
+        message = payload["warnings"][0]["message"].replace("\\", "/")
+        self.assertIn("sub/a/data.bin and ../content/sub/b/data.bin", message)
+        self.assertIn("a later match overwrites the earlier file", message)
+
+    def test_post_block_conditional_on_appbuild_false_exits_2(self) -> None:
+        text = SIMPLE_APP.rstrip() + " [$X360]\n"
+        result = self.run_tool(str(self.write_script("app.vdf", text)))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("not an AppBuild script", result.stderr)
 
     @unittest.skipIf(sys.platform.startswith("win") or os.geteuid() == 0, "needs POSIX permissions as non-root")
     def test_unreadable_depot_script_exits_2(self) -> None:
