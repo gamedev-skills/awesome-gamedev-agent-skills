@@ -321,6 +321,37 @@ def validate_markdown_links() -> list[str]:
     return errors
 
 
+def router_hook(plugin_name: str) -> dict:
+    """The one hook we ship: a line at session start that sends Claude to the router.
+
+    The command goes to sh, Git Bash or PowerShell, whichever the user has, so it stays a plain
+    echo of a single-quoted string with no double quotes, `$` or backslashes. Anything that can
+    exit non-zero shows every user a "hook failed" notice. The timeout is there because the first
+    prompt waits for the hook, for up to ten minutes by default.
+    """
+    line = f"For any game-development task, load the `{plugin_name}:router` skill first and follow the skill it points to."
+    command = {"type": "command", "command": f"echo '{line}'", "timeout": 10}
+    return {"SessionStart": [{"matcher": "startup|clear|compact", "hooks": [command]}]}
+
+
+def validate_hooks(plugins: list[dict]) -> list[str]:
+    path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
+    errors: list[str] = []
+    for plugin in plugins:
+        name = plugin.get("name", "<unnamed>")
+        expected = router_hook(name) if "./router" in plugin.get("skills", []) else None
+        if plugin.get("hooks") != expected:
+            errors.append(
+                f"{_display(path)}: plugin {name!r} must "
+                + (f"have exactly this 'hooks' value: {json.dumps(expected)}" if expected
+                   else "not have 'hooks', because it doesn't include the router")
+            )
+    # The repository root is the plugin folder of every bundle, so this file would load in all of them.
+    if (REPO_ROOT / "hooks" / "hooks.json").exists():
+        errors.append(f"hooks/hooks.json: would run for every bundle; put hooks in {_display(path)} instead")
+    return errors
+
+
 def validate_marketplace() -> list[str]:
     path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
     try:
@@ -349,6 +380,7 @@ def validate_marketplace() -> list[str]:
 
     if by_name.get("router") != {"./router"}:
         errors.append(f"{_display(path)}: 'router' bundle must contain only ./router")
+    errors.extend(validate_hooks(plugins))
     return errors
 
 
