@@ -154,6 +154,38 @@ class TdCurveCheckTests(unittest.TestCase):
         self.assertAlmostEqual(wave["burst_dps"], 6.0, places=6)
         self.assertAlmostEqual(wave["sustained_dps"], (100 + 120) / (5 + 4 - 2 + 10), places=6)
 
+    def test_group_order_does_not_change_the_need(self):
+        # A tank that takes 20 s to cross, and four runners that are gone after 3.5 s.
+        tank = {"hp": 200, "count": 1, "speed": 0.5, "spacing": 0}
+        runners = {"hp": 20, "count": 4, "speed": 5, "spacing": 0.5}
+        for groups in ([tank, runners], [runners, tank]):
+            for dps, verdict in ((20, "WALL"), (30, "ok")):
+                with self.subTest(first=groups[0], dps=dps):
+                    spec = {"start_gold": 100, "tower": {"cost": 100, "dps": dps}, "kill_zone": 10,
+                            "efficiency": 1, "waves": [{"groups": groups}]}
+                    wave = json.loads(self.check(spec, "--json").stdout)["waves"][0]
+                    self.assertAlmostEqual(wave["required_dps"], 80 / 3.5, places=6)
+                    self.assertEqual(wave["verdict"], verdict)
+
+    def test_dense_group_between_slow_ones_is_a_wall(self):
+        slow = {"hp": 10, "count": 5, "speed": 1, "spacing": 4}
+        swarm = {"hp": 30, "count": 6, "speed": 5, "spacing": 0.2}
+        spec = {"start_gold": 100, "tower": {"cost": 100, "dps": 40}, "kill_zone": 10,
+                "efficiency": 1, "waves": [{"groups": [slow, swarm, slow]}]}
+        result = self.check(spec, "--json")
+        wave = json.loads(result.stdout)["waves"][0]
+        self.assertEqual(result.returncode, 1)
+        self.assertAlmostEqual(wave["required_dps"], 180 / 3, places=6)
+        self.assertLess(max(wave["sustained_dps"], wave["burst_dps"]), 20)
+
+    def test_spec_with_a_byte_order_mark_is_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "spec.json"
+            path.write_text(json.dumps(td_spec(1.15)), encoding="utf-8-sig")
+            self.assertEqual(run(TD, path).returncode, 0)
+            path.write_text(json.dumps(td_spec(1.15)), encoding="utf-16")
+            self.assertEqual(run(TD, path).returncode, 2)
+
     def test_invalid_specs_exit_2(self):
         self.assertEqual(self.check({"tower": {"cost": 100}}).returncode, 2)
         self.assertEqual(self.check(td_spec(1.1) | {"efficiency": 2}).returncode, 2)
