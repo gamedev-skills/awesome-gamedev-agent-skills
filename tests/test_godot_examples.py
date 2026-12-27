@@ -640,6 +640,57 @@ class GodotExamplesTests(unittest.TestCase):
         # The client's own writes stay local; its movement still reaches the server.
         self.assertIn("SERVER_FINAL health=99 score=5 moved=true", server_out, logs)
 
+    def test_save_state_survives_the_file_with_its_full_seed(self):
+        skill = "skills/disciplines/save-systems/SKILL.md"
+        state = snippet(skill, "### 1. State as plain data")
+        files = {
+            "state.gd": "extends RefCounted\nconst SAVE_VERSION := 3\nvar player\nvar world\n" + state,
+            "save.gd": "extends RefCounted\n" + snippet(skill, "### 2. Atomic, crash-safe write"),
+            "inventory.gd": """extends RefCounted
+var items := []
+func to_array(): return items.duplicate()
+func from_array(value): items = value
+""",
+            "player.gd": """extends RefCounted
+var hp := 100
+var position := Vector2.ZERO
+var inventory = preload("res://inventory.gd").new()
+""",
+            "world.gd": "extends RefCounted\nvar flags := {}\nvar seed := 0\n",
+        }
+        self.run_godot(files, """
+            var saver = load("res://save.gd").new()
+            var path := "user://seed_test_%d.json" % OS.get_process_id()
+            var failed := []
+            for world_seed in [42, -7, 9007199254740993, 9223372036854775807]:
+                var games := []
+                for _i in 2:
+                    var game = load("res://state.gd").new()
+                    game.player = load("res://player.gd").new()
+                    game.world = load("res://world.gd").new()
+                    games.append(game)
+                var before = games[0]
+                var after = games[1]
+                before.player.hp = 7
+                before.player.position = Vector2(1.5, -2.0)
+                before.player.inventory.items = ["key"]
+                before.world.flags = {"met_guard": true}
+                before.world.seed = world_seed
+                if saver.save_atomic(path, before.capture_state()) != OK:
+                    failed.append("save")
+                after.apply_state(saver.load_save(path))
+                if after.world.seed != world_seed:
+                    failed.append("seed %d loaded as %d" % [world_seed, after.world.seed])
+                if after.capture_state() != before.capture_state():
+                    failed.append("state for seed %d" % world_seed)
+            for file in [path, path + ".bak"]:
+                DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+            if not failed.is_empty():
+                push_error("Not restored: %s" % [failed])
+                quit(1)
+                return
+        """)
+
     def test_harness_requires_completion_marker(self):
         with self.assertRaisesRegex(AssertionError, "GODOT_EXAMPLES_COMPLETE"):
             self.run_godot({}, "quit(0)", complete=False)

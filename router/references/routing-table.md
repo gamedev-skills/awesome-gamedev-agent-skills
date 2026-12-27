@@ -15,7 +15,8 @@
 - [Binding gaps](#binding-gaps-be-honest-do-not-fabricate-a-skill)
 
 The exhaustive `task → category → skill` lookup the router body summarizes. Every name here is
-a real folder at `skills/<category>/<name>/SKILL.md`. Trigger words (`says:`) and file signals
+a skill folder: `<name>/SKILL.md` beside the router's folder in a flat install, or
+`skills/<category>/<name>/SKILL.md` in the source repository. Trigger words (`says:`) and file signals
 (`files:`) are the cues that should select each skill. `*` in a binding is filled with the
 **target** engine. See "Binding gaps" if it lacks a specialist. When two skills match, start
 with the current problem. The last column lists possible companions. Add one when its
