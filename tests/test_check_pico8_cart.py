@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,11 @@ HEADER = "pico-8 cartridge // http://www.pico-8.com\nversion 43\n"
 
 def cart(code: str, data: str = "") -> str:
     return HEADER + "__lua__\n" + code + data
+
+
+def comment(size: int) -> str:
+    """One comment line of the given number of characters, its line break included."""
+    return "--" + "a" * (size - 3) + "\n"
 
 
 GAME_CODE = """\
@@ -60,51 +66,108 @@ function move_player()
 end
 """
 
-# Carts whose counts were read from INFO in PICO-8 0.2.7: cart -> (tokens, characters).
-# A .lua include adds 2 characters, a directive on the last line adds 1, and a whole .p8
-# include joins its tabs with no line break between them.
-INFO_FILES = {
-    "inc.lua": '?"from inc"\nv=7\n',
-    "i3.lua": "v=7",
-    "i4.lua": "v=7\n",
-    "lib.p8": cart('?"lib tab0"\n-->8\n?"lib tab1"\n-->8\n?"lib tab2"\n'),
-    "lib3.p8": cart('print("u0")\n-- end comment\n\n-->8\nprint("u1")\n\n-->8\nprint("u2")\n'),
-    "main.p8": cart('#include inc.lua\n?"main v="..v\n'),
-    "indent.p8": cart(' #include inc.lua\n?"indent v="..tostr(v)\n'),
-    "ia.p8": cart("#include i3.lua\n?v\n"),
-    "ib.p8": cart("#include i4.lua\n?v\n"),
-    "ic.p8": cart("?v\n#include i3.lua\n"),
-    "ie.p8": cart("#include i3.lua\n#include i3.lua\n?v\n"),
-    "tabinc.p8": cart('#include lib.p8:1\n?"tabinc done"\n'),
-    "id.p8": cart("?v\n#include lib.p8:1\n"),
-    "incall3.p8": cart('#include lib3.p8\nprint("incall3 done")\n'),
-    "ig.p8": cart("?v\n#include lib3.p8\n"),
-    "gx.p8": cart("?1\n\n\n", "__gfx__\n" + "0" * 128 + "\n"),
+# Every count below was read from INFO in PICO-8 0.2.7.
+
+# Pieces of code by their number of tokens.
+INFO_TOKENS = {
+    0: ["--a", "//a", "--[[a\nb]]", "--[==[a]]b]==]", "--[=a", "//[[a"],
+    1: ["local a", "do end", "::a::"],
+    2: ["a()", "a{}", 'a"b"', "a[[b]]", "?-1", "?~1", "return -1"],
+    3: ["x=nil", "a=1;", "a:b()", "goto a ::a::", "function f() end", "local function f() end",
+        # numbers and strings
+        "x=1.5", "x=.5", "x=0x1f.8", "x=0b101.1", "x=[==[a]]b]==]", 'x="a\\"b"', "x='a\\\nb'", 'x="--[["',
+        # names
+        "x=\u2b05\ufe0f", "x=\u3042", "x=a\u2b05\ufe0f",
+        # a sign written directly before a number is part of it ...
+        "x=-1", "x=~1", "x=-.5", "x=-0x1", "f(-1)", "a+=-1", "a..=-1", "x=--[[a]]-1"],
+    4: ["x=a.b", "x=(a)", "a.b.c()", "x=#a", "x=@a", "x=%a", "x=$a", "x=not a",
+        "x=not -1", "x={-1}", "f(a,-1)", "x=@1",
+        # ... but not with a space between them, or before anything else
+        "x=- 1", "x=- -1", "x=-~1", "x=-a", "x=~a"],
+    5: ["a,b=b,a", "while (a) b()",
+        # after an operator, a comma or a keyword
+        "x=a+-1", "x=a*-1", "x=a^-1", "x=a==-1", "x=a>=-1", "x=a<<-1", "x=a-~1", "x=a|~1",
+        "a,b=1,-1", "x=a and -1", "x=a or ~1", "t[-1]=a",
+        # a minus after a value is an operator
+        "x=1-1", "x=a -1", "x=a\n-1", "x=a--[[b]]-1", "x={}-1", 'x="a"-1', "x=[[a]]-1", "x=nil-1", "x=...-1",
+        "x=a~1", "x=-(-1)", "x=-1^2",
+        # these three count the sign
+        "x=@-1", "x=#-1", "x=$-1"],
+    6: ["for a=1,2 do end", "if (a) b=1", "x=(a)-1", "x=function() end-1", "x=a..-1", "x={1;-1}",
+        "for a in -1 do end"],
+    7: ["if a then elseif b then else end", "x=a and b or c", "x={[1]=2}", "x=t[a]-1", "x=a-1-1",
+        "x=a>>1 ==b", "x=a>>10==b", "x=a>>>1==b"],
+    # << and >> with one character and then = after them count twice
+    8: ["for a,b in pairs(c) do end", "x=a>>1==b", "x=a<<b==c", "x=a>>b.x==c"],
+    9: ["x={a=1,b=2}"],
+    10: ["x=a>>1>>1==b"],
 }
-INFO_COUNTS = {
-    "lib.p8": (6, 45), "lib3.p8": (9, 62), "main.p8": (9, 32), "indent.p8": (11, 41),
-    "ia.p8": (5, 8), "ib.p8": (5, 9), "ic.p8": (5, 9), "ie.p8": (8, 14), "tabinc.p8": (4, 26),
-    "id.p8": (4, 15), "incall3.p8": (12, 72), "ig.p8": (11, 54), "gx.p8": (2, 4),
+BINARY_OPERATORS = "+ - * / \\ % ^ .. & | ^^ << >> >>> <<> >><".split()
+INFO_TOKENS[3] += [f"a{operator}=b" for operator in BINARY_OPERATORS]
+INFO_TOKENS[5] += [f"x=a{operator}b" for operator in (*BINARY_OPERATORS, "==", "~=", "!=", "<", ">", "<=", ">=")]
+
+# Code and its number of characters: the last line break is not counted, one of PICO-8's own
+# characters is 1, and any other character is as many as it has bytes in UTF-8.
+INFO_CHARACTERS = {
+    "?1": 2, "?1\n": 2, "?1\n\n\n": 4, "?1\r\n?2\r\n": 5,
+    "--\u2b05\ufe0f": 3, "--\u2b05": 5, "--\u2665": 3, "--\u3042": 3, "--\u00b9": 3, "--\u25cb": 3,
+    "--\u2192": 5, "--\u30ac": 5, "--\u00e9": 4, "--\U0001f431": 3, "--\U0001f600": 6,
 }
 
-# 45 tokens by PICO-8's rules: free commas, closing brackets, end, local and comments,
-# and a minus or ~ written against a number (after an operator) is part of the number.
-TOKEN_RULES = """\
-a=-1
-b=2-1
-c=(-1)
-d= - 1
-e=~2
-f={-1,"s",[[long]]}
-g=t[1]
--- comment
-// pico-8 comment
---[[ long
-comment ]]
-local h,i=1,2
-?"hi"
-if a!=b then a+=1 end
-"""
+# Files to include, and code with its tokens and characters.
+INCLUDED = {
+    "v.lua": "v=7\n",
+    "no_end.lua": "v=7",
+    "empty.lua": "",
+    "crlf.lua": "v=7\r\nw=8\r\n",
+    "bom.lua": "\ufeffv=7\n",
+    "glyph.lua": "--\u2b05\ufe0f\u00e9\n",
+    "list.lua": "1,2,3",
+    "my file.lua": "v=7\n",
+    "sub/v.lua": "v=7\n",
+    "v.txt": "v=7\n",
+    # tabs count in a .lua file and in a file with the cart header, but not in other text files
+    "tabs.lua": "v=7\n-->8\nw=8\n",
+    "tabs.txt": "v=7\n-->8\nw=8\n",
+    "no_header.p8": "v=7\n-->8\nw=8\n",
+    "cart.lua": cart("v=7\n-->8\nw=8\n"),
+    "lib.p8": cart("a=1\n-->8\nb=2 c=3\n-->8\n\n-->8\nd=4\n"),
+    "tabs12.p8": cart("-->8\n".join("a=1\n" * (tab + 1) for tab in range(12))),
+    "no_code.p8": HEADER + "__gfx__\n" + "0" * 128 + "\n",
+    "no_tabs.p8": cart("-->8\na=1\n -->8\nb=2\n-->8 \nc=3\n-->8\n"),
+}
+INFO_INCLUDES = {
+    # a .lua file gets two line breaks, any other text file one, a cart none
+    "#include v.lua\n?v\n": (5, 9), "#include no_end.lua\n?v\n": (5, 8), "#include empty.lua\n?v\n": (2, 5),
+    "#include v.txt\n?v\n": (5, 8), "#include crlf.lua\n?v\n": (8, 13), "#include bom.lua\n?v\n": (5, 9),
+    "#include glyph.lua\n?v\n": (2, 11), "#include v.lua\n#include v.lua\n?v\n": (8, 16),
+    "x={\n#include list.lua\n}\n?v\n": (8, 16),
+    # the #include line keeps its own line break, also as the last line
+    "#include v.lua\n": (3, 7), "?v\n#include v.lua": (5, 10), "?v\n#include v.lua\n\n": (5, 10),
+    # names
+    "#include my file.lua\n?v\n": (5, 9), "#include sub/v.lua\n?v\n": (5, 9), "#include ./v.lua\n?v\n": (5, 9),
+    " \t#include  v.lua \t\n?v\n": (5, 9), "#include v.lua:x\n?v\n": (5, 9),
+    # one tab, by its number in hex
+    "#include lib.p8\n?v\n": (14, 16), "#include lib.p8:0\n?v\n": (5, 6), "#include lib.p8:1\n?v\n": (8, 10),
+    "#include lib.p8:2\n?v\n": (2, 3), "#include lib.p8:01\n?v\n": (8, 10), "#include lib.p8:0x1\n?v\n": (8, 10),
+    "?v\n#include lib.p8:0\n": (5, 7), "#include tabs12.p8:9\n?v\n": (32, 42),
+    "#include tabs12.p8:b\n?v\n": (38, 50), "#include tabs12.p8:B\n?v\n": (38, 50),
+    "#include tabs12.p8\n?v\n": (236, 303), "#include no_code.p8\n?v\n": (2, 3), "#include no_tabs.p8\n?v\n": (11, 36),
+    "#include tabs.lua\n?v\n": (8, 12), "#include tabs.lua:0\n?v\n": (5, 6), "#include tabs.lua:1\n?v\n": (5, 9),
+    "#include cart.lua\n?v\n": (8, 9), "#include cart.lua:1\n?v\n": (5, 6),
+    "#include tabs.txt\n?v\n": (8, 17), "#include tabs.txt:1\n?v\n": (8, 17),
+    "#include no_header.p8\n?v\n": (8, 17), "#include no_header.p8:1\n?v\n": (8, 17),
+    # text in a comment or a string is not an #include
+    "--[[\n#include v.lua\n]]\n?v\n": (2, 25), "x=[[\n#include v.lua\n]]\n?v\n": (5, 25),
+    'x="\\\n#include v.lua"\n?v\n': (5, 23), "--#include v.lua\n?v\n": (2, 19),
+}
+
+# Code with its tokens and characters: a line that starts with a section name ends the code.
+INFO_SECTIONS = {
+    "a=1\n__gfx__\nb=2\n": (3, 3), "a=1\n__gfx__ b\nb=2\n": (3, 3), "a=1\n__meta:title__\nb=2\n": (3, 3),
+    "a=1\n__change_mask__\nb=2\n": (3, 3), "a=1\n__gfx__\n__lua__\nb=2\n": (6, 7),
+    "a=1\n __gfx__\nb=2\n": (7, 16), "a=1\n__GFX__\nb=2\n": (7, 15), "a=1\n__foo__\nb=2\n": (7, 15),
+}
 
 
 class CheckPico8CartTests(unittest.TestCase):
@@ -121,7 +184,7 @@ class CheckPico8CartTests(unittest.TestCase):
     def write(self, rel: str, text: str) -> Path:
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="\n")
+        path.write_text(text, encoding="utf-8", newline="")
         return path
 
     def edit(self, rel: str, old: str, new: str) -> None:
@@ -140,6 +203,23 @@ class CheckPico8CartTests(unittest.TestCase):
         result = self.run_checker(target or str(self.root), "--json", *args)
         self.assertIn(result.returncode, (0, 1), result.stderr)
         return result.returncode, json.loads(result.stdout)
+
+    def check(self, code: str) -> dict:
+        """Check one cart with the given code, next to the files of the game folder."""
+        return self.report(target=str(self.write("one.p8", cart(code))))[1]
+
+    def check_all(self, codes: list[str], files: dict[str, str] | None = None) -> list[tuple[list[str], str]]:
+        """Check each piece of code as a cart of its own: its error codes and its counts."""
+        for rel, text in (files or {}).items():
+            self.write(f"all/{rel}", text)
+        for number, code in enumerate(codes):
+            self.write(f"all/cart{number}.p8", cart(code))
+        _, payload = self.report("--max-issues", "0", target=str(self.root / "all"))
+        found = []
+        for number in range(len(codes)):
+            name = f"cart{number}.p8"
+            found.append(([i["code"] for i in payload["errors"] if i["file"] == name], self.counts(payload, name)))
+        return found
 
     def assert_only(self, payload: dict, kind: str, code: str) -> dict:
         other = "warnings" if kind == "errors" else "errors"
@@ -162,26 +242,27 @@ class CheckPico8CartTests(unittest.TestCase):
         self.assertEqual(payload["tool"], "check_pico8_cart")
         self.assertIn("counting 1 #include file.", self.counts(payload))
 
-    def test_counts_match_pico8_info(self) -> None:
-        for rel, text in INFO_FILES.items():
-            self.write(f"info/{rel}", text)
-        code, payload = self.report(target=str(self.root / "info"))
-        self.assertEqual(code, 0, payload)
-        self.assertEqual(payload["warnings"], [], payload)
-        for rel, (tokens, chars) in INFO_COUNTS.items():
-            note = self.counts(payload, rel)
-            self.assertTrue(note.startswith(f"{tokens}/8192 tokens"), (rel, note))
-            self.assertIn(f", {chars}/65535 characters", note, rel)
+    def test_tokens_match_info(self) -> None:
+        codes = {code: tokens for tokens, codes in INFO_TOKENS.items() for code in codes}
+        for (code, tokens), (errors, counts) in zip(codes.items(), self.check_all(list(codes))):
+            with self.subTest(code=code):
+                self.assertEqual(errors, [])
+                self.assertEqual(counts.split("/")[0], str(tokens))
 
-    def test_token_counting_rules(self) -> None:
-        self.write("game.p8", cart(TOKEN_RULES))
-        _, payload = self.report()
-        self.assertTrue(self.counts(payload).startswith("45/8192 tokens (0%)"), payload)
+    def test_characters_match_info(self) -> None:
+        for (code, characters), (errors, counts) in zip(
+                INFO_CHARACTERS.items(), self.check_all(list(INFO_CHARACTERS))):
+            with self.subTest(code=code):
+                self.assertEqual(errors, [])
+                self.assertIn(f"%), {characters}/65535 characters", counts)
 
-    def test_glyph_is_one_character(self) -> None:
-        self.write("game.p8", cart("btn(\u2b05\ufe0f)"))
-        _, payload = self.report()
-        self.assertTrue(self.counts(payload).startswith("3/8192 tokens (0%), 6/65535 characters"), payload)
+    def test_includes_match_info(self) -> None:
+        for (code, (tokens, characters)), (errors, counts) in zip(
+                INFO_INCLUDES.items(), self.check_all(list(INFO_INCLUDES), INCLUDED)):
+            with self.subTest(code=code):
+                self.assertEqual(errors, [])
+                self.assertTrue(counts.startswith(f"{tokens}/8192 tokens"), counts)
+                self.assertIn(f"%), {characters}/65535 characters", counts)
 
     def test_include_tokens_count_toward_limit(self) -> None:
         self.write("game.p8", cart("#include lib.lua\n"))
@@ -205,24 +286,40 @@ class CheckPico8CartTests(unittest.TestCase):
 
     def test_character_limits(self) -> None:
         # The cart's own code, #include lines included, must fit in 65535 to load at all.
-        self.write("game.p8", cart('?"ok"\n--' + "a" * (65535 - 8) + "\n"))
+        self.write("game.p8", cart('?"ok"\n' + comment(65536 - 6)))  # the last line break is free
         code, payload = self.report()
         self.assertEqual(code, 0, payload)
-        self.write("game.p8", cart('?"ok"\n--' + "a" * (65536 - 8) + "\n"))
+        self.write("game.p8", cart('?"ok"\n' + comment(65537 - 6)))
         code, payload = self.report()
         self.assertEqual(code, 1)
         self.assertIn("could not load", self.assert_only(payload, "errors", "char-limit")["message"])
         self.write("lib.lua", "x=1\n")
-        self.write("game.p8", cart("#include lib.lua\n--" + "a" * (65536 - 19) + "\n"))
+        self.write("game.p8", cart("#include lib.lua\n" + comment(65537 - 17)))
         _, payload = self.report()
         self.assert_only(payload, "errors", "char-limit")
-        # Included code past 65535 is cut off when the cart runs: a warning.
-        self.write("game.p8", cart("#include big.lua\n"))
-        self.write("big.lua", "--" + "a" * 65530 + '\n?"tail"\n')  # 65541 characters
-        code, payload = self.report()
-        self.assertEqual(code, 0, payload)
-        issue = self.assert_only(payload, "warnings", "char-limit-include")
-        self.assertIn("65544 characters", issue["message"])  # +2 for a .lua file, +1 on the last line
+
+    def test_character_limits_with_includes(self) -> None:
+        # RUN accepts 65536 characters. This file adds 10000, and 3 for being a .lua file.
+        self.write("big.lua", comment(10000))
+        payload = self.check("#include big.lua\n" + comment(65536 - 10003 + 1))
+        self.assertEqual(payload["errors"], [])
+        self.assertIn(", 65536/65535 characters", self.counts(payload, "one.p8"))
+        payload = self.check("#include big.lua\n" + comment(65537 - 10003 + 1))
+        issue = self.assert_only(payload, "errors", "char-limit-include")
+        self.assertIn("program exceeds char limit", issue["message"])
+        # An #include must fit in 65535 after the code above it, or the cart stops there.
+        self.write("big.lua", comment(65535 - 50000 - 1))
+        issue = self.assert_only(self.check(comment(50000) + "#include big.lua\n"), "errors", "include-too-long")
+        self.assertEqual((issue["file"], issue["line"]), ("one.p8", 5))
+        self.assertIn("#include file too long", issue["message"])
+        self.write("big.lua", comment(65535 - 50000 - 2))
+        self.assertEqual(self.check(comment(50000) + "#include big.lua\n")["errors"], [])
+        # Only an #include with no code above it is cut off there.
+        self.write("big.lua", comment(65535))
+        self.assertEqual(self.check("#include big.lua\n")["errors"], [])
+        self.write("big.lua", comment(65535) + "x=1\n")
+        issue = self.assert_only(self.check("#include big.lua\n"), "errors", "include-too-long")
+        self.assertIn("the code after them is lost", issue["message"])
 
     # -- the header
 
@@ -285,6 +382,28 @@ class CheckPico8CartTests(unittest.TestCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["errors"], [])
 
+    def test_local_names_are_not_the_library(self) -> None:
+        for local_code in (
+            "function f(table,string)\n add(table.list,string.x)\nend\n",
+            "function f(self,...)\n local os,io=...\n return os.x+io.x\nend\n",
+            "obj={draw=function(debug) print(debug.x) end}\n",
+            "local string={x=1}\nprint(string.x)\n",
+            "for _,table in pairs({{n=1}}) do\n print(table.n)\nend\n",
+            "for bit32 in all({{n=1}}) do print(bit32.n) end\n",
+            "repeat\n local table={done=true}\nuntil table.done\n",
+            "if x then\n local os={n=1}\n print(os.n)\nelse\n print(1)\nend\n",
+            "if (x) print(1) else print(2)\nlocal io={n=1}\nprint(io.n)\n",
+            "do\n local _ENV={math={n=1}}\n n=math.n\nend\n",
+        ):
+            with self.subTest(code=local_code):
+                self.assertEqual(self.check(local_code)["errors"], [])
+                # The same names are the library again where the local is out of scope.
+                payload = self.check(local_code + "y=math.max(1,2)\n")
+                issue = self.assert_only(payload, "errors", "lua-stdlib")
+                self.assertEqual(issue["line"], 4 + local_code.count("\n"))
+        code = "function f(table)\n return table.x\nend\ntable.insert(a,1)\n"
+        self.assertEqual(self.assert_only(self.check(code), "errors", "lua-stdlib")["line"], 7)
+
     # -- #include
 
     def test_include_missing(self) -> None:
@@ -295,6 +414,16 @@ class CheckPico8CartTests(unittest.TestCase):
         self.assertEqual((issue["file"], issue["line"]), ("game.p8", 5))
         self.assertIn("no quotes", issue["fix"])
 
+    def test_include_name_must_match(self) -> None:
+        names = ["v", "v.lua -- a", "v.lua // a", "'v.lua'", "sub", "n" * 300 + ".lua", "n" * 5000 + ".lua"]
+        for name, (errors, counts) in zip(
+                names, self.check_all([f"#include {name}\n?v\n" for name in names], INCLUDED)):
+            with self.subTest(name=name[:20]):
+                self.assertEqual(errors, ["include-missing"])
+                self.assertLess(len(counts), 200)
+        payload = self.check("#include " + "n" * 5000 + "\n")
+        self.assertLess(len(self.assert_only(payload, "errors", "include-missing")["message"]), 200)
+
     def test_include_one_tab(self) -> None:
         self.write("game.p8", cart("#include lib.p8:1\n"))
         self.write("lib.p8", cart("a=1\n-->8\nb=2\nc=3\n"))
@@ -304,6 +433,13 @@ class CheckPico8CartTests(unittest.TestCase):
         _, payload = self.report(target=str(self.root / "game.p8"))
         issue = self.assert_only(payload, "errors", "include-tab")
         self.assertIn("2 tab(s), numbered 0 to 1", issue["message"])
+
+    def test_include_tab_must_exist(self) -> None:
+        # Tab numbers are hex digits, and only a line that is exactly -->8 starts a tab.
+        names = ["lib.p8:4", "lib.p8:10", "tabs12.p8:c", "v.lua:1", "tabs.lua:2", "no_code.p8:1", "no_tabs.p8:1"]
+        for name, (errors, _) in zip(names, self.check_all([f"#include {name}\n?v\n" for name in names], INCLUDED)):
+            with self.subTest(name=name):
+                self.assertEqual(errors, ["include-tab"])
 
     def test_nested_include_is_error(self) -> None:
         self.write("player.lua", "#include more.lua\n" + PLAYER_LUA)
@@ -328,6 +464,11 @@ class CheckPico8CartTests(unittest.TestCase):
         self.write("lib.p8", cart("a=1\n-- end of tab 0\n\n-->8\nb=2\n"))
         code, payload = self.report(target=str(self.root / "game.p8"))
         self.assertEqual((code, payload["warnings"]), (0, []), payload)
+        self.write("game.p8", cart("#include tabs.lua\n"))  # a .lua file can have tabs as well
+        self.write("tabs.lua", "a=1\n-->8\nb=2\n")
+        _, payload = self.report(target=str(self.root / "game.p8"))
+        issue = self.assert_only(payload, "warnings", "include-tab-join")
+        self.assertIn("line 1 of tabs.lua runs into line 3", issue["message"])
 
     def test_include_backslash_warns(self) -> None:
         self.write("game.p8", cart("#include sub\\x.lua\n"))
@@ -338,18 +479,36 @@ class CheckPico8CartTests(unittest.TestCase):
         self.assertIn("#include sub/x.lua", issue["fix"])
         self.assertIn("counting 1 #include file", self.counts(payload))
 
-    def test_include_inside_string_or_comment_is_code(self) -> None:
-        self.write("game.p8", cart('--[[\n#include gone.lua\n]]\ns="\\z\n#include gone.lua"\n'))
-        code, payload = self.report()
-        self.assertEqual(code, 0, payload)
+    def test_include_written_another_way_is_code(self) -> None:
+        # PICO-8 stops at each of these with "unexpected symbol near '#'".
+        for line in ("#include\tv.lua", "#INCLUDE v.lua", "# include v.lua", "x=1 #include v.lua", "--[[a]] #include v.lua"):
+            with self.subTest(line=line):
+                issue = self.assert_only(self.check(f"a=1\n{line}\n"), "errors", "include-syntax")
+                self.assertEqual((issue["file"], issue["line"]), ("one.p8", 5))
 
-    # -- unreadable code
+    def test_missing_include_hides_no_other_problem(self) -> None:
+        # The missing file could define string or call cartdata(), so only its own error is certain.
+        code = '#include gone.lua\nx=string.rep("a",3)\ndset(0,1)\n'
+        payload = self.check(code)
+        self.assert_only(payload, "errors", "include-missing")
+        self.assertIn("without gone.lua", self.counts(payload, "one.p8"))
+        self.write("gone.lua", "")
+        self.assertEqual([i["code"] for i in self.check(code)["errors"]], ["lua-stdlib", "cartdata-missing"])
+
+    # -- code PICO-8 cannot read
 
     def test_unclosed_string(self) -> None:
         self.write("game.p8", cart('x=1\nprint("hi)\n'))
         _, payload = self.report()
         issue = self.assert_only(payload, "errors", "string-unclosed")
         self.assertEqual(issue["line"], 5)
+        payload = self.check('x="' + "\\z " * 5000 + "\n")  # must not take long either
+        self.assert_only(payload, "errors", "string-unclosed")
+
+    def test_bad_character(self) -> None:
+        for code in ("a=1\nx=!a\n", "a=1\nx=`a\n"):
+            issue = self.assert_only(self.check(code), "errors", "bad-character")
+            self.assertEqual(issue["line"], 5)
 
     def test_brackets(self) -> None:
         self.write("game.p8", cart("x=(1+2\ny=3\n"))
@@ -442,6 +601,14 @@ class CheckPico8CartTests(unittest.TestCase):
 
     # -- data sections
 
+    def test_sections_match_info(self) -> None:
+        for (code, (tokens, characters)), (errors, counts) in zip(
+                INFO_SECTIONS.items(), self.check_all(list(INFO_SECTIONS))):
+            with self.subTest(code=code):
+                self.assertEqual(errors, [])
+                self.assertTrue(counts.startswith(f"{tokens}/8192 tokens"), counts)
+                self.assertIn(f"%), {characters}/65535 characters", counts)
+
     def test_section_rows(self) -> None:
         self.edit("game.p8", "0" * 128 + "\n__gff__", "0" * 127 + "\n__gff__")
         self.edit("game.p8", "00 01424344", "00 0142434")
@@ -480,6 +647,42 @@ class CheckPico8CartTests(unittest.TestCase):
         _, payload = self.report()
         self.assertEqual([(i["file"], i["code"]) for i in payload["errors"]], [("levels/boss.p8", "lua-stdlib")])
         self.assertEqual(payload["note_count"], 2)
+
+    def test_cart_that_another_includes(self) -> None:
+        # lib.p8 runs as part of game.p8, which sets string and calls cartdata() for it.
+        self.write("game.p8", cart('cartdata("a")\nstring={rep=1}\n#include lib.p8\n'))
+        self.write("lib.p8", cart("best=dget(0)\nx=string.rep\n"))
+        code, payload = self.report()
+        self.assertEqual((code, payload["errors"], payload["warnings"]), (0, [], []), payload)
+        _, payload = self.report(target=str(self.root / "lib.p8"))
+        self.assertEqual([(i["code"], i["line"]) for i in payload["errors"]], [("cartdata-missing", 4), ("lua-stdlib", 5)])
+        self.edit("game.p8", 'cartdata("a")\n', "")
+        _, payload = self.report()
+        issue = self.assert_only(payload, "errors", "cartdata-missing")
+        self.assertEqual((issue["file"], issue["line"]), ("lib.p8", 4))
+
+    def test_unreadable_cart_does_not_stop_the_folder(self) -> None:
+        try:
+            (self.root / "broken.p8").symlink_to("gone.p8")
+        except OSError:
+            self.skipTest("cannot create symlinks here")
+        self.write("other.p8", cart("x=math.max(1,2)\n"))
+        code, payload = self.report()
+        self.assertEqual(code, 1)
+        self.assertEqual([(i["file"], i["code"]) for i in payload["errors"]], [("other.p8", "lua-stdlib")])
+        self.assertEqual([(i["file"], i["code"]) for i in payload["warnings"]], [("broken.p8", "file-unreadable")])
+        self.assertEqual(payload["note_count"], 2)
+
+    @unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "needs POSIX permissions as a normal user")
+    def test_file_without_read_permission(self) -> None:
+        os.chmod(self.root / "player.lua", 0)
+        code, payload = self.report()
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(self.assert_only(payload, "warnings", "file-unreadable")["file"], "player.lua")
+        os.chmod(self.root / "game.p8", 0)
+        result = self.run_checker(str(self.root / "game.p8"))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("cannot read", result.stderr)
 
     def test_text_output_and_limits(self) -> None:
         self.write("game.p8", cart("a=math.abs(1)\nb=math.abs(2)\nc=string.len(s)\n"))

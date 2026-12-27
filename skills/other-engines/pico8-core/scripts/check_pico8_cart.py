@@ -14,21 +14,27 @@ What it checks:
   every tab plus the code of each #include file. For tokens, commas,
   periods, colons, semicolons, closing brackets, ``end``, ``local`` and
   comments are free, and a minus sign written directly before a number is
-  part of the number. More than 8192 tokens is an error. More than 65535
-  characters is an error when the cart's own code is that long (PICO-8 will
-  not load it) and a warning when the #include files push it over (PICO-8
-  cuts the program off there). Each cart gets a NOTE with both counts.
+  part of the number. More than 8192 tokens is an error, and so are more
+  than 65535 characters in the cart itself (PICO-8 does not load it), more
+  than 65536 with the #include files (PICO-8 does not run it) and an
+  #include file that does not fit in 65535 after the code above it. Each
+  cart gets a NOTE with both counts. The one known difference: a string
+  that goes on after ``\\z`` at the end of a line is one token here, while
+  INFO counts its lines separately.
 * The Lua standard library, which PICO-8 does not have: ``math.``,
   ``string.``, ``table.``, ``os.``, ``io.``, ``coroutine.``, ``debug.``,
   ``utf8.``, ``package.`` and ``bit32.``, and the globals ``require``,
   ``tonumber``, ``pcall``, ``xpcall``, ``error``, ``dofile``, ``loadstring``
   and ``collectgarbage``. Using one is an error unless the cart defines that
-  name itself; the fix names the PICO-8 function to use.
-* ``#include``: the file, or the tab in ``file.p8:N``, must exist relative to
-  the cart. An ``#include`` inside an included file is an error (PICO-8 does
-  not process it and stops with a syntax error). Including a whole ``.p8``
-  joins its tabs without line breaks, which is a warning when two tabs meet
-  on non-empty lines. A backslash in the path is a warning.
+  global itself or the name is a local variable, parameter or loop variable
+  there; the fix names the PICO-8 function to use.
+* ``#include``: the file, or the tab in ``file.p8:N`` (N is one hex digit),
+  must exist relative to the cart. An ``#include`` inside an included file,
+  after other code on its line or not written exactly as ``#include name`` is
+  an error (PICO-8 does not process it and stops with a syntax error).
+  Including a whole ``.p8`` or ``.lua`` file joins its tabs without line
+  breaks, which is a warning when two tabs meet on non-empty lines. A
+  backslash in the path is a warning.
 * Code PICO-8 cannot read: unterminated strings and long comments, brackets
   that do not match and characters that are not valid outside a string.
   ``x // 2`` is a warning: ``//`` starts a comment in PICO-8, so the division
@@ -42,6 +48,10 @@ What it checks:
   ``__gff__``, ``__map__``, ``__sfx__``, ``__music__``): rows with the wrong
   length or characters, too many rows, and sfx notes PICO-8 cannot store.
   These usually come from a hand edit that went wrong.
+
+In a folder, a cart that another one #includes may use the globals and the
+``cartdata`` call of the cart that includes it. A cart that cannot be read is
+a warning, and the others are still checked.
 
 Not checked: the compressed size (run INFO in PICO-8), Lua syntax beyond
 brackets, and anything that happens at run time.
@@ -57,8 +67,11 @@ import json
 import os
 import re
 import sys
+from bisect import bisect_right
 from dataclasses import dataclass, field
+from operator import itemgetter
 from pathlib import Path
+from typing import NamedTuple
 
 TOOL = "check_pico8_cart"
 SCHEMA = 1
@@ -66,18 +79,9 @@ SCHEMA = 1
 HEADER = "pico-8 cartridge"
 TOKEN_LIMIT = 8192  # more stops the cart: "program too large"
 CHAR_LIMIT = 65535  # more and the cart does not load: "code size > 64k"
+RUN_LIMIT = 65536  # more, with the #include files, and RUN stops: "program exceeds char limit"
 COMPRESSED_LIMIT = 15616  # the limit INFO prints in 0.2.7; a larger .p8.png save fails
-
-KEYWORDS = {
-    "and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if",
-    "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while",
-}
-# Tokens PICO-8 does not count. An opening bracket counts once for the pair.
-FREE_TOKENS = {",", ".", ":", ";", "::", ")", "]", "}", "end", "local"}
-PUNCTUATION = set("+-*/\\%&|^<>=~#()[]{};,?@$.:")
-WHITESPACE = " \t\r\n"
-HEX_DIGITS = "0123456789abcdefABCDEF"
-BRACKETS = {"(": ")", "[": "]", "{": "}"}
+SHORTEN = "Shorten names, strings and comments, or move data into the sprite sheet or map."
 
 # Lua standard library tables. PICO-8 provides its own globals instead.
 STDLIB_TABLES = {
@@ -146,11 +150,9 @@ MISSING_GLOBALS = {
 
 CARTDATA_ID_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789_-")
 CARTDATA_ID_MAX = 64
-TAB_SUFFIX_RE = re.compile(r"(.*):([0-9a-fA-F])")
 # The text of a // comment that reads like the right-hand side of a division, as in "x // 8".
 SLASH_DIVISION_RE = re.compile(
     r"//[ \t]*(?:0[xX][0-9a-fA-F.]+|0[bB][01.]+|[0-9][0-9.]*)[ \t]*(?:$|[-+*/\\%^<>=~&|,)\]}])")
-
 # Data sections: (most rows PICO-8 writes, characters per row, allowed characters, what a row is).
 SECTIONS = {
     "gfx": (128, 128, set("0123456789abcdef"),
@@ -189,297 +191,305 @@ class Issue:
         return {"code": self.code, "file": self.file, "line": self.line, "message": self.message, "fix": self.fix}
 
 
-@dataclass
-class Token:
-    kind: str  # "num", "str", "name", "kw" or "op"
+# ---------------------------------------------------------------- PICO-8 code
+#
+# From the PICO-8 manual and section 3.1 of the Lua 5.2 manual, with the details neither of them
+# gives (which sign belongs to a number, what a glyph or an #include adds to the character count)
+# read off INFO in PICO-8 0.2.7. tests/test_check_pico8_cart.py holds those INFO readings.
+
+# PICO-8's characters outside ASCII, as printh(chr(n), "file.txt") writes them. The first line,
+# characters 1 to 31 and 127, cannot be part of a name; the others can.
+LOW_GLYPHS = "¹²³⁴⁵⁶⁷⁸ᵇᶜᵉᶠ▮■□⁙⁘‖◀▶「」¥•、。゛゜○"
+HIGH_GLYPHS = (
+    "█▒🐱░✽●♥☉웃⌂😐♪◆…★⧗ˇ∧❎▤▥"
+    "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ"
+    "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ◜◝"
+)
+EMOJI_GLYPHS = "⬇⬅🅾➡⬆"  # each written with U+FE0F after it
+GLYPH_RE = re.compile(f"[{EMOJI_GLYPHS}]\ufe0f|[{LOW_GLYPHS}{HIGH_GLYPHS}]")
+
+KEYWORDS = frozenset(
+    "and break do else elseif end false for function goto if in local nil not or repeat return then "
+    "true until while".split()
+)
+# Every binary operator can be followed by "=", as in x += 1 and name ..= "!".
+BINARY = "+ - * / \\ % ^ .. & | ^^ << >> >>> <<> >><".split()
+ASSIGNING = [operator + "=" for operator in BINARY]
+COMPARING = "== ~= != < > <= >=".split()
+SYMBOLS = BINARY + ASSIGNING + COMPARING + "= # ~ @ $ ? ... ( ) [ ] { } , . : :: ;".split()
+BRACKETS = {"(": ")", "[": "]", "{": "}"}
+
+TOKEN_RE = re.compile(
+    r"""
+      (?P<comment>--\[(?P<c>=*)\[.*?\](?P=c)\])         # --[[ ... ]] or --[==[ ... ]==]
+    | (?P<string>\[(?P<s>=*)\[.*?\](?P=s)\]             # [[ ... ]] or [==[ ... ]==]
+        | "(?:\\z\s*(?!\s)|\\[^z]|[^"\\\n])*"         # \z skips the line breaks after it
+        | '(?:\\z\s*(?!\s)|\\[^z]|[^'\\\n])*')
+    | (?P<unclosed>(?:--)?\[=*\[.*|["'][^\n]*)          # to the end of the code, or of the line
+    | (?P<remark>(?:--|//)[^\n]*)
+    | (?P<directive>\#include\ [^\n]*)
+    | (?P<number>0[xX][0-9a-fA-F.]*|0[bB][01.]*|\.?[0-9][0-9.]*)
+    | (?P<name>[^\x00-/:-@\[-^`{-\x7f%s]+)
+    | (?P<symbol>%s)
+    | (?P<stray>\S)
+    """ % (LOW_GLYPHS, "|".join(re.escape(text) for text in sorted(SYMBOLS, key=len, reverse=True))),
+    re.DOTALL | re.VERBOSE,
+)
+
+# What INFO does not count.
+FREE = frozenset(", . : :: ; ) ] } end local".split())
+# After one of these, a "-" or "~" written directly before a number is part of the number. After
+# anything else INFO counts it, and that includes "..", ";", "#", "@", "$" and "in".
+SIGN_AFTER = frozenset(
+    BINARY + ASSIGNING + COMPARING + "( [ { , = ? ~ and or not return if elseif while until".split()
+) - {".."}
+# INFO counts "<<" and ">>" twice when one character and "=" follow, as in x>>1==y.
+COUNTED_TWICE_RE = re.compile(rf"(?:<<|>>)(?:{GLYPH_RE.pattern}|[\x00-\x7f])=")
+
+
+class Token(NamedTuple):
+    kind: str  # comment, directive, string, number, name, keyword, symbol, unclosed or stray
     text: str
     start: int
     end: int
-    line: int
+
+
+def lex(code: str) -> list[Token]:
+    tokens = []
+    for match in TOKEN_RE.finditer(code):
+        kind = match.lastgroup
+        if kind == "remark":
+            kind = "comment"
+        elif kind == "name" and match[0] in KEYWORDS:
+            kind = "keyword"
+        tokens.append(Token(kind, match[0], match.start(), match.end()))
+    return tokens
+
+
+def count_tokens(code: str, tokens: list[Token]) -> int:
+    counted = [t for t in tokens if t.kind not in ("comment", "directive")]
+    total, before = 0, ""
+    for index, token in enumerate(counted):
+        signs_number = (
+            token.text in ("-", "~") and before in SIGN_AFTER and index + 1 < len(counted)
+            and counted[index + 1].kind == "number" and counted[index + 1].start == token.end
+        )
+        if token.text in ("<<", ">>") and COUNTED_TWICE_RE.match(code, token.start):
+            total += 2
+        elif token.text not in FREE and not signs_number:
+            total += 1
+        before = token.text
+    return total
+
+
+def count_characters(code: str) -> int:
+    """A PICO-8 character is one each, whatever its size in UTF-8; anything else counts as its bytes."""
+    return len(GLYPH_RE.sub("?", code).encode("utf-8", errors="surrogateescape"))
+
+
+def first_characters(code: str, most: int) -> str:
+    """The code up to the given number of PICO-8 characters."""
+    if count_characters(code) <= most:
+        return code
+    return code[:bisect_right(range(len(code)), most, key=lambda end: count_characters(code[:end])) - 1]
+
+
+# ---------------------------------------------------------------- names
 
 
 @dataclass
-class Include:
-    target: str
-    line: int
-    length: int  # characters on the whole directive line, which PICO-8 replaces with the file
+class Scope:
+    opener: str  # the bracket or keyword that opened it
+    names: set[str] = field(default_factory=set)  # the local variables declared in it
+    ifs: list[int] = field(default_factory=list)  # where the ifs in it start that have no then yet
 
 
-@dataclass
-class Lexed:
-    tokens: list[Token] = field(default_factory=list)
-    includes: list[Include] = field(default_factory=list)
-    problems: list[tuple[str, int, str, str]] = field(default_factory=list)  # code, line, message, fix
-    slash_divisions: list[tuple[int, str]] = field(default_factory=list)  # line, comment text
+def name_list(code: list[Token], index: int) -> list[int]:
+    """The indexes of the names in a list such as ``a, b, c`` that starts at index."""
+    names = []
+    while code[index].kind == "name":
+        names.append(index)
+        if code[index + 1].text != ",":
+            break
+        index += 2
+    return names
 
 
-@dataclass
-class Piece:
-    """One source of a program: the cart's own code or one #include'd file or tab."""
+def close_block(scopes: list[Scope]) -> Scope:
+    """Leave the innermost block, and any bracket left open in it."""
+    while len(scopes) > 1:
+        scope = scopes.pop()
+        if scope.opener not in BRACKETS:
+            return scope
+    return Scope("")
 
-    file: str
-    lexed: Lexed
-    offset: int  # file line = offset + line within the code
+
+def find_globals(code: list[Token], text: str) -> tuple[list[int], set[str]]:
+    """Tell global variables from locals, parameters, fields and table keys.
+
+    Returns the indexes of the names in code that mean a global, and the globals the program sets.
+    Where _ENV is a local, a name can be a field of that table, so none counts as a global.
+    """
+    uses: list[int] = []
+    defined: set[str] = set()
+    declared: set[int] = set()  # names that a local, a function or a for statement declares
+    loop_names: set[str] = set()  # the variables of a for statement, until its do
+    scopes = [Scope("")]
+
+    def is_local(name: str) -> bool:
+        return any(name in scope.names or "_ENV" in scope.names for scope in scopes)
+
+    def declare(first: int) -> set[str]:
+        names = name_list(code, first)
+        declared.update(names)
+        return {code[name].text for name in names}
+
+    for index, token in enumerate(code):
+        word, scope = token.text, scopes[-1]
+        before = code[index - 1].text if index else ""
+        if token.kind == "name":
+            if index in declared or before in (".", ":", "::", "goto") or is_local(word):
+                continue
+            if scope.opener == "{" and code[index + 1].text == "=":  # a key: {x=1}
+                continue
+            if scope.opener not in BRACKETS and code[name_list(code, index)[-1] + 1].text == "=":
+                defined.add(word)
+            uses.append(index)
+        elif word == "local":
+            scope.names |= declare(index + 1)
+        elif word == "function":
+            name = index + 1
+            if code[name].kind == "name" and code[name + 1].text == "(":  # not a.b() or a:b()
+                declared.add(name)
+                if before == "local":
+                    scope.names.add(code[name].text)
+                elif not is_local(code[name].text):
+                    defined.add(code[name].text)
+            while code[name].text not in ("(", ""):
+                name += 1
+            scopes.append(Scope(word, declare(name + 1) if code[name].text else set()))
+        elif word == "for":
+            loop_names = declare(index + 1)
+        elif word == "do":
+            scopes.append(Scope(word, loop_names))
+            loop_names = set()
+        elif word == "if":
+            scope.ifs.append(token.start)
+        elif word in ("then", "repeat"):
+            if word == "then" and scope.ifs:
+                scope.ifs.pop()
+            scopes.append(Scope(word))
+        elif word == "else" and scope.ifs and "\n" not in text[scope.ifs[-1]:token.start]:
+            scope.ifs.pop()  # part of a one-line if (x) a() else b(), which has no then and no end
+        elif word in ("else", "elseif", "end", "until"):
+            closed = close_block(scopes)
+            if word == "else":
+                scopes.append(Scope(word))
+            elif word == "until":  # the condition still sees the locals of the block
+                scopes[-1].names |= closed.names
+        elif word in BRACKETS:
+            scopes.append(Scope(word))
+        elif word in BRACKETS.values() and scope.opener in BRACKETS:
+            scopes.pop()
+    return uses, defined
+
+
+# ---------------------------------------------------------------- carts and programs
+
+SECTION_RE = re.compile(r"__(?:(?:lua|gfx|gff|label|map|sfx|music|change_mask)__|meta:)")
+TAB_BREAK = "\n-->8\n"
+Rows = list[tuple[int, str]]  # lines of a file with their line numbers
+
+
+def read_text(path: Path) -> str:
+    """Read a file as PICO-8 does: a byte order mark and carriage returns are dropped."""
+    text = path.read_bytes().decode("utf-8", errors="surrogateescape")
+    return text.removeprefix("\ufeff").replace("\r", "")
+
+
+def number_lines(text: str) -> Rows:
+    return list(enumerate(text.split("\n"), 1))
+
+
+def join(rows: Rows) -> str:
+    return "\n".join(text for _, text in rows)
+
+
+def split_tabs(rows: Rows) -> list[Rows]:
+    """The rows of each tab. A tab break on the first or last line of the code is only a comment."""
+    tabs, start = [], 0
+    for text in join(rows).split(TAB_BREAK):
+        end = start + text.count("\n") + 1
+        tabs.append(rows[start:end])
+        start = end + 1
+    return tabs
 
 
 @dataclass
 class Cart:
     path: Path
-    is_cart: bool
-    code: str
-    code_line: int  # file line of the first code line
-    sections: dict[str, list[tuple[int, str]]]  # data section -> [(file line, row)]
-    header_ok: bool = True  # line 1 holds the "pico-8 cartridge" header
-    lua_on_line2: bool = False  # PICO-8 reads line 2 as the version, so a __lua__ there is never seen
+    text: str
+    header_ok: bool
+    lua_on_line2: bool
+    sections: dict[str, Rows] = field(default_factory=dict)
 
+    @property
+    def is_cart(self) -> bool:
+        return self.header_ok or "lua" in self.sections
 
-# ---------------------------------------------------------------- reading
-
-
-def read_text(path: Path) -> str:
-    """Read a text file, tolerating a UTF-8 BOM, CRLF line endings and bad bytes."""
-    text = path.read_bytes().decode("utf-8", errors="replace")
-    if text.startswith("\ufeff"):
-        text = text[1:]
-    return text.replace("\r\n", "\n").replace("\r", "\n")
+    @property
+    def code(self) -> Rows:
+        return self.sections.get("lua", [])
 
 
 def read_cart(path: Path) -> Cart:
-    lines = read_text(path).split("\n")
-    if lines and lines[-1] == "":
-        lines.pop()
-    header_ok = bool(lines) and HEADER in lines[0]
-    is_cart = any(HEADER in line for line in lines[:5])
-    section = None
-    code_lines: list[str] = []
-    code_line = 0
-    sections: dict[str, list[tuple[int, str]]] = {}
-    for number, line in enumerate(lines, 1):
-        clean = line.strip()
-        if line.startswith("__") and clean.endswith("__") and len(clean) > 4:
-            section = clean[2:-2]
-            if section == "lua" and not code_line:
-                is_cart = True
-                code_line = number + 1
-            elif section in SECTIONS or section == "music":
-                sections.setdefault(section, [])
-            continue
-        if section == "lua":
-            code_lines.append(line)
-        elif section in sections and clean:
-            sections[section].append((number, clean))
-    lua_on_line2 = len(lines) > 1 and lines[1].strip() == "__lua__"
-    return Cart(path, is_cart, "\n".join(code_lines), code_line or len(lines) + 1, sections,
-                header_ok, lua_on_line2)
-
-
-def split_tabs(code: str) -> list[tuple[int, str]]:
-    """Split code at the editor's tab breaks: (lines before the tab, tab code) per tab."""
-    tabs, current, start = [], [], 0
-    for index, line in enumerate(code.split("\n")):
-        if line == "-->8":
-            tabs.append((start, "\n".join(current)))
-            current, start = [], index + 1
+    text = read_text(path)
+    lines = number_lines(text.removesuffix("\n"))
+    header_ok = HEADER in lines[0][1]
+    cart = Cart(path, text, header_ok, header_ok and lines[1:2] == [(2, "__lua__")])
+    rows: Rows = []
+    for number, line in lines:
+        section = SECTION_RE.match(line)
+        if section and (number > 2 or not cart.header_ok):
+            rows = cart.sections.setdefault(section[0].strip("_:"), [])
         else:
-            current.append(line)
-    tabs.append((start, "\n".join(current)))
-    return tabs
+            rows.append((number, line))
+    return cart
 
 
-# ---------------------------------------------------------------- lexing
+class Program:
+    """A cart's code with its #include files pasted in, which is what PICO-8 counts and runs."""
 
+    def __init__(self) -> None:
+        self.text = ""
+        self.pieces: list[tuple[int, str, list[int]]] = []  # (offset, file, its line numbers)
+        self.files: set[Path] = set()  # the #include files that were read
+        self.unread: list[str] = []  # the #include files whose code is missing here
+        self.too_long = False  # an #include file did not fit
+        self.tokens: list[Token] = []
+        self.code: list[Token] = []  # the tokens without comments, and three empty ones to look ahead
+        self.globals: list[int] = []  # the indexes in code of names that mean a global
+        self.defined: set[str] = set()  # the globals the program sets
 
-def is_name_char(ch: str) -> bool:
-    # P8SCII glyphs above 0x7f (button symbols, kana) are valid in names; in a .p8 file they
-    # are stored as Unicode characters.
-    return ch.isalnum() or ch == "_" if ch.isascii() else True
+    def paste(self, file: str, rows: Rows) -> None:
+        self.pieces.append((len(self.text), file, [number for number, _ in rows]))
+        self.text += join(rows)
 
+    def analyse(self) -> None:
+        self.tokens = lex(self.text)
+        end = Token("", "", len(self.text), len(self.text))
+        self.code = [t for t in self.tokens if t.kind not in ("comment", "directive")] + [end] * 3
+        self.globals, self.defined = find_globals(self.code, self.text)
 
-def long_bracket_end(code: str, i: int) -> int | None:
-    """code[i] is '['. Return the index after the matching close, None if this is not a long
-    bracket opener, or -1 if the long bracket is never closed."""
-    j = i + 1
-    while j < len(code) and code[j] == "=":
-        j += 1
-    if j >= len(code) or code[j] != "[":
-        return None
-    close = "]" + "=" * (j - i - 1) + "]"
-    end = code.find(close, j + 1)
-    return -1 if end < 0 else end + len(close)
+    def place(self, token: Token) -> tuple[str, int]:
+        """The file and the line a token is written in."""
+        start, file, numbers = self.pieces[bisect_right(self.pieces, token.start, key=itemgetter(0)) - 1]
+        return file, numbers[self.text.count("\n", start, token.start)]
 
-
-def lex(code: str) -> Lexed:
-    """Split PICO-8 Lua into tokens, following PICO-8's own lexer rules (// comments, ?, !=,
-    \\, ^^, >>>, <<>, >><, @, % and $ are PICO-8 additions to Lua 5.2)."""
-    out = Lexed()
-    tokens = out.tokens
-    i, n, line = 0, len(code), 1
-    at_line_start, line_begin = True, 0
-    while i < n:
-        ch = code[i]
-        if ch in WHITESPACE:
-            if ch == "\n":
-                line += 1
-                at_line_start, line_begin = True, i + 1
-            i += 1
-            continue
-        line_start, at_line_start = at_line_start, False
-
-        if ch == "#" and line_start and code[i + 1:i + 2] not in ("", " ", "\t", "\r", "\n", "("):
-            end = code.find("\n", i)
-            end = n if end < 0 else end
-            words = code[i:end].split(None, 1)
-            if words[0] == "#include" and len(words) == 2:
-                out.includes.append(Include(words[1].strip(), line, end - line_begin))
-                i = end
-                continue
-
-        if "0" <= ch <= "9" or (ch == "." and "0" <= code[i + 1:i + 2] <= "9"):
-            if code.startswith(("0x", "0X"), i):
-                digits, j = HEX_DIGITS, i + 2
-            elif code.startswith(("0b", "0B"), i):
-                digits, j = "01", i + 2
-            else:
-                digits, j = "0123456789", i
-            while j < n and (code[j] in digits or code[j] == "."):
-                j += 1
-            tokens.append(Token("num", code[i:j], i, j, line))
-            i = j
-        elif is_name_char(ch):
-            j = i + 1
-            while j < n and is_name_char(code[j]):
-                j += 1
-            word = code[i:j]
-            tokens.append(Token("kw" if word in KEYWORDS else "name", word, i, j, line))
-            i = j
-        elif ch in "\"'":
-            j, closed = i + 1, False
-            while j < n and code[j] != "\n":
-                if code[j] == "\\":
-                    if code[j + 1:j + 2] == "z":  # \z skips the line break and indentation after it
-                        j += 2
-                        while j < n and code[j] in WHITESPACE:
-                            j += 1
-                    else:
-                        j += 2  # an escaped character, including an escaped line break
-                    continue
-                j += 1
-                if code[j - 1] == ch:
-                    closed = True
-                    break
-            if not closed:
-                out.problems.append(("string-unclosed", line, "A string is not closed on this line.",
-                                     "Close the quote; write \\n for a line break inside a string."))
-            tokens.append(Token("str", code[i:j], i, j, line))
-            line += code.count("\n", i, j)
-            i = j
-        elif ch == "[" and code[i + 1:i + 2] in ("[", "="):
-            end = long_bracket_end(code, i)
-            if end is None:
-                out.problems.append(("invalid-char", line, "'[=' is not followed by '[' to open a long string.",
-                                     "Write a long string as [[...]] or [=[...]=]."))
-                tokens.append(Token("op", "[", i, i + 1, line))
-                i += 1
-            elif end < 0:
-                out.problems.append(("long-unclosed", line, "This long string is never closed.",
-                                     "Close it with ]] (with as many = signs as the opening bracket)."))
-                tokens.append(Token("str", code[i:], i, n, line))
-                i = n
-            else:
-                tokens.append(Token("str", code[i:end], i, end, line))
-                line += code.count("\n", i, end)
-                i = end
-        elif code.startswith("--", i):
-            if code[i + 2:i + 3] == "[":
-                end = long_bracket_end(code, i + 2)
-                if end is not None and end >= 0:
-                    line += code.count("\n", i, end)
-                    i = end
-                    continue
-                if end == -1:
-                    out.problems.append(("long-unclosed", line, "This long comment is never closed.",
-                                         "Close it with ]] (with as many = signs as the opening bracket)."))
-            end = code.find("\n", i)
-            i = n if end < 0 else end
-        elif code.startswith("//", i):
-            end = code.find("\n", i)
-            end = n if end < 0 else end
-            previous = tokens[-1] if tokens else None
-            if (previous is not None and previous.line == line
-                    and (previous.kind in ("name", "num") or previous.text in (")", "]"))
-                    and SLASH_DIVISION_RE.match(code, i, end)):
-                out.slash_divisions.append((line, code[i:end].strip()))
-            i = end
-        elif ch in PUNCTUATION:
-            j = i + 1
-            if ch in ".:/^<>" and code[j:j + 1] == ch:
-                j += 1
-                if ch in ".>" and code[j:j + 1] == ch:  # ... and >>>
-                    j += 1
-                    if ch == ">" and code[j:j + 1] == "=":
-                        j += 1
-                elif ch in "<>" and code[j:j + 1] == (">" if ch == "<" else "<"):  # <<> and >><
-                    j += 1
-                    if code[j:j + 1] == "=":
-                        j += 1
-                elif ch in "./^<>" and code[j:j + 1] == "=":  # ..= ^^= <<= >>=
-                    j += 1
-            elif ch in "+-*/\\%&|^<>=~" and code[j:j + 1] == "=":
-                j += 1
-            tokens.append(Token("op", code[i:j], i, j, line))
-            i = j
-        elif code.startswith("!=", i):
-            tokens.append(Token("op", "!=", i, i + 2, line))
-            i += 2
-        else:
-            out.problems.append(("invalid-char", line,
-                                 f"The character {ch!r} is not valid outside a string or comment.",
-                                 "Remove it or put it in a string; not-equal is != or ~=."))
-            i += 1
-    return out
-
-
-def count_tokens(tokens: list[Token]) -> int:
-    count = 0
-    for index, token in enumerate(tokens):
-        if token.kind in ("op", "kw") and token.text in FREE_TOKENS:
-            continue
-        if token.text in ("-", "~") and token.kind == "op" and 0 < index < len(tokens) - 1:
-            following, before = tokens[index + 1], tokens[index - 1]
-            if (following.kind == "num" and following.start == token.end
-                    and before.kind not in ("num", "str", "name")
-                    and before.text not in (")", "]", "}", ";", "end")):
-                continue  # -1 is one token, unless the minus is a subtraction
-        count += 1
-    return count
-
-
-def text_chars(text: str) -> int:
-    # Button glyphs such as the left arrow are stored with a trailing variation selector
-    # (U+FE0F) that is not a separate PICO-8 character.
-    return len(text) - text.count("\ufe0f")
-
-
-def defined_names(tokens: list[Token]) -> set[str]:
-    """Globals and locals the program defines itself (math = {}, local function require...)."""
-    names = set()
-    for index, token in enumerate(tokens):
-        before = tokens[index - 1].text if index else ""
-        after = tokens[index + 1].text if index + 1 < len(tokens) else ""
-        if token.kind == "kw" and token.text == "local":
-            j = index + 1
-            if j < len(tokens) and tokens[j].text == "function":
-                j += 1
-            while j < len(tokens) and tokens[j].kind == "name":
-                names.add(tokens[j].text)
-                if j + 1 < len(tokens) and tokens[j + 1].text == ",":
-                    j += 2
-                else:
-                    break
-        elif token.kind == "name" and before not in (".", ":"):
-            if after == "=" or (before == "function" and after == "("):
-                names.add(token.text)
-    return names
+    def calls(self, name: str) -> list[int]:
+        """The indexes in code of the calls to a global function: f(x), f{x} and f"x"."""
+        return [index for index in self.globals if self.code[index].text == name
+                and (self.code[index + 1].text in ("(", "{") or self.code[index + 1].kind == "string")]
 
 
 # ---------------------------------------------------------------- checks
@@ -504,7 +514,133 @@ class Checker:
             self.seen.add(key)
             self.issues.append(Issue(severity, code, file, line, message, fix))
 
-    def check_cart(self, cart: Cart) -> None:
+    # -- #include
+
+    def build(self, cart: Cart) -> Program:
+        """Paste the #include files into a cart's code."""
+        name, rows = self.rel(cart.path), cart.code
+        program, code, done = Program(), join(rows), 0
+        for token in lex(code):
+            if token.kind != "directive":
+                continue
+            row = code.count("\n", 0, token.start)
+            line, text = rows[row]
+            if text.lstrip() != token.text:  # after other code, so PICO-8 does not include it
+                continue
+            if row > done:
+                program.paste(name, rows[done:row])
+                program.text += "\n"
+            self.include(program, cart, line, token.text.removeprefix("#include").strip())
+            done = row + 1
+        program.paste(name, rows[done:])
+        program.analyse()
+        return program
+
+    def include(self, program: Program, cart: Cart, line: int, target: str) -> None:
+        """Paste one #include file as PICO-8 does, or report why PICO-8 cannot."""
+        name = self.rel(cart.path)
+        shown = target if len(target) <= 80 else target[:77] + "..."
+        written, _, tab = target.replace("\\", "/").partition(":")
+        if "\\" in target:
+            self.add("warning", "include-backslash", name, line,
+                     f"#include {shown} has \\ in its path, which PICO-8 does not find on every system.",
+                     f"Use /: #include {shown.replace(chr(92), '/')}")
+        path, problem = self.find_include(cart.path, written)
+        if path is None:
+            program.unread.append(shown)
+            self.add("error", "include-missing", name, line, f"#include {shown}: {problem}.",
+                     "Write the path from the cart's folder, with / and no quotes, and nothing after it on "
+                     "the line: #include lib/player.lua")
+            return
+        file, kind = self.rel(path), path.suffix.lower()
+        if kind in (".png", ".rom"):  # a binary cart
+            program.unread.append(shown)
+            return
+        try:
+            included = read_cart(path)
+        except OSError:
+            program.unread.append(shown)
+            self.add_unreadable(path)
+            return
+        self.files.add(path.resolve())
+        program.files.add(path.resolve())
+        number = re.match(r"\s*(?:0[xX])?([0-9a-fA-F]+)", tab)
+        # The header makes a file a cart, not its extension. PICO-8 adds two line breaks to a .lua
+        # file, which can have tabs as well, and one to any other text file, which has none.
+        if included.header_ok:
+            tabs = split_tabs(included.code)
+        elif kind == ".lua":
+            tabs = split_tabs(number_lines(included.text + "\n\n"))
+        else:
+            tabs, number = [number_lines(included.text + "\n")], None
+        if number and int(number[1], 16) >= len(tabs):
+            program.unread.append(shown)
+            self.add("error", "include-tab", name, line,
+                     f"#include {shown}: {file} has {len(tabs)} tab(s), numbered 0 to "
+                     f"{len(tabs) - 1:x}, so there is no tab {number[1]} to include.",
+                     f"Name a tab that exists, or include the whole file with #include {written}")
+            return
+        if number:
+            tabs = [tabs[int(number[1], 16)]]
+        before = count_characters(program.text)
+        self.check_room(program, "".join(join(rows) for rows in tabs), before, name, line, shown)
+        self.paste_tabs(program, tabs, name, line, written, file)
+        if not before:
+            program.text = first_characters(program.text, CHAR_LIMIT)
+        program.text += "\n"  # the line break of the #include line
+
+    def find_include(self, cart: Path, written: str) -> tuple[Path | None, str]:
+        """The file an #include names, or what is wrong with the name."""
+        if not written:
+            return None, "it names no file, so nothing is included"
+        # A path that starts with / is looked up from the folder PICO-8 keeps its carts in.
+        folders = cart.parents if written.startswith("/") else cart.parents[:1]
+        found = [folder / written.lstrip("/") for folder in folders]
+        for path in found:
+            if os.path.isfile(path):  # False, not an error, for a name the system does not allow
+                return path, ""
+        if any(os.path.isdir(path) for path in found):
+            return None, "this is a folder, so none of its code is included"
+        return None, "there is no such file, so PICO-8 stops with 'could not #include file'"
+
+    def check_room(self, program: Program, code: str, before: int, name: str, line: int, shown: str) -> None:
+        """PICO-8 cuts an #include at the top of the program off at its limit, and refuses a later one."""
+        size = count_characters(code)
+        if program.too_long or before + size <= CHAR_LIMIT:
+            return
+        if before:
+            problem = (f"{size} characters do not fit after the {before} above it, so PICO-8 stops with "
+                       f"'#include file too long' (the limit is {CHAR_LIMIT}).")
+        elif count_characters(code.rstrip("\n")) > CHAR_LIMIT:
+            problem = f"PICO-8 reads its first {CHAR_LIMIT} characters, and the code after them is lost."
+        else:
+            return
+        program.too_long = True
+        self.add("error", "include-too-long", name, line, f"#include {shown}: {problem}", SHORTEN)
+
+    def paste_tabs(self, program: Program, tabs: list[Rows], name: str, line: int, written: str,
+                   file: str) -> None:
+        """PICO-8 pastes the tabs of a file one after the other, with no line break between them."""
+        last = None  # the line of the file that the pasted code ends on, unless a line break follows it
+        for rows in tabs:
+            code = join(rows)
+            if last is not None and code and not code.startswith("\n"):
+                self.add("warning", "include-tab-join", name, line,
+                         f"#include {written} joins its tabs with no line break between them, so line "
+                         f"{last} of {file} runs into line {rows[0][0]}.",
+                         f"End each tab of {file} with an empty line, or include its tabs one at a time "
+                         f"(#include {written}:0).")
+            program.paste(file, rows)
+            if code:
+                last = None if code.endswith("\n") else rows[-1][0]
+
+    def add_unreadable(self, path: Path) -> None:
+        self.add("warning", "file-unreadable", self.rel(path), None,
+                 "File could not be read, so it was not checked.", "Check the file's permissions.")
+
+    # -- one cart
+
+    def check_cart(self, cart: Cart, program: Program, includers: list[Program]) -> None:
         name = self.rel(cart.path)
         if not cart.header_ok:
             self.add("error", "header", name, 1,
@@ -519,238 +655,177 @@ class Checker:
                      "it loads.",
                      "Put 'version 43' on line 2, as PICO-8 writes it, and __lua__ after it.")
         self.check_sections(cart, name)
-        lexed = lex(cart.code)
-        pieces = [Piece(name, lexed, cart.code_line - 1)]
-        own_chars = chars = text_chars(cart.code)
-        last_line = cart.code.count("\n") + 1
-        complete, files = True, 0
-        for include in lexed.includes:
-            found = self.include(cart, name, include)
-            if found is None:
-                complete = False
-                continue
-            new_pieces, inserted = found
-            pieces += new_pieces
-            files += 1
-            # PICO-8 swaps the directive line for the code; a directive on the last line adds one.
-            chars += inserted - include.length + (include.line == last_line)
-        self.check_program(name, pieces, own_chars, chars, files, complete)
+        self.check_syntax(program)
+        # The carts that include this one give it their globals too, and so may a file that was not read.
+        defined = program.defined.union(*(includer.defined for includer in includers))
+        complete = not any(p.unread for p in (program, *includers))
+        if complete:
+            self.check_library(program, defined)
+        self.check_cartdata(program, defined, name, complete and not any(p.calls("cartdata") for p in includers))
+        self.check_size(cart, program, name)
 
-    def include(self, cart: Cart, name: str, include: Include) -> tuple[list[Piece], int] | None:
-        """Resolve one #include: the pieces of code it inserts and their length in characters."""
-        line = cart.code_line - 1 + include.line
-        target, tab = include.target, None
-        if "\\" in target:
-            target = target.replace("\\", "/")
-            self.add("warning", "include-backslash", name, line,
-                     f"#include {include.target} has a backslash in its path; PICO-8 0.2.7 Education "
-                     "Edition does not find the file ('could not #include file').",
-                     f"Use / between folders: #include {target}.")
-        match = TAB_SUFFIX_RE.fullmatch(target)
-        if match and match.group(1).lower().endswith(".p8"):
-            target, tab = match.group(1), int(match.group(2), 16)
-        path = cart.path.parent / target
-        if not path.is_file():
-            self.add("error", "include-missing", name, line,
-                     f"#include {include.target}: {self.rel(path)} does not exist.",
-                     "Create the file or fix the name: no quotes, and the path is relative to the "
-                     "cart's folder.")
-            return None
-        shown = self.rel(path)
-        self.files.add(path)
-        if path.name.lower().endswith((".png", ".rom")):
-            self.add("warning", "include-binary", name, line,
-                     f"#include {include.target}: code in a binary cart is not read, so its tokens and "
-                     "characters are not counted here.",
-                     "Save that cart as .p8 and include the .p8 instead.")
-            return None
-        is_p8 = path.name.lower().endswith(".p8")
-        try:
-            if is_p8:
-                included = read_cart(path)
-                code, offset = included.code, included.code_line - 1
-            else:
-                code, offset = read_text(path), 0
-        except OSError as error:
-            self.add("error", "include-unreadable", name, line,
-                     f"#include {include.target}: cannot read {shown} ({error.strerror}).",
-                     "Check the file's permissions.")
-            return None
-        if not is_p8:
-            # PICO-8 adds two characters around an included .lua file.
-            parts, extra = [(offset, code)], 2
-        else:
-            tabs = split_tabs(code)
-            if tab is None:
-                parts, extra = [(offset + start, text) for start, text in tabs], 0
-                self.check_tab_joins(name, line, include.target, shown, parts)
-            elif tab < len(tabs):
-                start, text = tabs[tab]
-                parts, extra = [(offset + start, text)], 0
-            else:
-                self.add("error", "include-tab", name, line,
-                         f"#include {include.target}: {shown} has {len(tabs)} tab(s), numbered "
-                         f"0 to {len(tabs) - 1}.",
-                         "Use a tab number that exists; the first tab is 0.")
-                return None
-        pieces = []
-        for part_offset, text in parts:
-            lexed = lex(text)
-            for nested in lexed.includes:
-                self.add("error", "include-nested", shown, part_offset + nested.line,
-                         f"#include {nested.target} is inside an included file. PICO-8 does not include "
-                         "recursively, so the line stays in the code and the cart stops with a syntax "
-                         "error (unexpected symbol near '#').",
-                         f"Move this #include into {name}.")
-            pieces.append(Piece(shown, lexed, part_offset))
-        return pieces, sum(text_chars(text) for _, text in parts) + extra
-
-    def check_tab_joins(self, name: str, line: int, target: str, shown: str,
-                        parts: list[tuple[int, str]]) -> None:
-        """Including a whole .p8 puts its tabs one after another with no line break between them."""
-        for (start, text), (next_start, next_text) in zip(parts, parts[1:]):
-            if text.split("\n")[-1].strip() and next_text.split("\n")[0].strip():
-                self.add("warning", "include-tab-join", name, line,
-                         f"#include {target} inserts the tabs of {shown} with no line break between "
-                         f"them, so line {start + text.count(chr(10)) + 1} of {shown} runs into line "
-                         f"{next_start + 1}.",
-                         f"End each tab of {shown} with an empty line, or include its tabs one at a "
-                         f"time ({target}:0, {target}:1, ...).")
-                return
-
-    def check_program(self, name: str, pieces: list[Piece], own_chars: int, chars: int, files: int,
-                      complete: bool) -> None:
-        defined = defined_names([t for piece in pieces for t in piece.lexed.tokens])
-        for piece in pieces:
-            for code, line, message, fix in piece.lexed.problems:
-                self.add("error", code, piece.file, piece.offset + line, message, fix)
-            if not piece.lexed.problems:  # an unclosed string also leaves its brackets unbalanced
-                self.check_brackets(piece)
-            for line, comment in piece.lexed.slash_divisions:
-                self.add("warning", "slash-comment", piece.file, piece.offset + line,
-                         f"'{comment}' is a comment in PICO-8, not integer division, so the value is "
-                         "not divided.",
-                         "Use \\ for integer division (x \\ 8) or flr(x / 8).")
-            self.check_library(piece, defined)
-        self.check_cartdata(pieces, defined, complete)
-
-        tokens = sum(count_tokens(piece.lexed.tokens) for piece in pieces)
+    def check_size(self, cart: Cart, program: Program, name: str) -> None:
+        tokens, chars = count_tokens(program.text, program.tokens), count_characters(program.text)
         if tokens > TOKEN_LIMIT:
             self.add("error", "token-limit", name, None,
                      f"The program has {tokens} tokens; PICO-8 allows {TOKEN_LIMIT} for all tabs and "
                      "#include files together and stops with 'program too large'.",
                      "Cut tokens: remove unused code, turn repeated code into functions, and keep data "
                      "tables in a string read with split(). Re-run to see the new count.")
-        shorten = "Shorten names, strings and comments, or move data into the sprite sheet or map."
+        own_chars = count_characters(join(cart.code))
         if own_chars > CHAR_LIMIT:
             self.add("error", "char-limit", name, None,
                      f"The cart's code is {own_chars} characters; PICO-8 does not load a cart with more "
-                     f"than {CHAR_LIMIT} ('could not load: code size > 64k').", shorten)
-        elif chars > CHAR_LIMIT:
-            self.add("warning", "char-limit-include", name, None,
-                     f"With its #include files the program is {chars} characters; PICO-8 cuts it off "
-                     f"at {CHAR_LIMIT}, and code past that point is lost.", shorten)
+                     f"than {CHAR_LIMIT} ('could not load: code size > 64k').", SHORTEN)
+        elif chars > RUN_LIMIT and not program.too_long:
+            self.add("error", "char-limit-include", name, None,
+                     f"With its #include files the program is {chars} characters; PICO-8 runs at most "
+                     f"{RUN_LIMIT} and stops with 'program exceeds char limit'.", SHORTEN)
+        files = len({file for _, file, _ in program.pieces} - {name})
         counted = f", counting {files} #include file{'s' if files != 1 else ''}" if files else ""
+        if program.unread:
+            counted += f", without {', '.join(sorted(set(program.unread)))}"
         self.add("note", "counts", name, None,
                  f"{tokens}/{TOKEN_LIMIT} tokens ({tokens * 100 // TOKEN_LIMIT}%), "
                  f"{chars}/{CHAR_LIMIT} characters{counted}.",
                  "INFO in PICO-8 prints these counts and the compressed size, which is not counted "
                  f"here: saving as .p8.png fails when it is over {COMPRESSED_LIMIT} bytes.")
 
-    def check_brackets(self, piece: Piece) -> None:
+    def check_syntax(self, program: Program) -> None:
+        unclosed = False
+        for before, token in zip([None, *program.tokens], program.tokens):
+            if token.kind == "directive":
+                file, line = program.place(token)
+                start = program.text.rfind("\n", 0, token.start) + 1
+                if program.text[start:token.start].strip():
+                    self.add_unread_include(file, line)
+                else:
+                    self.add("error", "include-nested", file, line,
+                             "This #include is in an included file. PICO-8 does not include files inside "
+                             "included files and stops here with a syntax error ('unexpected symbol near "
+                             "'#'').",
+                             "Move the #include into the cart itself, above the one for this file.")
+            elif token.kind == "unclosed":
+                unclosed = True
+                file, line = program.place(token)
+                if token.text[0] in "\"'":
+                    self.add("error", "string-unclosed", file, line,
+                             "This string has no closing quote on its line, so PICO-8 stops with a syntax "
+                             "error ('unfinished string').",
+                             "Close the string, or write \\n for a line break inside it.")
+                else:
+                    what = "comment" if token.text.startswith("--") else "string"
+                    self.add("error", "long-unclosed", file, line,
+                             f"This long {what} is never closed, so the rest of the code is part of it and "
+                             f"PICO-8 stops with a syntax error ('unfinished long {what}').",
+                             "Close it with ]], or with the same number of = signs as it opens with: "
+                             "[==[ ... ]==].")
+            elif token.kind == "stray":
+                file, line = program.place(token)
+                self.add("error", "bad-character", file, line,
+                         f"{token.text!r} is not valid outside a string or comment, so PICO-8 stops with a "
+                         f"syntax error ('unexpected symbol').",
+                         "Remove it, or put it in quotes.")
+            elif (token.kind == "comment" and SLASH_DIVISION_RE.match(token.text) and before is not None
+                    and (before.kind in ("name", "number") or before.text in (")", "]"))
+                    and "\n" not in program.text[before.end:token.start]):
+                self.add("warning", "slash-comment", *program.place(token),
+                         f"'{token.text.rstrip()}' is a comment in PICO-8, not integer division, so the "
+                         "value is not divided.",
+                         "Use \\ for integer division (x \\ 8) or flr(x / 8).")
+        for index, token in enumerate(program.code):
+            if token.text == "#" and self.looks_like_include(program, index):
+                self.add_unread_include(*program.place(token))
+        if not unclosed:  # an unclosed string leaves its brackets unbalanced as well
+            self.check_brackets(program)
+
+    def looks_like_include(self, program: Program, index: int) -> bool:
+        """True for #INCLUDE x.lua, # include x.lua and #include written with a tab after it."""
+        sign, word, after = program.code[index:index + 3]
+        start = program.text.rfind("\n", 0, sign.start) + 1
+        return (word.text.lower() == "include" and after.kind in ("name", "string")
+                and "\n" not in program.text[sign.start:after.start]
+                and not program.text[start:sign.start].strip())
+
+    def add_unread_include(self, file: str, line: int) -> None:
+        self.add("error", "include-syntax", file, line,
+                 "PICO-8 reads this #include as code and stops with a syntax error ('unexpected symbol "
+                 "near '#'').",
+                 "Put #include on a line of its own, in lower case, with one space and the file name after "
+                 "it: #include player.lua")
+
+    def check_brackets(self, program: Program) -> None:
         stack: list[Token] = []
         fix = ("Balance the brackets; otherwise PICO-8 stops with a syntax error when the cart runs "
                "(for example 'unclosed (').")
-        for token in piece.lexed.tokens:
-            if token.kind != "op":
-                continue
+        for token in program.code:
             if token.text in BRACKETS:
                 stack.append(token)
-            elif token.text in (")", "]", "}"):
+            elif token.text in BRACKETS.values():
+                file, line = program.place(token)
                 if not stack:
-                    self.add("error", "brackets", piece.file, piece.offset + token.line,
-                             f"'{token.text}' has no opening bracket.", fix)
+                    self.add("error", "brackets", file, line, f"'{token.text}' has no opening bracket.", fix)
                     return
                 opener = stack.pop()
                 if BRACKETS[opener.text] != token.text:
-                    self.add("error", "brackets", piece.file, piece.offset + token.line,
-                             f"'{token.text}' closes the '{opener.text}' opened on line "
-                             f"{piece.offset + opener.line}.", fix)
+                    opener_file, opener_line = program.place(opener)
+                    where = f"line {opener_line}" + (f" of {opener_file}" if opener_file != file else "")
+                    self.add("error", "brackets", file, line,
+                             f"'{token.text}' closes the '{opener.text}' opened on {where}.", fix)
                     return
         if stack:
-            self.add("error", "brackets", piece.file, piece.offset + stack[-1].line,
+            self.add("error", "brackets", *program.place(stack[-1]),
                      f"'{stack[-1].text}' is never closed.", fix)
 
-    def check_library(self, piece: Piece, defined: set[str]) -> None:
-        tokens = piece.lexed.tokens
-        for index, token in enumerate(tokens):
-            if token.kind != "name" or token.text in defined or index + 1 >= len(tokens):
+    def check_library(self, program: Program, defined: set[str]) -> None:
+        code = program.code
+        for index in program.globals:
+            name, after = code[index].text, code[index + 1]
+            if name in defined:
                 continue
-            if index and tokens[index - 1].text in (".", ":", "::", "goto", "function"):
-                continue
-            after = tokens[index + 1]
-            line = piece.offset + token.line
-            if token.text in STDLIB_TABLES and after.text in (".", ":", "["):
-                member = ""
-                if after.text != "[" and index + 2 < len(tokens) and tokens[index + 2].kind == "name":
-                    member = tokens[index + 2].text
-                full = f"{token.text}.{member}" if member else token.text
-                fix = f"Use {STDLIB_FIXES[full]}." if full in STDLIB_FIXES else STDLIB_TABLES[token.text]
-                self.add("error", "lua-stdlib", piece.file, line,
-                         f"{full}: PICO-8 has no Lua standard library, so {token.text} is nil and this "
+            if name in STDLIB_TABLES and after.text in (".", ":", "["):
+                member = code[index + 2].text if after.text != "[" and code[index + 2].kind == "name" else ""
+                full = f"{name}.{member}" if member else name
+                fix = f"Use {STDLIB_FIXES[full]}." if full in STDLIB_FIXES else STDLIB_TABLES[name]
+                self.add("error", "lua-stdlib", *program.place(code[index]),
+                         f"{full}: PICO-8 has no Lua standard library, so {name} is nil and this "
                          "line fails when it runs.", fix)
-            elif token.text in MISSING_GLOBALS and (after.text in ("(", "{") or after.kind == "str"):
-                self.add("error", "lua-stdlib", piece.file, line,
-                         f"{token.text}() does not exist in PICO-8, so this call fails when it runs.",
-                         f"Use {MISSING_GLOBALS[token.text]}.")
+            elif name in MISSING_GLOBALS and (after.text in ("(", "{") or after.kind == "string"):
+                self.add("error", "lua-stdlib", *program.place(code[index]),
+                         f"{name}() does not exist in PICO-8, so this call fails when it runs.",
+                         f"Use {MISSING_GLOBALS[name]}.")
 
-    def check_cartdata(self, pieces: list[Piece], defined: set[str], complete: bool) -> None:
-        calls = 0
-        uses: list[tuple[str, int, str]] = []
-        early: tuple[str, int, str, int] | None = None  # a dget/dset above the first cartdata
-        for piece in pieces:
-            tokens = piece.lexed.tokens
-            pending: list[tuple[str, int, str]] = []  # dget/dset calls since the last end
-            for index, token in enumerate(tokens):
-                if token.kind == "kw" and token.text == "end":
-                    pending = []
-                    continue
-                if (token.kind != "name" or token.text not in ("cartdata", "dget", "dset")
-                        or token.text in defined or index + 1 >= len(tokens)):
-                    continue
-                if index and tokens[index - 1].text in (".", ":", "function"):
-                    continue
-                after = tokens[index + 1]
-                if after.text != "(" and after.kind != "str":  # f(x) or f"x"
-                    continue
-                line = piece.offset + token.line
-                if token.text != "cartdata":
-                    uses.append((piece.file, line, token.text))
-                    pending.append((piece.file, line, token.text))
-                    continue
-                calls += 1
-                if calls == 1 and pending:
-                    early = (*pending[0], line)
-                if after.kind == "str":
-                    arg, closed = after, True
-                else:
-                    arg = tokens[index + 2] if index + 2 < len(tokens) else None
-                    closed = index + 3 < len(tokens) and tokens[index + 3].text == ")"
-                if (arg is not None and arg.kind == "str" and arg.text[0] in "\"'"
-                        and "\\" not in arg.text and closed):
-                    self.check_cartdata_id(piece.file, line, arg.text[1:-1])
-        if uses and not calls and complete:
-            file, line, name = uses[0]
-            self.add("error", "cartdata-missing", file, line,
+    def check_cartdata(self, program: Program, defined: set[str], cart: str, only_call: bool) -> None:
+        """only_call: no other code that runs with this program can make the cartdata() call."""
+        code = program.code
+        opens = [] if "cartdata" in defined else program.calls("cartdata")
+        for index in opens:
+            first = index + 1 if code[index + 1].kind == "string" else index + 2  # f"x" or f("x")
+            if (code[first].kind == "string" and code[first].text[0] in "\"'" and "\\" not in code[first].text
+                    and (first == index + 1 or code[first + 1].text == ")")):
+                self.check_cartdata_id(*program.place(code[index]), code[first].text[1:-1])
+        uses = sorted(i for name in ("dget", "dset") if name not in defined for i in program.calls(name))
+        if not uses or not only_call:
+            return
+        if not opens:
+            first = next((i for i in uses if program.place(code[i])[0] == cart), uses[0])
+            name = code[first].text
+            self.add("error", "cartdata-missing", *program.place(code[first]),
                      f"{name}() is used but cartdata() is never called; PICO-8 stops the cart at the "
                      f"first dget or dset ('{name} called before cartdata()').",
                      'Call cartdata("mygame_v1") once in _init(), before the first dget or dset.')
-        elif early and calls == 1 and complete:
-            file, line, name, cartdata_line = early
-            self.add("error", "cartdata-order", file, line,
-                     f"{name}() comes before the cartdata() call on line {cartdata_line}, and PICO-8 "
-                     f"stops the cart at it ('{name} called before cartdata()').",
-                     "Move the cartdata() call above the first dget or dset.")
+        elif len(opens) == 1:
+            ends = [i for i in range(opens[0]) if code[i].text == "end"]
+            early = [i for i in uses if (ends[-1] if ends else -1) < i < opens[0]]
+            if early:
+                name = code[early[0]].text
+                file, line = program.place(code[early[0]])
+                cartdata_file, cartdata_line = program.place(code[opens[0]])
+                where = f"line {cartdata_line}" + (f" of {cartdata_file}" if cartdata_file != file else "")
+                self.add("error", "cartdata-order", file, line,
+                         f"{name}() comes before the cartdata() call on {where}, and PICO-8 "
+                         f"stops the cart at it ('{name} called before cartdata()').",
+                         "Move the cartdata() call above the first dget or dset.")
 
     def check_cartdata_id(self, file: str, line: int, value: str) -> None:
         fix = "Use an id such as mygame_v1: 1 to 64 characters from a-z, 0-9, _ and -."
@@ -769,7 +844,8 @@ class Checker:
                      "and the first dget or dset stops the cart ('dset called before cartdata()').", fix)
 
     def check_sections(self, cart: Cart, name: str) -> None:
-        for section, rows in cart.sections.items():
+        for section in (*SECTIONS, "music"):
+            rows = [(line, row) for line, row in cart.sections.get(section, []) if row]
             if section == "music":
                 most, fix = 64, MUSIC_FIX
                 problems = [(line, "is not 2 hex digits, a space and 8 hex digits")
@@ -880,25 +956,33 @@ def main(argv: list[str] | None = None) -> int:
         if not paths:
             print(f"error: no .p8 carts found in {args.target}", file=sys.stderr)
             return 2
-    try:
-        carts = [read_cart(path) for path in paths]
-    except OSError as error:
-        print(f"error: cannot read {error.filename}: {error.strerror}", file=sys.stderr)
-        return 2
+    checker = Checker(root)
+    carts = []
+    for path in paths:
+        try:
+            carts.append(read_cart(path))
+        except OSError as error:
+            if target.is_file():
+                print(f"error: cannot read {args.target}: {error.strerror}", file=sys.stderr)
+                return 2
+            checker.add_unreadable(path)
     if target.is_file() and not carts[0].is_cart:
         print(f"error: {args.target} is not a PICO-8 cart (no 'pico-8 cartridge' header or __lua__ "
               "section)", file=sys.stderr)
         return 2
 
-    checker = Checker(root)
+    programs = []
     for cart in carts:
-        checker.files.add(cart.path)
+        checker.files.add(cart.path.resolve())
         if cart.is_cart:
-            checker.check_cart(cart)
+            programs.append((cart, checker.build(cart)))
         else:
             checker.add("warning", "not-a-cart", checker.rel(cart.path), None,
                         "This .p8 file has no 'pico-8 cartridge' header or __lua__ section.",
                         "Save it from PICO-8, or rename it if it is not a cart.")
+    for cart, program in programs:
+        includers = [other for _, other in programs if cart.path.resolve() in other.files]
+        checker.check_cart(cart, program, includers)
 
     def sort_key(issue: Issue) -> tuple:
         return (issue.file, issue.line or 0, issue.code, issue.message)
