@@ -94,6 +94,10 @@ For generated images, use the available image tool and its installed guidance, s
 permissions and limits before using a paid API. Try one representative image first.
 When the brief leaves the medium open, local art can often achieve the look directly.
 
+Before a paid batch of any asset type, multiply what the first one really cost by the full list
+plus rerolls and tell the user the total. Wait for their OK unless they already set a budget or
+it is only a few dollars, and ask again before going past it.
+
 Build prompts from these blocks:
 
 ```text
