@@ -213,6 +213,8 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 
 ## References
 
+- `references/online-state.md`: read when saving across devices, granting daily rewards, or
+  validating leaderboard scores; includes a local transaction and conflict check.
 - `references/versioning-and-migration.md`: read when evolving a schema (additive, rename and
   removal migrations), keeping a save corpus, rotating backups, choosing JSON vs binary,
   writing load-time validation, finding where saves live per engine, or setting up Steam Cloud.
