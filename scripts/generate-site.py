@@ -44,14 +44,16 @@ GITHUB_TREE = f"{REPO_URL}/tree/main"
 SKILLS_ADD = f"npx skills add {REPO_SLUG}"
 INSTALL_CMD = f"{SKILLS_ADD} -y"
 PLUGIN_MARKETPLACE = "awesome-gamedev-agent-skills"
+# Claude Code users get this first: the plugin adds the router line itself (see docs/INSTALLATION.md).
+PLUGIN_CMD = f"claude plugin install gamedev --marketplace {REPO_SLUG}"
 SITE_NAME = "awesome-gamedev-agent-skills"
 # The line users add to their instruction file so the agent opens the router first, and the
 # README "Quick start" sentence that introduces it. Both match README.md word for word.
 ROUTER_LINE = "For any game-development task, load the `router` skill first and follow the skill it points to."
 ROUTER_STEP = (
     "Then add this line to your project's `AGENTS.md` so your agent picks the right skill "
-    "without being told. Claude Code reads `CLAUDE.md` instead when the project has one, and "
-    "Gemini CLI reads `GEMINI.md`."
+    "without being told. Gemini CLI reads `GEMINI.md` instead, and Claude Code reads `CLAUDE.md` "
+    "instead when the project or a folder above it has one."
 )
 
 MAX_META_DESCRIPTION = 155
@@ -158,7 +160,7 @@ ROUTE_EXAMPLES: list[dict] = [
 
 # Agent slug -> (display name, skills directory, note)
 AGENTS: dict[str, tuple[str, str, str]] = {
-    "claude-code": ("Claude Code", ".claude/skills/", "Also installable as a Claude Code plugin marketplace."),
+    "claude-code": ("Claude Code", ".claude/skills/", ""),
     "cursor": ("Cursor (Grok Build)", ".cursor/skills/", "Cursor also reads the shared .agents/skills/ path."),
     "kiro": ("Kiro", ".kiro/skills/", "Kiro ignores the optional allowed-tools field; the skills here do not use it."),
     "codex": ("OpenAI Codex", ".agents/skills/", "Shared path used by several agents."),
@@ -173,7 +175,8 @@ AGENTS: dict[str, tuple[str, str, str]] = {
 ROUTER_FILES: dict[str, tuple[str, str]] = {
     "claude-code": (
         "Then add this line to your project's `AGENTS.md` so Claude Code picks the right skill "
-        "without being told. Claude Code reads `CLAUDE.md` instead when the project has one.",
+        "without being told. Claude Code reads `CLAUDE.md` instead when the project or a folder "
+        "above it has one.",
         "AGENTS.md or CLAUDE.md",
     ),
     "gemini-cli": (
@@ -601,6 +604,16 @@ def router_step(slug: str = "", display: str = "") -> str:
         '<figure class="code">', '<figure class="code cmd">', 1).replace(
         "<span>Text</span>", f"<span>{esc(file_label)}</span>", 1)
     return f'<div class="router-step"><p>{text}</p>{block}</div>'
+
+
+def plugin_step() -> str:
+    """The Claude Code plugin command, shown above the install box."""
+    return (
+        '<div class="router-step"><p class="next">In Claude Code, install the plugin. It also adds one line to the start '
+        "of each session so Claude picks the right skill without being told "
+        f'(<a href="{GITHUB_BLOB}/docs/INSTALLATION.md#the-line-the-plugin-adds">the line and how to turn it off</a>).</p>'
+        f'{cmd_block([PLUGIN_CMD], "Claude Code")}</div>'
+    )
 
 
 def breadcrumb(items: list[tuple[str, str]]) -> str:
@@ -1458,8 +1471,8 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
     plugin_html = ""
     if chips:
         plugin_html = f"""<details id="plugin" class="options"><summary>Claude Code plugin bundles {icon("chev", "ico chev")}</summary>
-<p>The <code>gamedev</code> plugin includes the library and router. If you used the install command above, you’re ready to go.</p>
-{cmd_block([f"claude plugin marketplace add {REPO_SLUG}", f"claude plugin install gamedev@{PLUGIN_MARKETPLACE}"], "Claude Code")}
+<p>The <code>gamedev</code> plugin above includes everything. For a smaller install, add the marketplace, then the <code>router</code> and your engine.</p>
+{cmd_block([f"claude plugin marketplace add {REPO_SLUG}"], "Claude Code")}
 <p class="bundles-hint">Click a bundle to copy its install command.</p>
 <div class="bundles">{chips}</div></details>"""
 
@@ -1470,6 +1483,8 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 {breadcrumb([("Skills", "../#skills"), ("Install", "")])}
 <h1>Install</h1>
 <p class="lead">Install {total} game development skills and the router in your project.</p>
+{plugin_step()}
+<p class="next">In any other agent, run this in your project folder.</p>
 {install_box()}
 {router_step()}
 <p class="next">Requires Node.js 22.20+. <a href="{base_url}/downloads/gamedev-skills.zip" download>Download the project ZIP</a> to start without a terminal. Unzip it and open <b>My Game</b> in your coding agent.</p>
@@ -1510,7 +1525,11 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 
     for slug, (display, directory, note) in AGENTS.items():
         note_html = f"<p>{esc(note)}</p>\n" if note else ""
+        plugin_html = ""
         if slug == "claude-code":
+            plugin_html = (
+                f'{plugin_step()}\n<p class="next">Or copy the skills into one project instead.</p>\n'
+            )
             note_html += (
                 "<p>Already have lots of skills? Claude Code only lists skill descriptions up to a budget. "
                 "Raise it with the <code>skillListingBudgetFraction</code> setting (for example "
@@ -1537,7 +1556,7 @@ def build_install_pages(out: Path, skills: list[Skill], base_url: str, site: Sit
 {breadcrumb([("Skills", "../../#skills"), ("Install", "../"), (display, "")])}
 <h1>Game dev skills for {esc(display)}</h1>
 <p class="lead">Add {total} game dev skills and the router to your project. {esc(display)} can then pick the ones each request needs.</p>
-{install_box()}
+{plugin_html}{install_box()}
 {router_step(slug, display)}
 </div>
 </section>
@@ -1600,7 +1619,8 @@ def build_text_index(out: Path, site: Site) -> None:
     lines = [
         "# Game development agent skills", "",
         f"> {len(site.skills)} open-source skills for making, testing and improving games with AI.", "",
-        f"Run `{INSTALL_CMD}` in your project folder. {ROUTER_STEP}", "",
+        f"In Claude Code, run `{PLUGIN_CMD}`. In any other agent, run `{INSTALL_CMD}` in your project "
+        f"folder. {ROUTER_STEP}", "",
         "```text", ROUTER_LINE, "```", "",
         "## Getting started", "",
     ]

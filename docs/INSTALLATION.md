@@ -2,23 +2,36 @@
 
 ## Make a game
 
-Run this in the folder where you want to work. You can also give the command to
-your coding agent. The [skills CLI](https://github.com/vercel-labs/skills) needs
-Node.js 22.20 or later.
+**In Claude Code**, install the plugin. It has **82 skills and the router**, and adds
+[one line](#the-line-the-plugin-adds) to the start of each session so Claude uses them.
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
 ```
 
-The installer detects your coding agents and adds **82 skills and the router** to
-this project. Omit `-y` to choose individual skills or review updates before
-replacing matching files.
+**In any other agent**, run this in the folder where you want to work. It installs the same
+skills and adds [one line](#make-skills-start-on-their-own) to the project's `AGENTS.md`. The
+[skills CLI](https://github.com/vercel-labs/skills) needs Node.js 22.20 or later.
 
-Then add one line to the instruction file your agent reads (see [below](#make-skills-start-on-their-own)):
+```bash
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y &&
+  printf '\n%s\n' 'For any game-development task, load the `router` skill first and follow the skill it points to.' >> AGENTS.md
+```
+
+That command is for macOS, Linux, WSL and Git Bash. In PowerShell, or for Gemini CLI, paste this
+to your coding agent:
 
 ```text
+Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
+add the line below to the instruction file you read: GEMINI.md if you are Gemini CLI,
+CLAUDE.md if you are Claude Code and this project or a folder above it has one, otherwise
+AGENTS.md. Skip it if the line is already there:
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
+
+The installer detects your coding agents. Omit `-y` to choose individual skills or
+review updates before replacing matching files. To update later, run only the `npx`
+part, so the line isn't added twice.
 
 Open the folder in your agent. Describe a game you’d like to play, or ask for a
 change to an existing project. [Game Loop](../README.md#game-loop) can take an
@@ -28,17 +41,27 @@ needs access to a browser, an editor or another way to run the game.
 ### Make skills start on their own
 
 Agents see a short list of skills and often answer without opening one. The router line
-above tells them to start with the router, which then opens the skill for the task. The
-installer doesn't write it, so add it yourself or ask your agent to.
+below tells them to start with the router, which then opens the skill for the task. The
+commands above add it for you. After any other install, add it yourself or ask your agent to.
+
+```text
+For any game-development task, load the `router` skill first and follow the skill it points to.
+```
 
 | Agent | Put the line in |
 |---|---|
-| Claude Code | `CLAUDE.md` if the project has one, since Claude Code then ignores `AGENTS.md`. Otherwise `AGENTS.md` (Claude Code 2.1.277 or later). |
+| Claude Code | Nothing to add with the `gamedev` or `router` [plugin](#claude-code-plugin). Otherwise `CLAUDE.md` if there is one, or `AGENTS.md` (Claude Code 2.1.277 or later). |
 | Codex, Cursor (Grok Build), GitHub Copilot | `AGENTS.md` |
 | Gemini CLI | `GEMINI.md`, or list `AGENTS.md` in the `context.fileName` setting |
 
+**A `CLAUDE.md` in a parent folder hides `AGENTS.md` too.** Claude Code
+[ignores `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md) when the project or any
+folder above it has a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`, even if the project
+is its own Git repository. Your personal `~/.claude/CLAUDE.md` doesn't count. To keep both files,
+put a `CLAUDE.md` containing `@AGENTS.md` next to your `AGENTS.md`.
+
 If a skill still doesn't start, name it: `/router` or `/game-loop` in Claude Code and
-Cursor, `$router` or `$game-loop` in Codex. [Codex CLI lists skill names only](#gemini-cli--codex-cli-shared-location),
+Cursor (`/gamedev:router` with the plugin), `$router` or `$game-loop` in Codex. [Codex CLI lists skill names only](#gemini-cli--codex-cli-shared-location),
 so the line matters most there.
 
 ### New project, no terminal
@@ -166,13 +189,13 @@ claude plugin install workflows@awesome-gamedev-agent-skills     # Game Loop / j
 
 Verify with `/plugin` or `/skills` inside Claude Code, or `claude plugin list` in your shell. Plugin
 skills are namespaced by plugin, so to invoke one directly type `/<plugin>:<skill>`, for example
-`/gamedev:router` or `/godot:godot-tilemap`. Add the [router line](#make-skills-start-on-their-own)
-for plugin installs too.
+`/gamedev:router` or `/godot:godot-tilemap`.
 
 Add `--scope project` to `claude plugin marketplace add` and `claude plugin install` to record
 them in the project's settings and share them with your team. To pick up a new release, run
 `claude plugin marketplace update awesome-gamedev-agent-skills`, then
-`claude plugin update gamedev@awesome-gamedev-agent-skills` (or the plugin you installed).
+`claude plugin update gamedev@awesome-gamedev-agent-skills` (or the plugin you installed), and
+restart Claude Code.
 
 **Many skills installed?** Claude Code fits the list of skill descriptions into 1% of
 the context window by default. If space runs out it can drop descriptions for less
@@ -180,6 +203,31 @@ frequently used skills. Where available, run `/skill-doctor` to see usage and co
 cost. For a smaller install, use `router` and your engine bundle.
 For a larger list, see [Claude Code's skill budget](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
 and the `skillListingBudgetFraction` setting.
+
+### The line the plugin adds
+
+The `gamedev` and `router` plugins run one small `SessionStart` hook. When a session starts,
+and after `/clear` or compaction, it prints this line for Claude to read:
+
+```text
+For any game-development task, load the `gamedev:router` skill first and follow the skill it points to.
+```
+
+It is a plain `echo` that costs about 45 tokens. It reads no files, sends nothing anywhere and
+doesn't show up in the chat. With the `router` plugin the line names `router:router`. The other
+bundles don't add it. `gamedev` already includes the router, so you don't need both; with both
+installed, Claude sees a line from each.
+
+To turn it off:
+
+- **In one project:** run `claude plugin disable gamedev@awesome-gamedev-agent-skills --scope local`
+  there. This turns off the skills in that project as well.
+- **Keep the skills, drop the line:** Claude Code can't switch off a single plugin hook. Install with
+  the [skills CLI](#universal-installer-any-agent) or choose bundles other than `gamedev` and
+  `router`. If you use no other hooks, you can set `"disableAllHooks": true` in your
+  [settings](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks).
+
+To have the plugin in your game project only, run the install command there with `--scope local`.
 
 ## Claude Code (manual copy)
 

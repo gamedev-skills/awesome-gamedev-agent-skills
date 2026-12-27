@@ -19,28 +19,29 @@ and [other agents](#agent-compatibility).
 choose an engine, build a playable game and refine it through playtests. In an
 existing project, it keeps your engine and version.
 
-Run this in your project folder.
+**In Claude Code**, install the plugin. It also adds one line to the start of each session, so
+Claude picks the right skill without being told ([the line and how to turn it off](docs/INSTALLATION.md#the-line-the-plugin-adds)).
 
 ```bash
-npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
 ```
 
-Then add this line to your project's `AGENTS.md` so your agent picks the right skill
-without being told. Claude Code reads `CLAUDE.md` instead when the project has one, and
-Gemini CLI reads `GEMINI.md`.
+**In Codex, Cursor and other agents**, run this in your project folder. It installs the
+skills and adds the same line to your project's `AGENTS.md`.
 
-```text
-For any game-development task, load the `router` skill first and follow the skill it points to.
+```bash
+npx skills add gamedev-skills/awesome-gamedev-agent-skills -y &&
+  printf '\n%s\n' 'For any game-development task, load the `router` skill first and follow the skill it points to.' >> AGENTS.md
 ```
 
 <details>
-<summary>Or paste this to your coding agent to do both</summary>
+<summary>On Windows or in Gemini CLI, paste this to your coding agent instead</summary>
 
 ```text
 Run `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` in this project. Then
-add the line below to the instruction file you read: CLAUDE.md if you are Claude Code and
-the project has one, GEMINI.md if you are Gemini CLI, otherwise AGENTS.md. Skip it if the
-line is already there:
+add the line below to the instruction file you read: GEMINI.md if you are Gemini CLI,
+CLAUDE.md if you are Claude Code and this project or a folder above it has one, otherwise
+AGENTS.md. Skip it if the line is already there:
 For any game-development task, load the `router` skill first and follow the skill it points to.
 ```
 
@@ -100,14 +101,21 @@ Open-source game development skills for AI coding agents. Created and maintained
 
 ## Quick start
 
-Run this in your project folder:
+In Claude Code, install the plugin. There is nothing else to set up.
+
+```bash
+claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent-skills
+```
+
+In any other agent, run this in your project folder:
 
 ```bash
 npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
 ```
 
-Then add this line to your project's `AGENTS.md` (Claude Code reads `CLAUDE.md` instead
-when there is one, Gemini CLI reads `GEMINI.md`):
+Then add this line to your project's `AGENTS.md` so your agent picks the right skill
+without being told. Gemini CLI reads `GEMINI.md` instead, and Claude Code reads `CLAUDE.md`
+instead when the project or a folder above it has one.
 
 ```text
 For any game-development task, load the `router` skill first and follow the skill it points to.
@@ -115,7 +123,8 @@ For any game-development task, load the `router` skill first and follow the skil
 
 Open the folder in your agent and describe what you want. You don't need to name a
 skill. If your agent doesn't pick one up, type `/router` (or `/game-loop` for a whole
-game) in Claude Code or Cursor, or `$router` in Codex.
+game) in Claude Code or Cursor, or `$router` in Codex. With the Claude Code plugin, that's
+`/gamedev:router` and `/gamedev:game-loop`.
 
 **Starting from scratch?**
 
