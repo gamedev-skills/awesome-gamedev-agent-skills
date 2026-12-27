@@ -1,0 +1,15 @@
+name: Report a problem or ask a question
+description: A wrong or outdated fact, a broken script or install step, or anything else. One line is enough.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong, or what would you like to know?
+      description: For a wrong fact, say which skill it is in and what it should say. A link to the official docs helps.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Engine version and coding agent, if they matter here
+      placeholder: Godot 4.8, Claude Code
