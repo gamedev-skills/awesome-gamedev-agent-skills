@@ -1107,6 +1107,15 @@
     "notes": "should-trigger godot-export. Android"
   },
   {
+    "id": "godot-export.s4",
+    "prompt": "my godot game on itch just closes for one player when he opens a door, his godot.log has no error and in the editor it works",
+    "expected": [
+      "godot-export"
+    ],
+    "kind": "should",
+    "notes": "should-trigger godot-export. Release exports hide script errors. AMBIGUOUS: godot-gdscript may also load"
+  },
+  {
     "id": "godot-export.nm",
     "prompt": "godot --headless runs my test script but the exit code is always 0 even when asserts fail",
     "expected": [

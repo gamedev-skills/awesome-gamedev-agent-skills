@@ -41,7 +41,7 @@ part of the work comes up.
 | `godot-resources` | "custom Resource", items/stats as data, `.tres`, editing one enemy changes all (`duplicate_deep()`), `ResourceLoader` |
 | `godot-audio` | Godot audio, `AudioStreamPlayer`, audio bus, volume slider in Godot, sound silent/cut off/not looping |
 | `godot-multiplayer` | "multiplayer", ENet host/join, `@rpc`, `rpc_id()`, `MultiplayerSpawner`/`MultiplayerSynchronizer`, state not syncing |
-| `godot-export` | "export Godot", export presets, "No export template found", blank web build, `SharedArrayBuffer`, export in CI; `export_presets.cfg` |
+| `godot-export` | "export Godot", export presets, "No export template found", blank web build, `SharedArrayBuffer`, export in CI, exported game closes for players, `godot.log` without errors; `export_presets.cfg` |
 | `godot-csharp` | "Godot C#", "GodotSharp", `[Export]`/`[Signal]`, porting GDScript to C#; `*.cs` + `*.csproj` in a Godot project |
 | `godot-gdscript-headless-testing` | "headless test", Godot tests in CI, GitHub Actions for `.gd` tests, `godot --headless --script`, run exits 0 despite `SCRIPT ERROR` |
 
