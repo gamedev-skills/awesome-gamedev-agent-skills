@@ -76,6 +76,39 @@ func _ready() -> void:
     var scene = load("res://levels/level_%d.tscn" % 1)
 """
 
+GDSCRIPT_CLEAN = r'''extends Node
+"""
+Usage: var level = load("res://gone/docs.tscn")
+"""
+const HELP := """
+call load("res://gone/help.tscn") # to start
+the 19" screen: load("res://gone/screen.tscn")
+"""
+
+func _ready() -> void:
+    if ResourceLoader.exists("res://gone/dlc.tscn"):
+        add_child(load("res://gone/dlc.tscn").instantiate())
+    if FileAccess.file_exists("res://gone/debug.tres"):
+        ResourceLoader.load("res://gone/debug.tres", "Resource")
+    print("type load('res://gone/typed.tscn')", 'or load("res://gone/typed.tscn")')
+    print(r"C:\" load('res://gone/raw.tscn')")
+    var scene = load("res://gone/" + name + ".tscn")
+'''
+
+GDSCRIPT_BROKEN = r'''class_name Loader extends "res://gone/base.gd"
+const SCENE := preload(
+    # the first level
+    "res://gone/level.tscn"
+)
+class Inner extends "res://gone/inner.gd":
+    pass
+func _ready() -> void:
+    var a = ResourceLoader.load("res://gone/a.tres", "Resource")
+    ResourceLoader.load_threaded_request("res://gone/b.tres", "", true)
+    if ResourceLoader.exists("res://gone/c.tres"):
+        var c = preload("res://gone/c.tres")
+'''
+
 CSHARP_BROKEN = r'''using Godot;
 public partial class Level : Node
 {
@@ -536,6 +569,24 @@ script = SubResource("GDScript_1")
         self.assertEqual(code, 0)
         issue = self.assert_only(payload, "warnings", "script-path-missing")
         self.assertEqual((issue["file"], issue["line"]), ("main.gd", 3))
+
+    def test_script_comments_strings_and_guarded_loads_are_not_reported(self) -> None:
+        self.write("loader.gd", GDSCRIPT_CLEAN)
+        code, payload = self.report("--strict")
+        self.assertEqual((code, payload["errors"], payload["warnings"]), (0, [], []))
+
+    def test_script_loads_over_several_lines_and_with_more_arguments(self) -> None:
+        self.write("loader.gd", GDSCRIPT_BROKEN, newline="\r\n")
+        code, payload = self.report()
+        self.assertEqual((code, payload["errors"]), (0, []))
+        self.assertEqual([(i["code"], i["file"], i["line"], i["message"].split()[0]) for i in payload["warnings"]], [
+            ("script-path-missing", "loader.gd", 1, "extends"),
+            ("script-path-missing", "loader.gd", 4, "preload()"),
+            ("script-path-missing", "loader.gd", 6, "extends"),
+            ("script-path-missing", "loader.gd", 9, "load()"),
+            ("script-path-missing", "loader.gd", 10, "load_threaded_request()"),
+            ("script-path-missing", "loader.gd", 12, "preload()"),
+        ])
 
     def test_csharp_load_paths(self) -> None:
         self.write("Level.cs", CSHARP_BROKEN, newline="\r\n")
