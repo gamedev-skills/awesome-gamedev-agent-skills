@@ -58,12 +58,21 @@ CODE_DOCS = ("implementation.md", "testing.md")
 # Names like build/ or dist/ are left in: they could be real feature slugs.
 SKIP_DIRS = {"node_modules", "addons", "vendor", "Library", "Packages"}
 
-LINK_RE = re.compile(r"\[(?:[^\]\\]|\\.)*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
+# A target may hold balanced parentheses, as in art/player_(v2).png, or escaped ones.
+LINK_RE = re.compile(
+    r"\[(?:[^\]\\]|\\.)*\]\(\s*"
+    r"(<[^>]*>|(?:\\.|[^()\s\\]|\((?:\\.|[^()\s\\]|\((?:\\.|[^()\s\\])*\))*\))+)"
+    r"(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)"
+)
+ESCAPE_RE = re.compile(r"\\([!-/:-@\[-`{-~])")
 SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 STATUS_RE = re.compile(r"\*\*Status:\*\*\s*([^·|\n]+)")
 CRIT_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[([ xX])\]\s+(.*)$")
 PROOF_RE = re.compile(r"\(.+\)[\s*_.]*$")
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+COMMENT_RE = re.compile(r"^ {0,3}<!--")
+LIST_ITEM_RE = re.compile(r"^( {0,3}(?:[-*+]|\d{1,9}[.)]))( +)(?=\S)")
+CELL_RE = re.compile(r"(?<!\\)\|")
 ATX_RE = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
 SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
 HTML_ID_RE = re.compile(r"<a\s[^>]*\b(?:id|name)\s*=\s*[\"']([^\"']+)[\"']", re.I)
@@ -94,13 +103,35 @@ class UsageProblem(Exception):
 
 
 def outside_fences(lines: list[str]) -> list[bool]:
-    """For each line, True when it is ordinary Markdown (not inside or on a code fence)."""
+    """For each line, True when it is ordinary Markdown (not on or inside a code fence or a comment block)."""
     flags: list[bool] = []
     fence: str | None = None
+    comment = False
+    items: list[int] = []  # content columns of the open list items, outermost first
     for line in lines:
-        m = FENCE_RE.match(line)
+        if comment:
+            comment = "-->" not in line
+            flags.append(False)
+            continue
+        rest = line.expandtabs(4)
+        blank = not rest.strip()
+        indent = len(rest) - len(rest.lstrip(" "))
+        if not blank and items and indent < items[-1]:
+            fence = None  # a fence ends with the list item that holds it
+            while items and indent < items[-1]:
+                items.pop()
+        rest = rest[items[-1] if items else 0:]
+        while fence is None and (item := LIST_ITEM_RE.match(rest)):
+            # Text more than 4 spaces after the marker is indented code, one column in.
+            width = len(item.group(1)) + (len(item.group(2)) if len(item.group(2)) <= 4 else 1)
+            items.append((items[-1] if items else 0) + width)
+            rest = rest[width:]
+        m = FENCE_RE.match(rest)
         if fence is None:
-            if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            if COMMENT_RE.match(rest):
+                comment = "-->" not in rest
+                flags.append(False)
+            elif m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
                 fence = m.group(1)
                 flags.append(False)
             else:
@@ -113,8 +144,19 @@ def outside_fences(lines: list[str]) -> list[bool]:
     return flags
 
 
+def table_cells(row: str) -> list[str]:
+    """The cells of one table row; an escaped \\| is text inside its cell."""
+    parts = CELL_RE.split(row.strip())
+    if parts and not parts[0]:
+        parts = parts[1:]
+    if parts and not parts[-1]:
+        parts = parts[:-1]
+    return [part.replace("\\|", "|").strip() for part in parts]
+
+
 def strip_inline_code(line: str) -> str:
-    return re.sub(r"(`+)(?:(?!\1).)+?\1", "", line)
+    """Drop code spans, and comments that open and close on this line."""
+    return re.sub(r"(`+)(?:(?!\1).)+?\1|<!--.*?-->", "", line)
 
 
 def heading_text(heading: str) -> str:
@@ -356,6 +398,7 @@ class Checker:
                     target = m.group(1)
                     if target.startswith("<"):
                         target = target[1:-1].strip()
+                    target = ESCAPE_RE.sub(r"\1", target)
                     if not target or SCHEME_RE.match(target):  # http:, mailto:, ...
                         continue
                     file_part, _, anchor = target.partition("#")
@@ -447,7 +490,7 @@ class Checker:
         for i, line in enumerate(lines):
             if not plain[i] or not line.strip().startswith("|"):
                 continue
-            cells = [c.strip().lower() for c in line.strip().strip("|").split("|")]
+            cells = [c.lower() for c in table_cells(line)]
             if not ("feature" in cells and "status" in cells and i + 1 < len(lines)
                     and re.match(r"^\s*\|?\s*:?-", lines[i + 1])):
                 continue
@@ -458,7 +501,7 @@ class Checker:
                 row = lines[j].strip()
                 if not row.startswith("|"):
                     break
-                rc = [c.strip() for c in row.strip("|").split("|")]
+                rc = table_cells(row)
                 if len(rc) <= max(fi, si):
                     continue
                 where = rc[di] if di is not None and di < len(rc) else row

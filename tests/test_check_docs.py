@@ -116,6 +116,65 @@ class CheckDocsTest(unittest.TestCase):
         self.assertIn("movement: implemented · 1/2 criteria proven", summaries)
         self.assertIn("growth: designed · 1 [ASSUMPTION]", summaries)
 
+    def test_links_with_parentheses(self) -> None:
+        files = clean_docs()
+        files["art/player_(v2).png"] = b"png"
+        files["GDD.md"] = GDD + (
+            "\n![a](art/player_(v2).png) ![b](art/player_\\(v2\\).png) ![c](<art/player_(v2).png>)\n"
+            "[Platformer](https://en.wikipedia.org/wiki/Platformer_(genre))\n"
+        )
+        self.write(files)
+        code, data = self.report("--strict")
+        self.assertEqual((code, data["errors"], data["warnings"]), (0, [], []))
+
+        files["GDD.md"] = GDD + "\n![a](art/player_(v3).png)\n"
+        self.write(files)
+        _, data = self.report()
+        self.assertEqual([i["message"] for i in data["errors"]], ["broken link -> art/player_(v3).png"])
+
+    def test_examples_in_list_fences_and_comments_are_not_links(self) -> None:
+        files = clean_docs()
+        files["GDD.md"] = GDD + """
+<!-- [one](gone.md) -->
+<!--
+[two](gone.md)
+-->
+Text <!-- [three](gone.md) --> text.
+
+1. Copy this row:
+
+    ```md
+    [four](gone.md)
+    ```
+
+    - Nested:
+      ~~~
+      [five](gone.md)
+      ~~~
+- ```md
+  [six](gone.md)
+  ```
+- ```md
+  [seven](gone.md)
+
+[real](missing.md)
+"""
+        self.write(files)
+        _, data = self.report()
+        self.assertEqual([i["message"] for i in data["errors"]], ["broken link -> missing.md"])
+
+    def test_escaped_pipe_in_feature_index(self) -> None:
+        files = clean_docs()
+        files["GDD.md"] = GDD.replace("| Movement |", "| Walk \\| Run |")
+        self.write(files)
+        code, data = self.report("--strict")
+        self.assertEqual((code, data["errors"], data["warnings"]), (0, [], []))
+
+        files["GDD.md"] = files["GDD.md"].replace("| implemented |", "| designed |")
+        self.write(files)
+        _, data = self.report()
+        self.assertIn("'Walk | Run': GDD index says 'designed'", data["errors"][0]["message"])
+
     def test_gdd_alone_is_clean(self) -> None:
         # Mode A's default output: one GDD page, no ARCHITECTURE.md, no feature folders yet.
         gdd = GDD.replace("[Architecture](ARCHITECTURE.md) · ", "").replace("| implemented |", "| idea |")
