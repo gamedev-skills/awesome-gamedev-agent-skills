@@ -126,6 +126,22 @@ class TdCurveCheckTests(unittest.TestCase):
             path.write_text(json.dumps(spec), encoding="utf-8")
             return run(TD, path, *args)
 
+    def test_fractional_counts_are_input_errors(self):
+        explicit = td_spec(1)
+        del explicit["wave_gen"]
+        explicit["waves"] = [{"hp": 20, "count": 1.9, "speed": 1, "spacing": 1}]
+        for field, spec in (
+            ("count", explicit),
+            ("count", td_spec(1)),
+            ("waves", td_spec(1)),
+        ):
+            with self.subTest(field=field, explicit="waves" in spec):
+                if "wave_gen" in spec:
+                    spec["wave_gen"][field] = 1.9
+                result = self.check(spec, "--json")
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn(f"'{field}' must be a whole number", result.stderr)
+
     def test_matched_curves_pass(self):
         result = self.check(td_spec(1.15), "--json", "--strict")
         self.assertEqual(result.returncode, 0, result.stdout)
