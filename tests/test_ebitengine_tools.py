@@ -108,6 +108,23 @@ func newSound() { audio.NewContext(48000) }
         self.assertIn("WARNING sound_linux.go:3:", result.stdout)
         self.assertIn("WARNING sound_windows.go:3:", result.stdout)
 
+    def test_checker_counts_context_sites_per_program(self):
+        source = '''package %s
+import "github.com/hajimehoshi/ebiten/v2/audio"
+func NewSound() { audio.NewContext(48000) }
+'''
+        for name in ("game", "editor"):
+            (self.root / "cmd" / name).mkdir(parents=True)
+            (self.root / "cmd" / name / "main.go").write_text(source % "main")
+        result = self.run_tool("check_ebitengine.py", self.root, "--strict")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        # Both programs can import a shared package, so its context can be a second one.
+        (self.root / "sound").mkdir()
+        (self.root / "sound" / "sound.go").write_text(source % "sound")
+        result = self.run_tool("check_ebitengine.py", self.root)
+        self.assertEqual(result.stdout.count("multiple audio.NewContext call sites"), 3, result.stdout)
+
     def test_checker_old_import_reports_source_file_and_import_line(self):
         found = self.scan('''package main
 import (

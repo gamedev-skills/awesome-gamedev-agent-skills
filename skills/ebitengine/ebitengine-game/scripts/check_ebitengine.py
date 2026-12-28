@@ -167,6 +167,20 @@ def method_bodies(code, name):
         yield code.count("\n", 0, brace) + 1, code[brace:j]
 
 
+def shared_contexts(contexts):
+    """Drop the audio.NewContext sites that no other site can share a process with.
+
+    Every folder of `package main` is a program of its own, so sites in two of
+    them never meet. A site in any other package may end up in each program.
+    """
+    def meet(a, b):
+        same_folder = Path(a[0]).parent == Path(b[0]).parent
+        return same_folder or not (a[2] and b[2])
+
+    return [a for i, a in enumerate(contexts)
+            if any(meet(a, b) for j, b in enumerate(contexts) if i != j)]
+
+
 def scan_file(path, raw_imports):
     with open(path, encoding="utf-8", errors="replace") as f:
         src = f.read()
@@ -219,8 +233,9 @@ def scan_file(path, raw_imports):
             for pat, msg in IN_LOOP:
                 for m in re.finditer(pat, body):
                     add("warn", line0 + body.count("\n", 0, m.start()), "in " + name + ": " + msg)
+    is_main = bool(re.search(r"(?m)^\s*package\s+main\b", code))
     for m in re.finditer(r"\baudio\.NewContext\(", code):
-        raw_imports.append((path, code.count("\n", 0, m.start()) + 1))
+        raw_imports.append((path, code.count("\n", 0, m.start()) + 1, is_main))
     return found
 
 
@@ -291,10 +306,9 @@ def main(argv=None):
     if not has_engine:
         print("error: no Ebitengine v2 dependency or Go import found", file=sys.stderr)
         return 2
-    if len(contexts) > 1:
-        for p, line in contexts:
-            findings.append(("warn", p, line, "multiple audio.NewContext call sites; only one context may exist per process. "
-                             "Check whether these sites can execute together (build tags and alternative entry points may exclude them)"))
+    for p, line, _ in shared_contexts(contexts):
+        findings.append(("warn", p, line, "multiple audio.NewContext call sites; only one context may exist per process. "
+                         "Check whether these sites can execute together (build tags and alternative entry points may exclude them)"))
 
     warnings, notes = [], []
     for severity, path, line, message in sorted(findings, key=lambda f: (str(f[1]), f[2], f[3])):
