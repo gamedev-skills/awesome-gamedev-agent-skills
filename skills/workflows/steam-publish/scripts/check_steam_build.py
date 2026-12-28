@@ -16,6 +16,7 @@ Errors (the upload would be wrong or fail):
   depot-script-missing      a depot script path does not exist
   contentroot-missing       a ContentRoot folder does not exist
   filemapping-no-localpath  a FileMapping block has no LocalPath
+  filemapping-not-block     a FileMapping value is not a { ... } block
   localpath-is-folder       LocalPath names a folder; it needs a wildcard
   localpath-no-match        a FileMapping LocalPath matches no files
   depot-empty               a depot would upload zero files
@@ -25,7 +26,8 @@ Warnings (worth a look, the upload may still be what you meant):
   desc-missing, setlive-immediate, setlive-default, local-content-server,
   buildoutput-in-contentroot, contentroot-not-set, contentroot-ambiguous,
   depotid-mismatch, depot-script-root, installscript-not-mapped, case-mismatch,
-  flag-not-numeric, duplicate-key, unknown-key, include-not-followed
+  depotpath-collision, fileproperties-not-block, flag-not-numeric,
+  duplicate-key, unknown-key, include-not-followed
 
 Path rules follow the Steamworks "Uploading to Steam" page
 (partner.steamgames.com/doc/sdk/uploading) and the ContentBuilder sample
@@ -44,8 +46,9 @@ scripts shipped in the Steamworks SDK:
   * Quoted strings end at the next double quote. Backslashes are literal, so
     "..\\content\\" is a Windows path, not an escaped quote. Keys are not case
     sensitive. Backslash paths are read as forward slashes on every OS.
-    Platform tags such as [$WIN32] or [$LINUX] are evaluated for this machine
-    the way Valve's KeyValues does, and keys whose tag is false are dropped.
+    Platform tags such as [$WIN32], [$LINUX&&$WIN32], or [!($X360||$OSX)] are
+    evaluated for this machine the way Valve's KeyValues does (including tags
+    after closing braces), and entries whose tag is false are dropped.
 
 Exit codes: 0 no errors, 1 errors (or warnings with --strict), 2 usage problem,
 file missing, or the file is not an AppBuild script.
@@ -211,14 +214,78 @@ PLATFORM_TAGS = (
 )
 
 
+PLATFORM_MAP = dict(PLATFORM_TAGS)
+_COND_TOKEN_RE = re.compile(r"\s*(\|\||&&|[!()]|\$[A-Za-z0-9_]+|\S)")
+MAX_COND_DEPTH = 64
+
+
+class _CondError(ValueError):
+    pass
+
+
 def condition_holds(cond: str) -> bool:
-    """Evaluate a [$PLATFORM] tag for this machine, like KeyValues: optional '!', unknown tags are false."""
-    text = cond.strip("[] \t").upper()
-    negate = text.startswith("!")
-    for tag, on in PLATFORM_TAGS:
-        if tag in text:
-            return on != negate
-    return False
+    """Evaluate a [$PLATFORM] expression for this machine like Valve's KeyValues.
+
+    Supports '!', '&&', '||', parentheses, and exact ASCII $TAG matching; unknown
+    tags, deep nesting, and malformed expressions evaluate to False.
+    """
+    inner = cond.strip()
+    if inner.startswith("[") and inner.endswith("]"):
+        inner = inner[1:-1]
+    tokens = _COND_TOKEN_RE.findall(inner)
+    if not tokens:
+        return False
+    pos = 0
+
+    def peek() -> str | None:
+        return tokens[pos] if pos < len(tokens) else None
+
+    def take() -> str:
+        nonlocal pos
+        tok = tokens[pos]
+        pos += 1
+        return tok
+
+    def parse_or(depth: int) -> bool:
+        value = parse_and(depth)
+        while peek() == "||":
+            take()
+            rhs = parse_and(depth)
+            value = value or rhs
+        return value
+
+    def parse_and(depth: int) -> bool:
+        value = parse_unary(depth)
+        while peek() == "&&":
+            take()
+            rhs = parse_unary(depth)
+            value = value and rhs
+        return value
+
+    def parse_unary(depth: int) -> bool:
+        if depth > MAX_COND_DEPTH:
+            raise _CondError("expression nested too deeply")
+        tok = peek()
+        if tok == "!":
+            take()
+            return not parse_unary(depth + 1)
+        if tok == "(":
+            take()
+            value = parse_or(depth + 1)
+            if peek() == ")":
+                take()
+                return value
+            raise _CondError("missing closing ')'")
+        if tok is not None and tok.startswith("$") and tok.isascii():
+            take()
+            return PLATFORM_MAP.get(tok.upper(), False)
+        raise _CondError("unexpected token")
+
+    try:
+        result = parse_or(0)
+        return result if pos == len(tokens) else False
+    except _CondError:
+        return False
 
 
 def _unquoted_end(text: str, i: int) -> int:
@@ -278,26 +345,29 @@ def parse_vdf(text: str) -> tuple[list[Node], list[Directive]]:
                     raise fail(f"{tok.text} needs a file name", tok.line)
                 directives.append(Directive(tok.text, target.text, tok.line))
                 continue
-            # A conditional may sit between key and value, or right after a string value.
-            # Keys whose conditional is false on this machine are dropped, as KeyValues does.
+            # Conditionals may sit between key and value, or right after a string value or block's '}'.
+            # Entries with any false conditional on this machine are dropped, as KeyValues does.
             accepted = True
             value_tok = next_token(skip_cond=False)
-            if value_tok is not None and value_tok.kind == "cond":
-                accepted = condition_holds(value_tok.text)
-                value_tok = next_token()
+            while value_tok is not None and value_tok.kind == "cond":
+                accepted = accepted and condition_holds(value_tok.text)
+                value_tok = next_token(skip_cond=False)
             if value_tok is None or value_tok.kind == "}":
                 raise fail(f'key "{tok.text}" has no value', tok.line)
+            directive_start = len(directives)
             if value_tok.kind == "{":
                 node = Node(tok.text, tok.line, children=block(value_tok.line))
             elif value_tok.kind == "str":
                 node = Node(tok.text, tok.line, value=value_tok.text)
-                if pos < len(tokens) and tokens[pos].kind == "cond":
-                    accepted = condition_holds(tokens[pos].text)
-                    pos += 1
             else:
                 raise fail(f'key "{tok.text}" has no value', tok.line)
+            while pos < len(tokens) and tokens[pos].kind == "cond":
+                accepted = accepted and condition_holds(tokens[pos].text)
+                pos += 1
             if accepted:
                 nodes.append(node)
+            else:
+                del directives[directive_start:]
 
     return block(None), directives
 
@@ -329,7 +399,7 @@ def has_wildcard(text: str) -> bool:
     return "*" in text or "?" in text
 
 
-def wildcard_regex(pattern: str, *, cross_folders: bool, fold: bool) -> re.Pattern[str]:
+def wildcard_regex(pattern: str, *, cross_folders: bool, fold: bool, full: bool = True) -> re.Pattern[str]:
     parts = []
     for ch in pattern:
         if ch == "*":
@@ -339,7 +409,7 @@ def wildcard_regex(pattern: str, *, cross_folders: bool, fold: bool) -> re.Patte
         else:
             parts.append(re.escape(ch))
     flags = re.DOTALL | (re.IGNORECASE if fold else 0)
-    return re.compile("".join(parts) + r"\Z", flags)
+    return re.compile("".join(parts) + (r"\Z" if full else ""), flags)
 
 
 def scandir(folder: Path) -> list[os.DirEntry[str]]:
@@ -445,7 +515,7 @@ def _expand_folders(start: Path, comps: list[str]) -> list[tuple[Path, bool]]:
                 continue
             loose = wildcard_regex(comp, cross_folders=False, fold=True)
             strict = wildcard_regex(comp, cross_folders=False, fold=False)
-            for entry in scandir(folder):
+            for entry in sorted(scandir(folder), key=lambda e: e.name):
                 if entry.is_dir() and loose.match(entry.name):
                     found.setdefault(entry.path, (Path(entry.path), exact and bool(strict.match(entry.name))))
         current = list(found.values())
@@ -462,6 +532,67 @@ def is_inside(child: Path, parent: Path) -> bool:
     child_s = os.path.normcase(str(child))
     parent_s = os.path.normcase(str(parent))
     return child_s == parent_s or child_s.startswith(parent_s.rstrip(os.sep) + os.sep)
+
+
+@dataclass(frozen=True)
+class ExclusionRule:
+    absolute: bool
+    pattern: str
+    regex: re.Pattern[str]
+
+
+def compile_exclusions(depot: Node) -> list[ExclusionRule]:
+    exclusions: list[ExclusionRule] = []
+    for node in depot.all("FileExclusion"):
+        if node.is_block or not (node.value or "").strip():
+            continue
+        pattern = slashes(node.value)
+        while pattern.startswith("./"):
+            pattern = pattern[2:]
+        absolute = Path(pattern).is_absolute()
+        regex = wildcard_regex(pattern, cross_folders=True, fold=FOLD_CASE_PLATFORM)
+        exclusions.append(ExclusionRule(absolute=absolute, pattern=pattern, regex=regex))
+    return exclusions
+
+
+def is_excluded_path(
+    content_root: Path, exclusions: list[ExclusionRule], path: Path, root_prefix: str | None = None
+) -> bool:
+    if root_prefix is None:
+        root_prefix = os.path.normcase(str(content_root)).rstrip(os.sep) + os.sep
+    text = str(path)
+    if os.path.normcase(text).startswith(root_prefix):
+        rel = text[len(root_prefix):].replace(os.sep, "/")
+    else:
+        rel = path.as_posix()
+    return any(rule.regex.match(path.as_posix() if rule.absolute else rel) for rule in exclusions)
+
+
+def _rule_covers_prefix(rule: ExclusionRule, prefix: str) -> bool:
+    """True when one FileExclusion rule matches prefix followed by any path."""
+    if not rule.pattern.endswith("*"):
+        return False
+    head = rule.pattern.rstrip("*")
+    if not head:
+        return True
+    return wildcard_regex(head, cross_folders=True, fold=FOLD_CASE_PLATFORM, full=False).match(prefix) is not None
+
+
+def exclusions_cover_dir(
+    content_root: Path, exclusions: list[ExclusionRule], target_dir: Path
+) -> bool:
+    """True when a single FileExclusion rule demonstrably covers all paths under target_dir."""
+    if not exclusions or os.path.normcase(str(target_dir)) == os.path.normcase(str(content_root)):
+        return False
+    root_prefix = os.path.normcase(str(content_root)).rstrip(os.sep) + os.sep
+    target_text = str(target_dir)
+    if not os.path.normcase(target_text).startswith(root_prefix):
+        return False
+    rel_prefix = target_text[len(root_prefix):].replace(os.sep, "/").rstrip("/") + "/"
+    abs_prefix = target_dir.as_posix().rstrip("/") + "/"
+    return any(
+        _rule_covers_prefix(rule, abs_prefix if rule.absolute else rel_prefix) for rule in exclusions
+    )
 
 
 # --------------------------------------------------------------------------
@@ -694,12 +825,18 @@ class Checker:
                                                              app_root_node, app_root_reported)
             if root_raw == "app" and content_root is None:
                 app_root_reported = True
-            summary = self.check_depot_files(depot_id, depot_block, depot_file, content_root)
+            exclusions = compile_exclusions(depot_block)
+            summary = self.check_depot_files(depot_id, depot_block, depot_file, content_root, exclusions)
             summary["script"] = script_shown
             summary["line"] = entry.line
             self.depots.append(summary)
 
-            if buildoutput is not None and content_root is not None and is_inside(buildoutput, content_root):
+            if (
+                buildoutput is not None
+                and content_root is not None
+                and is_inside(buildoutput, content_root)
+                and not exclusions_cover_dir(content_root, exclusions, buildoutput)
+            ):
                 buildoutput_hits.append(depot_id)
 
         if buildoutput_hits and buildoutput is not None and buildoutput_node is not None:
@@ -750,8 +887,14 @@ class Checker:
                        "Relative ContentRoot paths start at the folder of the script file; point it at the folder"
                        " that holds the built game.")
 
-    def check_depot_files(self, depot_id: str, depot: Node, depot_file: Path,
-                          content_root: Path | None) -> dict[str, object]:
+    def check_depot_files(
+        self,
+        depot_id: str,
+        depot: Node,
+        depot_file: Path,
+        content_root: Path | None,
+        exclusions: list[ExclusionRule],
+    ) -> dict[str, object]:
         summary: dict[str, object] = {
             "depot_id": depot_id,
             "content_root": content_root.as_posix() if content_root else None,
@@ -768,34 +911,16 @@ class Checker:
                        'Add a FileMapping: { "LocalPath" "*" "DepotPath" "." "Recursive" "1" }.')
             return summary
 
-        exclusions = []
-        for node in depot.all("FileExclusion"):
-            if node.is_block or not (node.value or "").strip():
-                continue
-            pattern = slashes(node.value)
-            while pattern.startswith("./"):
-                pattern = pattern[2:]
-            absolute = Path(pattern).is_absolute()
-            exclusions.append((absolute, wildcard_regex(pattern, cross_folders=True, fold=FOLD_CASE_PLATFORM)))
-
+        uploads: dict[str, tuple[Path, int]] = {}
         root_prefix = os.path.normcase(str(content_root)).rstrip(os.sep) + os.sep
-
-        def excluded(path: Path) -> bool:
-            text = str(path)
-            if os.path.normcase(text).startswith(root_prefix):
-                rel = text[len(root_prefix):].replace(os.sep, "/")
-            else:
-                rel = path.as_posix()
-            for absolute, regex in exclusions:
-                if regex.match(path.as_posix() if absolute else rel):
-                    return True
-            return False
-
-        uploads: dict[str, Path] = {}
         excluded_count = 0
         all_mapping_matched = True
         for mapping in mappings:
             if not mapping.is_block:
+                all_mapping_matched = False
+                self.error("filemapping-not-block", depot_file, mapping.line,
+                           f'FileMapping in depot {depot_id} must be a {{ ... }} block, not a plain value',
+                           'Wrap it as "FileMapping" { "LocalPath" "*" "DepotPath" "." "Recursive" "1" }.')
                 continue
             self.check_keys(mapping, depot_file, MAPPING_KEYS, "FileMapping")
             local = mapping.text("LocalPath")
@@ -833,15 +958,28 @@ class Checker:
                           "Match the letter case of the real folder and file names.")
             kept = 0
             for match in result.matches:
-                if excluded(match.path):
+                if is_excluded_path(content_root, exclusions, match.path, root_prefix):
                     excluded_count += 1
                     continue
                 kept += 1
-                uploads[join_depot_path(depot_path, match.rel)] = match.path
+                dest = join_depot_path(depot_path, match.rel)
+                dest_key = dest.casefold() if FOLD_CASE_PLATFORM else dest
+                previous = uploads.get(dest_key)
+                if previous is not None and os.path.normcase(str(previous[0])) != os.path.normcase(str(match.path)):
+                    which = "a later match" if previous[1] == mapping.line else "the later FileMapping"
+                    self.warn(
+                        "depotpath-collision",
+                        depot_file,
+                        mapping.line,
+                        f'depot path "{dest}" is mapped from both {self.show(previous[0])} and {self.show(match.path)}; '
+                        f"{which} overwrites the earlier file",
+                        "Give each distinct file its own DepotPath, or narrow LocalPath/FileExclusion so only one matches.",
+                    )
+                uploads[dest_key] = (match.path, mapping.line)
             info["files"] = kept
 
         sizes = 0
-        for path in uploads.values():
+        for path, _line in uploads.values():
             try:
                 sizes += path.stat().st_size
             except OSError:
@@ -861,15 +999,19 @@ class Checker:
                            f'InstallScript "{raw}" not found' + (f" (looked for {path.as_posix()})" if path else ""),
                            "InstallScript is relative to the depot's content root; fix the path or remove the line.")
             else:
-                uploaded = {os.path.normcase(str(p)) for p in uploads.values()}
+                uploaded = {os.path.normcase(str(p)) for p, _line in uploads.values()}
                 if os.path.normcase(str(path)) not in uploaded:
                     self.warn("installscript-not-mapped", depot_file, install.line,
                               f'InstallScript "{raw}" exists but is not in this depot\'s upload (not mapped, or excluded)',
                               "Add a FileMapping for it and make sure no FileExclusion (such as *.vdf) drops it.")
 
         for prop in depot.all("FileProperties"):
-            if prop.is_block:
-                self.check_keys(prop, depot_file, PROPERTY_KEYS, "FileProperties")
+            if not prop.is_block:
+                self.warn("fileproperties-not-block", depot_file, prop.line,
+                          f'FileProperties in depot {depot_id} must be a {{ ... }} block, not a plain value',
+                          'Wrap it as "FileProperties" { "LocalPath" "..." "Attributes" "..." }.')
+                continue
+            self.check_keys(prop, depot_file, PROPERTY_KEYS, "FileProperties")
         return summary
 
 
