@@ -397,19 +397,30 @@ class SteamBuildCheckerTests(unittest.TestCase):
         self.assertEqual(payload["warnings"], [])
 
     def test_buildoutput_excluded_by_fileexclusion_is_quiet(self) -> None:
-        body = (
-            ALL_FILES
-            + '      "FileExclusion" "output\\*"\n'
-        )
-        text = inline_app(body).replace('"..\\output\\"', '"..\\content\\output\\"')
-        code, payload = self.run_json(self.write_script("app.vdf", text))
-        self.assertEqual(code, 0, payload)
-        self.assertEqual(payload["warnings"], [])
-
-    def test_buildoutput_partial_exclusion_still_warns(self) -> None:
-        for pattern in ("output\\*.log", "output\\__*", "output\\*_*", "*steam*"):
+        abs_output = (self.root / "content" / "output").as_posix() + "/*"
+        for pattern in ("output\\*", "output*", "*output\\*", abs_output):
             with self.subTest(pattern=pattern):
                 body = ALL_FILES + f'      "FileExclusion" "{pattern}"\n'
+                text = inline_app(body).replace('"..\\output\\"', '"..\\content\\output\\"')
+                code, payload = self.run_json(self.write_script("app.vdf", text))
+                self.assertEqual(code, 0, payload)
+                self.assertEqual(payload["warnings"], [])
+
+    def test_buildoutput_partial_exclusion_still_warns(self) -> None:
+        cases = [
+            ("output\\*.log",),
+            ("output\\__*",),
+            ("output\\*_*",),
+            ("*steam*",),
+            ("output\\*\\*",),
+            ("output\\a", "output\\0", "output\\x\\y"),
+            ("output\\a*", "output\\0*", "output\\x\\*"),
+            ("output\\",),
+        ]
+        for patterns in cases:
+            with self.subTest(patterns=patterns):
+                excl = "".join(f'      "FileExclusion" "{p}"\n' for p in patterns)
+                body = ALL_FILES + excl
                 text = inline_app(body).replace('"..\\output\\"', '"..\\content\\output\\"')
                 code, payload = self.run_json(self.write_script("app.vdf", text))
                 self.assertEqual(code, 0, payload)

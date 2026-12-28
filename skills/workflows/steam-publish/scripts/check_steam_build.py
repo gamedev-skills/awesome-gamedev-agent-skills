@@ -399,7 +399,7 @@ def has_wildcard(text: str) -> bool:
     return "*" in text or "?" in text
 
 
-def wildcard_regex(pattern: str, *, cross_folders: bool, fold: bool) -> re.Pattern[str]:
+def wildcard_regex(pattern: str, *, cross_folders: bool, fold: bool, full: bool = True) -> re.Pattern[str]:
     parts = []
     for ch in pattern:
         if ch == "*":
@@ -409,7 +409,7 @@ def wildcard_regex(pattern: str, *, cross_folders: bool, fold: bool) -> re.Patte
         else:
             parts.append(re.escape(ch))
     flags = re.DOTALL | (re.IGNORECASE if fold else 0)
-    return re.compile("".join(parts) + r"\Z", flags)
+    return re.compile("".join(parts) + (r"\Z" if full else ""), flags)
 
 
 def scandir(folder: Path) -> list[os.DirEntry[str]]:
@@ -534,7 +534,11 @@ def is_inside(child: Path, parent: Path) -> bool:
     return child_s == parent_s or child_s.startswith(parent_s.rstrip(os.sep) + os.sep)
 
 
-ExclusionRule = tuple[bool, re.Pattern[str]]
+@dataclass(frozen=True)
+class ExclusionRule:
+    absolute: bool
+    pattern: str
+    regex: re.Pattern[str]
 
 
 def compile_exclusions(depot: Node) -> list[ExclusionRule]:
@@ -546,7 +550,8 @@ def compile_exclusions(depot: Node) -> list[ExclusionRule]:
         while pattern.startswith("./"):
             pattern = pattern[2:]
         absolute = Path(pattern).is_absolute()
-        exclusions.append((absolute, wildcard_regex(pattern, cross_folders=True, fold=FOLD_CASE_PLATFORM)))
+        regex = wildcard_regex(pattern, cross_folders=True, fold=FOLD_CASE_PLATFORM)
+        exclusions.append(ExclusionRule(absolute=absolute, pattern=pattern, regex=regex))
     return exclusions
 
 
@@ -560,19 +565,34 @@ def is_excluded_path(
         rel = text[len(root_prefix):].replace(os.sep, "/")
     else:
         rel = path.as_posix()
-    return any(regex.match(path.as_posix() if absolute else rel) for absolute, regex in exclusions)
+    return any(rule.regex.match(path.as_posix() if rule.absolute else rel) for rule in exclusions)
+
+
+def _rule_covers_prefix(rule: ExclusionRule, prefix: str) -> bool:
+    """True when one FileExclusion rule matches prefix followed by any path."""
+    if not rule.pattern.endswith("*"):
+        return False
+    head = rule.pattern.rstrip("*")
+    if not head:
+        return True
+    return wildcard_regex(head, cross_folders=True, fold=FOLD_CASE_PLATFORM, full=False).match(prefix) is not None
 
 
 def exclusions_cover_dir(
     content_root: Path, exclusions: list[ExclusionRule], target_dir: Path
 ) -> bool:
-    """True when FileExclusion patterns drop arbitrary files in target_dir and its subfolders."""
+    """True when a single FileExclusion rule demonstrably covers all paths under target_dir."""
     if not exclusions or os.path.normcase(str(target_dir)) == os.path.normcase(str(content_root)):
         return False
-    # Minimal names without underscores or domain words avoid false suppression on rules like output/__*.
     root_prefix = os.path.normcase(str(content_root)).rstrip(os.sep) + os.sep
-    probes = (target_dir / "a", target_dir / "0", target_dir / "x" / "y")
-    return all(is_excluded_path(content_root, exclusions, probe, root_prefix) for probe in probes)
+    target_text = str(target_dir)
+    if not os.path.normcase(target_text).startswith(root_prefix):
+        return False
+    rel_prefix = target_text[len(root_prefix):].replace(os.sep, "/").rstrip("/") + "/"
+    abs_prefix = target_dir.as_posix().rstrip("/") + "/"
+    return any(
+        _rule_covers_prefix(rule, abs_prefix if rule.absolute else rel_prefix) for rule in exclusions
+    )
 
 
 # --------------------------------------------------------------------------
