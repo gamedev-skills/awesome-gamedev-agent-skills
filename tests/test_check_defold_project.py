@@ -360,6 +360,12 @@ class DefoldProjectCheckerTests(unittest.TestCase):
         _, payload = self.report()
         self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
 
+    def test_resource_property_paths_built_at_run_time_are_not_checked(self) -> None:
+        self.edit("main/bullet.script", "function update",
+                  'go.property("skin", resource.atlas("/gen/" .. name))\nfunction update')
+        _, payload = self.report()
+        self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
+
     def test_every_resource_property_function_is_checked(self) -> None:
         for kind in ("atlas", "buffer", "font", "material", "render_target", "texture", "tile_source"):
             with self.subTest(kind=kind):
@@ -386,6 +392,14 @@ class DefoldProjectCheckerTests(unittest.TestCase):
         self.edit("main/main.atlas", "/images/blob.png", "/art/raw/big.png")
         _, payload = self.report()
         self.assert_only(payload, "errors", "path-ignored")
+
+    def test_defignore_trailing_slash(self) -> None:
+        # Defold drops trailing slashes, so "/tools/" ignores the same files as "/tools".
+        self.write("tools/gen.go", 'package main\nimport "/not/defold.go"\n')
+        self.write("art/raw/gen.go", 'package main\nimport "/not/defold.go"\n')
+        self.write(".defignore", "/tools/\n/**/raw/\n/\n")
+        _, payload = self.report()
+        self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
 
     # -- library dependencies
 
@@ -433,6 +447,28 @@ class DefoldProjectCheckerTests(unittest.TestCase):
         self.edit("main/bullet.script", "function update", 'local other = require "other.api"\nfunction update')
         _, payload = self.report()
         self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
+
+    def test_library_file_ending_in_game_project_is_not_the_project_file(self) -> None:
+        url = "https://example.com/lib.zip"
+        self.add_dependency(url)
+        lib = self.root / ".internal" / "lib"
+        lib.mkdir(parents=True)
+        archive = lib / f"{hashlib.sha1(url.encode()).hexdigest()}-ImV0YWci.zip"
+        with zipfile.ZipFile(archive, "w") as zf:
+            zf.writestr("lib-main/a_game.project", "[library]\ninclude_dirs = wrong\n")
+            zf.writestr("lib-main/game.project", "[library]\ninclude_dirs = mylib\n")
+            zf.writestr("lib-main/mylib/api.lua", "return {}\n")
+        self.edit("main/player.script", '"modules.util"', '"mylib.api"')
+        _, payload = self.report()
+        self.assertEqual((payload["errors"], payload["warnings"]), ([], []))
+
+    def test_nested_include_dirs_are_reported(self) -> None:
+        # Bob matches include_dirs against the first folder of a path only.
+        self.write("game.project", (self.root / "game.project").read_text(encoding="utf-8")
+                   + "\n[library]\ninclude_dirs = main/images\n")
+        _, payload = self.report()
+        issue = self.assert_only(payload, "warnings", "setting-nested")
+        self.assertIn("main/images", issue["message"])
 
     # -- text encodings
 
