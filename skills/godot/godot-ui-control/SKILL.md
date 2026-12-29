@@ -59,7 +59,7 @@ such as restoring focus after closing settings, see `game-ui-ux`.
    - Run the layout test (Pattern 4) headless:
      `godot --headless --path . --script res://tests/test_ui_layout.gd` and read the exit
      code. It flags controls pushed off-screen and menus with nothing focused, at each size.
-   - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>` if you edited
+   - Run the `godot-nodes-scenes` skill's checker: `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project-dir>` if you edited
      `.tscn`/`.tres` files (themes, StyleBoxes, fonts).
    - For a picture, on a machine with a GPU (not `--headless`), capture frames and look
      at them. Movie Maker takes the frame size from Window Width/Height Override, not

@@ -59,8 +59,8 @@ setup → `godot-tilemap`; engine-neutral feel (timestep, mass, jitter, CCD stra
    and any `SCRIPT ERROR`/`ERROR:` lines. Compare contact count, normal and position at
    the failure tick and after the fix. With a display, `godot --path . --debug-collisions`
    shows geometry. Identify checks you could not run. If you edited
-   `.tscn` files by hand, also run the `godot-nodes-scenes` skill's
-   `scripts/check_godot_project.py <project-dir>`.
+   `.tscn` files by hand, also run the `godot-nodes-scenes` skill's checker:
+   `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project-dir>`.
 
 ## Patterns
 

@@ -40,7 +40,7 @@ design practice → `level-design`; 3D grids → `godot-3d-essentials` (GridMap)
    `navigation_enabled` = `true` on each `TileMapLayer`); turn them off on decorative layers
    that should not collide or carry navigation.
 6. **Check before you finish.**
-   - Run the `godot-nodes-scenes` skill's `scripts/check_godot_project.py <project-dir>`
+   - Run the `godot-nodes-scenes` skill's checker: `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project-dir>`
      to catch a TileSet `.tres` whose texture or script path is broken.
    - Prove the tiles behave with a headless test (Pattern 4): on a fresh checkout run
      `godot --headless --path . --import` first so the tile texture is imported, then
