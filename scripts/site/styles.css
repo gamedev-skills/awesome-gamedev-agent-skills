@@ -284,6 +284,14 @@ a.hud-chip:hover{border-color:rgba(255,195,92,.55);transform:translateY(-1px)}
 html:not(.has-world) .cta{min-height:0;padding-bottom:var(--gap-section)}
 html:not(.has-world) .scroll-cue{color:#2a1430}
 
+/* a tip between the campfire and the footer */
+.tip{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px;padding:56px var(--gut);text-align:center;color:var(--text-2);border-top:1px solid rgba(255,214,170,.08);background:rgba(14,8,20,.92)}
+.tip b{color:var(--text)}
+.tip img{width:min(100%,560px);height:auto;margin:0 auto}
+.tip-note{font-size:.85rem;color:var(--text-3)}
+.tip-note a{color:var(--text-2);transition:color .2s}
+.tip-note a:hover{color:var(--amber-2)}
+
 /* ---------- footer ---------- */
 .footer{border-top:1px solid rgba(255,214,170,.08);padding:36px 0 40px;background:rgba(14,8,20,.92)}
 .footer-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}

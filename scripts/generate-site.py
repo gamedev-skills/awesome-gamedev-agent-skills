@@ -33,10 +33,12 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_SRC = Path(__file__).resolve().parent / "site"
+SPEAKOFLOW_BANNER = SITE_SRC.parents[1] / "docs" / "assets" / "speakoflow.png"  # shared with the README
 DEFAULT_OUT = REPO_ROOT / "_site"
 DEFAULT_BASE_URL = "https://gamedev-skills.github.io/awesome-gamedev-agent-skills"
 REPO_SLUG = "gamedev-skills/awesome-gamedev-agent-skills"
 REPO_URL = f"https://github.com/{REPO_SLUG}"
+SPEAKOFLOW_URL = "https://github.com/AbhishekBarali/SpeakoFlow"
 # Independent install counts for the repo (the hero's installs figure links here as proof).
 SKILLS_SH_URL = f"https://www.skills.sh/{REPO_SLUG}"
 GITHUB_BLOB = f"{REPO_URL}/blob/main"
@@ -1113,6 +1115,12 @@ def build_index(out: Path, skills: list[Skill], base_url: str) -> None:
 <a class="btn-ghost" href="{REPO_URL}">{icon("star")}<span>Star on GitHub</span></a>
 </div>
 </section>
+
+<section class="tip" aria-label="Tip">
+<p><b>Tip:</b> hold a key, say what you want, and your words appear in the prompt.</p>
+<a href="{SPEAKOFLOW_URL}"><img src="assets/speakoflow.png" width="1280" height="400" loading="lazy" alt="SpeakoFlow. Talk to your agent instead of typing. Free and open source."></a>
+<p class="tip-note"><a href="{SPEAKOFLOW_URL}">SpeakoFlow</a> is a free, open-source voice app, made by this library's author.</p>
+</section>
 """
     ld = [
         {
@@ -1699,6 +1707,7 @@ def copy_assets(out: Path) -> None:
     og = SITE_SRC / "og.jpg"  # docs/assets/awesome-gamedev.jpg, fitted to 1200x630 on the cover's background for link previews
     if og.is_file():
         shutil.copyfile(og, assets / "og.jpg")
+    shutil.copyfile(SPEAKOFLOW_BANNER, assets / "speakoflow.png")
 
 
 def build_sitemap(out: Path, urls: list[str], base_url: str) -> None:
