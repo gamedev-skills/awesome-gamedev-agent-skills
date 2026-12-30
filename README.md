@@ -73,8 +73,9 @@ Open-source game development skills for AI coding agents. Created and maintained
 
 ## Sponsors
 
-<!-- Featured sponsor first: one full-width banner (2:1 PNG, shown at width 820), not side by side
-     with anything. Below it, centred: a small open slot (sponsor-slot.svg, shown at width 420)
+<!-- Featured sponsors first: two full-width banners (2:1 PNGs, shown at width 820), stacked with
+     Mable on top and SpriteFusion under it, each in its own centred block and not side by side
+     with anything. Below them, centred: a small open slot (sponsor-slot.svg, shown at width 420)
      linking to the sponsor email. When standard sponsors sign, they go in a two-per-row table of
      960x480 PNGs shown at width 380. All banners live in docs/assets/sponsors/. -->
 <p align="center">
@@ -84,6 +85,15 @@ Open-source game development skills for AI coding agents. Created and maintained
   </a>
   <br>
   <sub>Sponsored · <a href="https://mable.gg/mcp?utm_source=agds&amp;utm_medium=sponsorship&amp;utm_campaign=agds_readme_2612&amp;utm_content=banner_h&amp;ref=agds-sponsor">Mable</a></sub>
+</p>
+
+<p align="center">
+  <a href="https://www.spritefusion.com/pixel-art-generator?utm_source=github&amp;utm_medium=display&amp;utm_campaign=awesome-gamedev-skills#agent">
+    <img src="docs/assets/sponsors/spritefusion.png" width="820"
+         alt="Sprite Fusion. Generate polished pixel art in minutes. Create pixel art with Claude Code and Codex.">
+  </a>
+  <br>
+  <sub>Sponsored · <a href="https://www.spritefusion.com/pixel-art-generator?utm_source=github&amp;utm_medium=display&amp;utm_campaign=awesome-gamedev-skills#agent">SpriteFusion</a></sub>
 </p>
 
 <p align="center">
