@@ -145,6 +145,18 @@ engine’s movement tools to adjust the landing without changing the way up.
 
 [Installation guide](docs/INSTALLATION.md) · [Supported agents](docs/COMPATIBILITY.md)
 
+**Tip:** talk to your agent instead of typing. Hold a key, say what you want, and your words
+appear in the prompt.
+
+<p align="center">
+  <a href="https://github.com/AbhishekBarali/SpeakoFlow">
+    <img src="docs/assets/speakoflow.png" width="640"
+         alt="SpeakoFlow. Talk to your agent instead of typing. Free and open source.">
+  </a>
+  <br>
+  <sub><a href="https://github.com/AbhishekBarali/SpeakoFlow">SpeakoFlow</a> is a free, open-source voice app for Windows, macOS and Linux, made by this repo's author.</sub>
+</p>
+
 ## Game Loop
 
 > Make me a downhill racer in a seaside town. I play on PC with a controller.

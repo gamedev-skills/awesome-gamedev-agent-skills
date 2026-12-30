@@ -13,6 +13,7 @@ on:
       - 'scripts/check-site.py'
       - 'scripts/site/**'
       - 'docs/VERSION-SUPPORT.md'
+      - 'docs/assets/speakoflow.png'
       - '.claude-plugin/marketplace.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
