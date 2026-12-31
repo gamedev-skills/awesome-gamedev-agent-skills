@@ -76,6 +76,14 @@ class BuildReportTests(unittest.TestCase):
         self.assertIn("Assets/Models/plant.glb", result.stdout)
         self.assertNotIn("shelf.glb", result.stdout)
 
+    def test_invalid_budget_is_a_usage_error(self) -> None:
+        for budget in ("nan", "inf", "1e308"):
+            with self.subTest(budget=budget):
+                result = self.run_script(str(self.log), "--budget-mb", budget)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--budget-mb", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
     def test_budget(self) -> None:
         over = self.run_script(str(self.log), "--budget-mb", "200")
         self.assertEqual(over.returncode, 1)

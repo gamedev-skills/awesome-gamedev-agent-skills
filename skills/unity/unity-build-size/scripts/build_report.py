@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from dataclasses import dataclass, field
@@ -155,8 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.top < 0:
         parser.error("--top must be 0 or more")
-    if args.budget_mb is not None and args.budget_mb <= 0:
-        parser.error("--budget-mb must be above 0")
+    budget_bytes = None if args.budget_mb is None else args.budget_mb * 1024**2
+    if budget_bytes is not None and (not math.isfinite(budget_bytes) or budget_bytes <= 0):
+        parser.error("--budget-mb must be finite and above 0")
 
     path = Path(args.log).expanduser()
     try:
@@ -175,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     top = report.assets if args.top == 0 else report.assets[: args.top]
-    budget = None if args.budget_mb is None else round(args.budget_mb * 1024**2)
+    budget = None if budget_bytes is None else round(budget_bytes)
     unchecked = budget is not None and report.complete_bytes is None
     over = budget is not None and not unchecked and report.complete_bytes > budget
 
