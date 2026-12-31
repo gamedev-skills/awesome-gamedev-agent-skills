@@ -59,6 +59,7 @@ CODE_DOCS = ("implementation.md", "testing.md")
 SKIP_DIRS = {"node_modules", "addons", "vendor", "Library", "Packages"}
 
 LINK_RE = re.compile(r"\[(?:[^\]\\]|\\.)*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
+IMAGE_RE = re.compile("!" + LINK_RE.pattern)
 SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 STATUS_RE = re.compile(r"\*\*Status:\*\*\s*([^·|\n]+)")
 CRIT_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[([ xX])\]\s+(.*)$")
@@ -115,6 +116,20 @@ def outside_fences(lines: list[str]) -> list[bool]:
 
 def strip_inline_code(line: str) -> str:
     return re.sub(r"(`+)(?:(?!\1).)+?\1", "", line)
+
+
+def table_cells(line: str) -> list[str]:
+    """Keep escaped pipes inside a cell, including those in code spans."""
+    cells = re.split(r"(?<!\\)\|", line.strip().removeprefix("|"))
+    if cells and cells[-1] == "":
+        cells.pop()
+    return [cell.strip().replace(r"\|", "|") for cell in cells]
+
+
+def link_targets(line: str) -> list[str]:
+    # Replace each image with plain label text so a surrounding link is still visible.
+    images = IMAGE_RE.findall(line)
+    return images + LINK_RE.findall(IMAGE_RE.sub("image", line))
 
 
 def heading_text(heading: str) -> str:
@@ -352,8 +367,7 @@ class Checker:
             for lineno, line in enumerate(lines, 1):
                 if not plain[lineno - 1]:
                     continue
-                for m in LINK_RE.finditer(strip_inline_code(line)):
-                    target = m.group(1)
+                for target in link_targets(strip_inline_code(line)):
                     if target.startswith("<"):
                         target = target[1:-1].strip()
                     if not target or SCHEME_RE.match(target):  # http:, mailto:, ...
@@ -400,7 +414,9 @@ class Checker:
             self.error("design-missing", fdir, None, f"features/{slug}/ has no design.md",
                        "Create design.md from references/feature-templates.md; it holds the feature's status.")
         elif design_text is not None:
-            m = STATUS_RE.search(design_text)
+            lines = design_text.split("\n")
+            visible = (line for line, plain in zip(lines, outside_fences(lines)) if plain)
+            m = STATUS_RE.search("\n".join(visible))
             if m:
                 status = norm_status(m.group(1))
             else:
@@ -447,7 +463,7 @@ class Checker:
         for i, line in enumerate(lines):
             if not plain[i] or not line.strip().startswith("|"):
                 continue
-            cells = [c.strip().lower() for c in line.strip().strip("|").split("|")]
+            cells = [c.lower() for c in table_cells(line)]
             if not ("feature" in cells and "status" in cells and i + 1 < len(lines)
                     and re.match(r"^\s*\|?\s*:?-", lines[i + 1])):
                 continue
@@ -458,7 +474,7 @@ class Checker:
                 row = lines[j].strip()
                 if not row.startswith("|"):
                     break
-                rc = [c.strip() for c in row.strip("|").split("|")]
+                rc = table_cells(row)
                 if len(rc) <= max(fi, si):
                     continue
                 where = rc[di] if di is not None and di < len(rc) else row
@@ -506,7 +522,7 @@ class Checker:
 
     def check_old(self, md_files: list[Path]) -> None:
         # Originals parked in archive/ must not count as "found", or a lost line would hide there.
-        current = [p for p in md_files if p.relative_to(self.root).parts[0] != "archive"]
+        current = [p for p in md_files if "archive" not in p.relative_to(self.root).parts[:-1]]
         new_lines = [normalize_for_compare(line) for p in current for line in (self._text.get(p) or "").split("\n")]
         new_blob = " ".join(new_lines)
         new_numbers = set(NUMBER_RE.findall(new_blob))
@@ -520,16 +536,16 @@ class Checker:
                 if re.match(r"^\s*(#|```|~~~|\|?\s*:?-{3})", line):
                     continue
                 # table rows are compared cell by cell; prose line by line
-                chunks = line.strip().strip("|").split("|") if line.strip().startswith("|") else [line]
+                chunks = table_cells(line) if line.strip().startswith("|") else [line]
                 for chunk in chunks:
                     n = normalize_for_compare(chunk)
+                    missing_nums.update(x for x in NUMBER_RE.findall(n) if x not in new_numbers)
                     if len(n) < 20:
                         continue
                     if n not in new_blob:
                         missing_lines += 1
                         self.warn("old-line-missing", old, lineno, f"not found verbatim in the new docs: {chunk.strip()[:110]}",
                                   "Check it was moved (reworded is fine) and put it back if it was lost.")
-                    missing_nums.update(x for x in NUMBER_RE.findall(n) if x not in new_numbers)
             if missing_nums:
                 nums = ", ".join(sorted(missing_nums, key=number_key))
                 self.warn("old-number-missing", old, None, f"numbers that appear nowhere in the new docs: {nums}",
