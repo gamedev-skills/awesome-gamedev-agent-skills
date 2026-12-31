@@ -56,7 +56,7 @@ claude plugin install gamedev --marketplace gamedev-skills/awesome-gamedev-agent
 ```
 
 [Quick start](#quick-start) · [How Game Loop works](#game-loop) ·
-[Browse the skills](https://gamedev-skills.github.io/awesome-gamedev-agent-skills/) ·
+[Browse the skills](https://gamedevskills.org/) ·
 [Start without a terminal](docs/INSTALLATION.md#new-project-no-terminal)
 
 Open-source game development skills for AI coding agents. Created and maintained by

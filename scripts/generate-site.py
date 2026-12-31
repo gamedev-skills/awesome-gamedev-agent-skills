@@ -35,7 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_SRC = Path(__file__).resolve().parent / "site"
 SPEAKOFLOW_BANNER = SITE_SRC.parents[1] / "docs" / "assets" / "speakoflow.png"  # shared with the README
 DEFAULT_OUT = REPO_ROOT / "_site"
-DEFAULT_BASE_URL = "https://gamedev-skills.github.io/awesome-gamedev-agent-skills"
+DEFAULT_BASE_URL = "https://gamedevskills.org"
 REPO_SLUG = "gamedev-skills/awesome-gamedev-agent-skills"
 REPO_URL = f"https://github.com/{REPO_SLUG}"
 SPEAKOFLOW_URL = "https://github.com/AbhishekBarali/SpeakoFlow"
@@ -192,8 +192,8 @@ ROUTER_FILES: dict[str, tuple[str, str]] = {
 # Social proof shown in the hero. Update from GitHub (stars) and skills.sh (installs);
 # the page refreshes both live when it can (GitHub API, skills.sh badge). skills.sh counts
 # each skill separately, so one full install adds 83: label it "skill installs".
-SOCIAL_STARS = 15535
-SOCIAL_INSTALLS = "1.8M"  # skills.sh, 2026-12-16
+SOCIAL_STARS = 19656
+SOCIAL_INSTALLS = "2.9M"  # skills.sh, 2026-12-31
 SKILLS_SH_BADGE = f"https://www.skills.sh/b/{REPO_SLUG}"
 
 # Pixel-art layers for the home page landscape (scripts/site/art/), drawn by world.js:
