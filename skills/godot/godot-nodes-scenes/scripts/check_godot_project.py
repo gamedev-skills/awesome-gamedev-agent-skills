@@ -66,10 +66,18 @@ TOOL = "check_godot_project"
 SCHEMA = 1
 
 TEXT_RESOURCE_EXTS = {".tscn", ".tres"}
-SCRIPT_CALL_RE = re.compile(
-    r"""\b(preload|load|load_threaded_request|change_scene_to_file)\s*\(\s*(["'])((?:res|uid)://[^"'\n]*)\2\s*\)"""
+# GDScript comments and strings. Raw strings (r"...") end at the same quote as plain ones.
+GD_TOKEN_RE = re.compile(
+    r"""
+    (?P<comment>\#[^\n]*)
+    |(?P<fence>\"{3}|'{3})(?:[^\\]|\\.)*?(?:(?P=fence)|\Z)
+    |(?P<quote>["'])(?P<plain>(?:(?!(?P=quote))[^\\]|\\.)*)(?P=quote)
+    """,
+    re.S | re.X,
 )
-EXTENDS_RE = re.compile(r"""^\s*extends\s+(["'])((?:res|uid)://[^"'\n]*)\1""")
+GD_CALL_RE = re.compile(r"\b(preload|load|load_threaded_request|change_scene_to_file)\s*\(\s*\Z")
+GD_EXTENDS_RE = re.compile(r"\bextends\s+\Z")
+GD_GUARD_RE = re.compile(r"\b(?:exists|file_exists)\s*\(\s*\Z")
 # C# comments and literals. Alternatives are tried in order at each position, so the "//" in a
 # "res://" string is not a comment and a quote in a comment opens no string. Interpolated ($) and
 # raw (""") strings are matched only so that they are skipped.
@@ -354,25 +362,6 @@ def read_binary_uid(path: Path) -> str | None:
     if not flags & 2 or uid >= 1 << 63:  # 2 = FORMAT_FLAG_UIDS; larger values mean "no uid"
         return None
     return uid_to_text(uid)
-
-
-def strip_comment(code_line: str) -> str:
-    """Drop a GDScript ``#`` comment that is not inside a string."""
-    quote = None
-    i = 0
-    while i < len(code_line):
-        ch = code_line[i]
-        if quote:
-            if ch == "\\":
-                i += 1
-            elif ch == quote:
-                quote = None
-        elif ch in "\"'":
-            quote = ch
-        elif ch == "#":
-            return code_line[:i]
-        i += 1
-    return code_line
 
 
 # ------------------------------------------------------------------- project
@@ -1173,17 +1162,30 @@ class Project:
         if rel in self.unreadable:
             self.add_unreadable(rel)
             return
-        for lineno, line in enumerate(text.split("\n"), start=1):
-            if "://" not in line:
+        if "://" not in text:
+            return
+        # Blank out comments but keep every offset, so a comment can sit between "(" and the path.
+        code = GD_TOKEN_RE.sub(lambda m: " " * len(m[0]) if m["comment"] else m[0], text)
+        found: list[tuple[int, str, str]] = []
+        guarded: set[str] = set()  # paths this script tests with exists() before it loads them
+        for m in GD_TOKEN_RE.finditer(code):
+            raw = m["plain"] or ""
+            if not raw.startswith(("res://", "uid://")) or "\n" in raw:
                 continue
-            code = strip_comment(line)
-            m = EXTENDS_RE.match(code)
-            if m:
-                self._check_plain_path(rel, lineno, m.group(2), base_dir, "warning", "script-path-missing",
-                                       "extends")
-            for m in SCRIPT_CALL_RE.finditer(code):
-                self._check_plain_path(rel, lineno, m.group(3), base_dir, "warning", "script-path-missing",
-                                       f"{m.group(1)}()")
+            before = code[max(0, m.start() - 300) : m.start()]
+            call = GD_CALL_RE.search(before)
+            if GD_EXTENDS_RE.search(before):
+                found.append((m.start(), raw, "extends"))
+            elif call and code[m.end() : m.end() + 300].lstrip()[:1] in (",", ")"):
+                found.append((m.start(), raw, f"{call.group(1)}()"))
+            elif GD_GUARD_RE.search(before):
+                guarded.add(raw)
+        for offset, raw, what in found:
+            # preload() and extends are resolved when the script is parsed, so no guard can help them.
+            if raw in guarded and what not in ("preload()", "extends"):
+                continue
+            self._check_plain_path(rel, text.count("\n", 0, offset) + 1, raw, base_dir, "warning",
+                                   "script-path-missing", what)
 
     def check_csharp(self, rel: str) -> None:
         """Check load calls whose whole path argument is one res:// or uid:// literal."""
