@@ -2,7 +2,7 @@
 
 ## Make a game
 
-**In Claude Code**, install the plugin. It has **82 skills and the router**, and adds
+**In Claude Code**, install the plugin. It has **83 skills and the router**, and adds
 [one line](#the-line-the-plugin-adds) to the start of each session so Claude uses them.
 
 ```bash

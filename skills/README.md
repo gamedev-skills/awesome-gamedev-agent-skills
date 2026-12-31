@@ -9,7 +9,7 @@ The skill collection, organized by category:
 | Unreal | [`unreal/`](unreal/) | Unreal Engine (C++, Blueprints) |
 | Ebitengine | [`ebitengine/`](ebitengine/) | Go 2D games, input, rendering, audio, testing and builds |
 | Web engines | [`web-engines/`](web-engines/) | Phaser, PixiJS, three.js and browser playtests |
-| Other engines | [`other-engines/`](other-engines/) | Bevy, pygame-ce, LÖVE, Defold, Roblox |
+| Other engines | [`other-engines/`](other-engines/) | Bevy, pygame-ce, LÖVE, Defold, PICO-8, Roblox |
 | Disciplines | [`disciplines/`](disciplines/) | Cross-engine craft (game art, AI, physics, audio, shaders, …) |
 | Genres | [`genres/`](genres/) | Genre mechanics (platformer, RPG, shooter, …) |
 | Workflows | [`workflows/`](workflows/) | Game Loop, prototyping, game jams and shipping |

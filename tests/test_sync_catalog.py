@@ -93,7 +93,7 @@ class SyncCatalogTests(unittest.TestCase):
         self.assertEqual(sync_catalog.sync(REPO_ROOT, write=False), ([], []))
 
     def test_a_new_skill_updates_every_list_and_count(self) -> None:
-        self.add_skill("other-engines", "pico8-core")
+        self.add_skill("other-engines", "pyxel-core")
         self.add_skill("other-engines", "roblox-teleport")
         before = {name: self.read(name) for name in sync_catalog.FILES}
 
@@ -109,10 +109,10 @@ class SyncCatalogTests(unittest.TestCase):
         self.assertIn(f"### Other engines — {count} ([`skills/other-engines/`]", self.read("README.md"))
         router = self.read("router/SKILL.md")
         self.assertRegex(router, r"- \*\*Roblox:\*\* [^*]*`roblox-teleport`\n")
-        self.assertRegex(router, r"- \*\*Other engines:\*\* [^*]*`pico8-core`\n")
+        self.assertRegex(router, r"- \*\*Other engines:\*\* [^*]*`pyxel-core`\n")
         self.assertEqual(self.run_script("--check")[0], 0)
 
-        for name in ("pico8-core", "roblox-teleport"):
+        for name in ("pyxel-core", "roblox-teleport"):
             shutil.rmtree(self.root / "skills" / "other-engines" / name)
         self.run_script()
         self.assertEqual(before, {name: self.read(name) for name in sync_catalog.FILES})

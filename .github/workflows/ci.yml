@@ -78,7 +78,7 @@ jobs:
           tests.test_check_steam_build tests.test_check_ebitengine tests.test_check_defold_project
           tests.test_check_unity_build_size tests.test_build_report tests.test_game_loop
           tests.test_unity_results tests.test_sync_catalog tests.test_session_start_hook
-          tests.test_check_online_state -v
+          tests.test_check_online_state tests.test_check_pico8_cart -v
 
   browser:
     name: Game Loop and browser engines
