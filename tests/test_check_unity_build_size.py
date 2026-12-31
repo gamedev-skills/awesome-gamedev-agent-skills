@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import runpy
 import shlex
 import struct
 import subprocess
@@ -108,6 +109,30 @@ class CheckUnityBuildSizeTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
+
+    def test_multi_word_build_targets(self) -> None:
+        parse = runpy.run_path(str(CHECKER))["texture_platforms"]
+        for name in ("Windows Store Apps", "Nintendo Switch"):
+            lines = ["  platformSettings:", "  - serializedVersion: 3", f"    buildTarget: {name}  "]
+            self.assertEqual(parse(lines)[0].build_target, name)
+
+    def test_count_shared_image_bytes_once_and_skip_boolean_indices(self) -> None:
+        read_model = runpy.run_path(str(CHECKER))["read_model"]
+        for indices, expected in (([0, 0], 15), ([True], 40), ([False], 40), ([0, 1], 10)):
+            with self.subTest(indices=indices):
+                model = {
+                    "buffers": [{"byteLength": 40 * MIB}],
+                    "bufferViews": [{"byteLength": 25 * MIB}, {"byteLength": 5 * MIB}],
+                    "images": [{"bufferView": index} for index in indices],
+                }
+                path = self.write("Assets/model.gltf", json.dumps(model))
+                self.assertEqual(read_model(path, self.root).geometry_bytes, expected * MIB)
+
+    def test_jpeg_rejects_short_segment_lengths(self) -> None:
+        jpeg_size = runpy.run_path(str(CHECKER))["jpeg_size"]
+        for length in (0, 1):
+            malformed = b"\xff\xd8\xff\xc0" + struct.pack(">H", length) + b"\x08\x00\x02\x00\x03"
+            self.assertIsNone(jpeg_size(malformed))
 
     # helpers
 

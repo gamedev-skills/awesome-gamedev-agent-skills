@@ -144,7 +144,7 @@ JPEG_NO_LENGTH = frozenset({0x01, *range(0xD0, 0xDA)})
 
 PLATFORM_ENTRY_RE = re.compile(r"^  - serializedVersion:")
 PLATFORM_KEY_RE = re.compile(
-    r"^    (buildTarget|maxTextureSize|textureFormat|textureCompression|overridden):\s*(\S+)\s*$"
+    r"^    (buildTarget|maxTextureSize|textureFormat|textureCompression|overridden):\s*(\S.*?)\s*$"
 )
 IMPORTER_RE = re.compile(r"^[A-Za-z]+Importer:$")
 MIPMAP_RE = re.compile(r"^    enableMipMap:\s*([01])\s*$")
@@ -220,8 +220,10 @@ def jpeg_size(head: bytes) -> tuple[int, int] | None:
             pos += 2
             continue
         (length,) = struct.unpack(">H", head[pos + 2 : pos + 4])
+        if length < 2:
+            return None
         if marker in JPEG_SOF:
-            if pos + 9 > len(head):
+            if length < 7 or pos + 9 > len(head):
                 return None
             height, width = struct.unpack(">HH", head[pos + 5 : pos + 9])
             return width, height
@@ -382,11 +384,15 @@ def read_model(path: Path, root: Path) -> Model:
     views = gltf.get("bufferViews") or []
     buffer_bytes = sum(buffer.get("byteLength", 0) for buffer in gltf.get("buffers") or [])
     image_bytes = 0
+    counted_views: set[int] = set()
     found = []
     for index, image in enumerate(gltf.get("images") or []):
         if "bufferView" in image:
             view = image["bufferView"]
-            if isinstance(view, int) and 0 <= view < len(views):
+            if type(view) is not int or not 0 <= view < len(views):
+                continue
+            if view not in counted_views:
+                counted_views.add(view)
                 image_bytes += views[view].get("byteLength", 0)
             head = buffer_view_head(path, gltf, view, bin_offset, root)
         else:
