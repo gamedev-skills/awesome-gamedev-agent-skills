@@ -27,6 +27,7 @@ and releases use [semantic versioning](https://semver.org/).
 - The three.js skills move to r188: what the new ambient and hemisphere reflections and softer
   ambient occlusion change, which addons were removed, and which packages don't accept r188 yet.
 - `create-game-assets` agrees the total with you before a paid batch.
+- The website moves to [gamedevskills.org](https://gamedevskills.org/). Old links forward to it.
 
 ### Fixed
 

@@ -320,7 +320,7 @@ class Renderer:
 
     def _link_open(self, url: str) -> str:
         href = self.resolve_link(url)
-        external = href.startswith(("http://", "https://")) and "gamedev-skills.github.io" not in href
+        external = href.startswith(("http://", "https://")) and "gamedevskills.org" not in href
         rel = ' rel="noopener"' if external else ""
         return f'<a href="{html.escape(href)}"{rel}>'
 

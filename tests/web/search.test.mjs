@@ -99,7 +99,7 @@ test('the catalog installs the library while individual skills stay scoped', asy
   const zip = hosted.locator('.next a[download]');
   assert.equal(await zip.count(), 1);
   assert.equal(await zip.getAttribute('href'),
-    'https://gamedev-skills.github.io/awesome-gamedev-agent-skills/downloads/gamedev-skills.zip');
+    'https://gamedevskills.org/downloads/gamedev-skills.zip');
   const { skills } = await hosted.evaluate(async () => (await fetch('../search.json')).json());
   for (const group of new Set(skills.map(skill => skill.u.split('/')[0]))) {
     await hosted.goto(base + '/' + group + '/');
