@@ -64,6 +64,13 @@ def number(obj: dict, key: str, default=None, minimum: float = 0.0, below: float
     return float(value)
 
 
+def positive_integer(obj: dict, key: str) -> int:
+    value = number(obj, key, minimum=1)
+    if not value.is_integer():
+        raise SpecError(f"'{key}' must be a whole number")
+    return int(value)
+
+
 def build_waves(spec: dict) -> list[dict]:
     if "waves" in spec:
         raw = spec["waves"]
@@ -83,7 +90,7 @@ def build_waves(spec: dict) -> list[dict]:
                 try:
                     parsed.append({
                         "hp": number(group, "hp", minimum=1e-9),
-                        "count": int(number(group, "count", minimum=1)),
+                        "count": positive_integer(group, "count"),
                         "speed": number(group, "speed", minimum=1e-9),
                         "spacing": number(group, "spacing", 0.0),
                         "bounty": number(group, "bounty", 0.0),
@@ -96,13 +103,14 @@ def build_waves(spec: dict) -> list[dict]:
     gen = spec.get("wave_gen")
     if not isinstance(gen, dict):
         raise SpecError("spec needs 'waves' or 'wave_gen'")
-    total = int(number(gen, "waves", minimum=1))
+    total = positive_integer(gen, "waves")
+    initial_count = positive_integer(gen, "count")
     waves = []
     for i in range(total):
         waves.append({
             "groups": [{
                 "hp": number(gen, "hp", minimum=1e-9) * number(gen, "hp_growth", 1.0) ** i,
-                "count": int(number(gen, "count", minimum=1) + number(gen, "count_step", 0.0) * i),
+                "count": int(initial_count + number(gen, "count_step", 0.0) * i),
                 "speed": number(gen, "speed", minimum=1e-9),
                 "spacing": number(gen, "spacing", 0.0),
                 "bounty": number(gen, "bounty", 0.0) * number(gen, "bounty_growth", 1.0) ** i,
