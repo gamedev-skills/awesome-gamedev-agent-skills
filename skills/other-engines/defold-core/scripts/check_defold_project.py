@@ -26,7 +26,7 @@ What it checks:
   properties such as ``resource.atlas("/path")``; ``sys.load_resource("/path")``
   is a warning because it reads custom resources at run time. Comments, other
   ``resource.*`` functions (they take run-time paths) and names built with
-  ``..`` in ``require`` and ``sys.load_resource`` are ignored.
+  ``..`` in any of these calls are ignored.
 * Paths whose letter case differs from the file on disk. This can work on
   Windows and macOS and break on Linux and in CI.
 
@@ -194,7 +194,7 @@ def mask_lua(code: str) -> tuple[str, dict[int, str]]:
 
 def defignore_regex(pattern: str) -> re.Pattern[str] | None:
     """Translate one .defignore line into a regex over project paths ("/a/b")."""
-    pattern = pattern.strip()
+    pattern = pattern.strip().rstrip("/")  # Defold drops trailing slashes
     if not pattern.startswith("/"):
         return None
     parts = []
@@ -324,7 +324,7 @@ class Project:
         try:
             with zipfile.ZipFile(archive) as zf:
                 names = zf.namelist()
-                project = next((n for n in names if n.count("/") <= 1 and n.endswith("game.project")), None)
+                project = next((n for n in names if n.count("/") <= 1 and n.split("/")[-1] == "game.project"), None)
                 if project is None:
                     return False
                 base = project[: -len("game.project")]
@@ -405,7 +405,7 @@ class Project:
             path = "/" + module.replace(".", "/") + ".lua"
             self.refs.append(Ref(rel, line_of(code, m.start()), path, "require", severity))
         for m, path in literal_args(RESOURCE_CALL_RE):
-            if path.startswith("/"):
+            if path.startswith("/") and not built_at_run_time(m, path):
                 self.refs.append(Ref(rel, line_of(code, m.start()), path, "resource-property", "error"))
         for m, path in literal_args(LOAD_RESOURCE_RE):
             if path.startswith("/") and not built_at_run_time(m, path):
@@ -465,7 +465,12 @@ class Project:
                 continue
             if key == "library.include_dirs":
                 for item in INCLUDE_DIRS_SPLIT_RE.split(value):
-                    if item.strip("/") and item.strip("/") not in self.dir_set:
+                    if "/" in item:
+                        # Bob compares each entry with the first folder of a path, so this never matches.
+                        self.add("warning", "setting-nested", "game.project", line,
+                                 f"library.include_dirs lists '{item}', but Defold only shares top-level folders.",
+                                 "Write the name of a top-level folder, without any slash.")
+                    elif item and item not in self.dir_set:
                         self.add("warning", "setting-missing", "game.project", line,
                                  f"library.include_dirs lists '{item}', which is not a folder in the project.",
                                  "Name a top-level folder that this library shares, or remove it.")
