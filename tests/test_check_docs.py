@@ -105,6 +105,42 @@ class CheckDocsTest(unittest.TestCase):
 
     # -- clean input ---------------------------------------------------------
 
+    def test_escaped_pipe_keeps_index_columns_aligned(self) -> None:
+        files = clean_docs()
+        files["GDD.md"] = GDD.replace("| Movement |", "| Movement `a\\|b` |")
+        self.write(files)
+        _, data = self.report()
+        self.assertEqual(data["errors"], [])
+        self.assertEqual(data["warnings"], [])
+
+    def test_linked_image_checks_both_destinations(self) -> None:
+        files = clean_docs()
+        files["GDD.md"] += "\n[![map](map.png)](missing.md)\n"
+        self.write(files)
+        _, data = self.report()
+        self.assertEqual(self.codes(data, "errors").count("broken-link"), 2)
+
+    def test_fenced_status_is_not_a_design_header(self) -> None:
+        files = clean_docs()
+        files["features/growth/design.md"] = "# Growth\n```md\n**Status:** implemented\n```\n"
+        self.write(files)
+        _, data = self.report()
+        self.assertIn("design-no-status", self.codes(data, "errors"))
+        self.assertNotIn("feature-doc-missing", self.codes(data, "warnings"))
+
+    def test_short_table_numbers_and_nested_archives(self) -> None:
+        files = clean_docs()
+        files["features/growth/archive/old.md"] = "The original timer was set to 789 ms.\n"
+        self.write(files)
+        old = self.base / "numbers.md"
+        old.write_text("| HP | 250 |\nThe original timer was set to 789 ms.\n", encoding="utf-8")
+        _, data = self.report("--old", str(old))
+        warnings = {w["code"]: w for w in data["warnings"]}
+        self.assertIn("old-number-missing", warnings)
+        self.assertIn("250", warnings["old-number-missing"]["message"])
+        self.assertIn("789", warnings["old-number-missing"]["message"])
+        self.assertIn("old-line-missing", warnings)
+
     def test_clean_docs_pass(self) -> None:
         self.write(clean_docs())
         code, data = self.report("--strict")
