@@ -34,8 +34,8 @@ progress, slots and migration → `save-systems`; C# → `godot-csharp`.
 5. **Duplicate before mutating** a shared resource at runtime (Pattern 3); every node that
    loaded the same path holds the same object.
 6. **Check before you finish.**
-   - After adding or moving `.tres`/`.gd` files, run the `godot-nodes-scenes` skill's
-     `scripts/check_godot_project.py <project-dir>` to catch broken `ext_resource` paths,
+   - After adding or moving `.tres`/`.gd` files, run the `godot-nodes-scenes` skill's checker:
+     `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project-dir>` to catch broken `ext_resource` paths,
      uids and ids. Fix every `ERROR`.
    - Prove the data loads and copies correctly with a headless test (Pattern 4):
      `godot --headless --path . --import` once on a fresh checkout (so `class_name` types
